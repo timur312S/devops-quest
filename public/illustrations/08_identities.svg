@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470"><rect width="100%" height="100%" fill="white"/>
+<polyline points="368,72 610,72" fill="none" stroke="#233546" stroke-width="2" /><path d="M600.9955289764732,76.3496553411123 L610,72 L600.9955289764732,67.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<rect x="390.0" y="33.0" width="200" height="30" fill="white"/><text x="490" y="56.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22" fill="#6b7682">Публикует</text>
+<polyline points="368,237 610,237" fill="none" stroke="#233546" stroke-width="2" /><path d="M600.9955289764732,241.3496553411123 L610,237 L600.9955289764732,232.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<rect x="390.0" y="198.0" width="200" height="30" fill="white"/><text x="490" y="221.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22" fill="#6b7682">Загружает</text>
+<polyline points="368,402 610,402" fill="none" stroke="#233546" stroke-width="2" /><path d="M600.9955289764732,406.3496553411123 L610,402 L600.9955289764732,397.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<rect x="390.0" y="363.0" width="200" height="30" fill="white"/><text x="490" y="386.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22" fill="#6b7682">Вызывает API</text>
+<rect x="18.0" y="10.0" width="350.0" height="125.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="193.0" y="65.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">CI runner</text>
+<text x="193.0" y="95.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">OIDC → временная роль</text>
+<rect x="610.0" y="10.0" width="332.0" height="125.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="776.0" y="65.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">ECR: publish</text>
+<text x="776.0" y="95.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Push permissions</text>
+<rect x="18.0" y="175.0" width="350.0" height="125.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="193.0" y="230.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Image pull runtime</text>
+<text x="193.0" y="260.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Node / execution identity</text>
+<rect x="610.0" y="175.0" width="332.0" height="125.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="776.0" y="230.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">ECR: retrieve</text>
+<text x="776.0" y="260.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Pull permissions</text>
+<rect x="18.0" y="340.0" width="350.0" height="125.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="193.0" y="395.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Приложение в Pod</text>
+<text x="193.0" y="425.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">IRSA / Pod Identity</text>
+<rect x="610.0" y="340.0" width="332.0" height="125.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="776.0" y="395.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Secrets Manager</text>
+<text x="776.0" y="425.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Права workload</text>
+</svg>

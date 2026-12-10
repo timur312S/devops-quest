@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430"><rect width="100%" height="100%" fill="white"/>
+<polyline points="260,65 158,65 158,235" fill="none" stroke="#233546" stroke-width="2" /><path d="M153.6503446588877,225.99552897647322 L158,235 L162.3496553411123,225.99552897647322" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="298,298 340,298" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,302.3496553411123 L340,298 L330.9955289764732,293.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,298 662,298" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,302.3496553411123 L662,298 L652.9955289764732,293.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<path d="M260.0,10.0 L682.0,10.0 L700.0,28.0 L700.0,120.0 L260.0,120.0 Z" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="480.0" y="58.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Одна проверенная сборка</text>
+<text x="480.0" y="88.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Image B / известный digest</text>
+<rect x="18.0" y="235.0" width="280.0" height="125.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="158.0" y="290.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Dev</text>
+<text x="158.0" y="320.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">values-dev выбирает B</text>
+<rect x="340.0" y="235.0" width="280.0" height="125.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="480.0" y="277.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Staging</text>
+<text x="480.0" y="307.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">values-staging выбирает</text>
+<text x="480.0" y="333.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">B</text>
+<rect x="662.0" y="235.0" width="280.0" height="125.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="802.0" y="277.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Production</text>
+<text x="802.0" y="307.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">values-production</text>
+<text x="802.0" y="333.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">выбирает B</text>
+</svg>

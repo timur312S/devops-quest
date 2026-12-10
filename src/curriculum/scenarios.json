@@ -1,0 +1,1576 @@
+[
+  {
+    "day": 19,
+    "module": 7,
+    "qid": "Q025",
+    "term": "index",
+    "definition": "Index, или staging area, хранит выбранный снимок для следующего commit.",
+    "explain": "Git различает рабочие файлы, index и историю commit. git diff показывает незастейдженные изменения, git diff --cached — выбранные для commit. Если файл изменён после git add, index всё ещё содержит прежний выбранный снимок. Commit не публикует приложение и не отправляет данные на remote автоматически.",
+    "initial": {
+      "workingVersion": "v2",
+      "indexVersion": "v1",
+      "requestedVersion": "v2"
+    },
+    "patch": {
+      "indexVersion": "v2"
+    },
+    "reason": "Для фиксации v2 нужно обновить выбранный снимок index и проверить diff до commit.",
+    "variant": "После add файл снова изменён на v3. Что войдёт в commit без нового add?",
+    "variantAnswer": "Войдёт снимок из index, а не автоматически последняя рабочая версия.",
+    "evidence": "git diff --cached и commit show содержат нужное изменение."
+  },
+  {
+    "day": 20,
+    "module": 7,
+    "qid": "Q026",
+    "term": "pull request",
+    "definition": "Pull request — предложение объединить изменение с обсуждением и проверками.",
+    "explain": "Branch — имя, указывающее на commit, а не копия сервера. Review оценивает понятное ограниченное изменение. Цель, риск, валидация и способ восстановления делают PR проверяемым. Одобрение без обязательных checks не подтверждает работоспособность, а merge не равен deployment.",
+    "initial": {
+      "branch": "main",
+      "changePurpose": "",
+      "validation": "not_run",
+      "reviewRequired": true
+    },
+    "patch": {
+      "branch": "feature/health-check",
+      "changePurpose": "add health endpoint",
+      "validation": "local_tests_passed"
+    },
+    "reason": "Работай в отдельной ветке и приложи цель с наблюдаемой проверкой вместо большого неописанного изменения.",
+    "variant": "Checks прошли, но описание не объясняет риск изменения схемы. Что требуется?",
+    "variantAnswer": "Уточнить совместимость, затронутые операции и план восстановления; зелёный CI этого не заменяет.",
+    "evidence": "Описание PR связывает изменение, риск и выполненные проверки."
+  },
+  {
+    "day": 21,
+    "module": 7,
+    "qid": "Q027",
+    "term": "revert",
+    "definition": "Revert создаёт новый commit, отменяющий эффект выбранного commit.",
+    "explain": "При конфликте Git не может автоматически выбрать итоговый текст; человек должен понять контракт обеих сторон, убрать markers и проверить поведение. Reset меняет указатель и в отдельных режимах файлы; опубликованная история требует осторожности. Revert исходников не отменяет уже изменённые данные в БД.",
+    "initial": {
+      "publishedHistory": true,
+      "undoMethod": "reset_hard",
+      "conflictMarkers": true,
+      "tests": "not_run"
+    },
+    "patch": {
+      "undoMethod": "revert_commit",
+      "conflictMarkers": false,
+      "tests": "passed"
+    },
+    "reason": "Для общей истории сохраняй трассируемую отмену; разрешение конфликта подтверждается содержимым и тестом.",
+    "variant": "Revert приложения выполнен, но migration удалила колонку. Вернулся ли контракт?",
+    "variantAnswer": "Нет: история приложения и состояние данных различаются; нужен совместимый rollback или восстановление данных.",
+    "evidence": "Новый revert commit и тест итогового файла, а не только исчезновение markers."
+  },
+  {
+    "day": 22,
+    "module": 8,
+    "qid": "Q032",
+    "term": "quoting",
+    "definition": "Кавычки управляют передачей строки как аргумента shell.",
+    "explain": "Путь с пробелом должен остаться одним аргументом. \"$1\" сохраняет переданный аргумент; $1 без кавычек в Bash допускает word splitting и globbing. \"$@\" передаёт исходный список аргументов по одному. Не превращай вход пользователя в eval: данные должны остаться данными.",
+    "initial": {
+      "inputPath": "my project/app.log",
+      "argumentCount": 2,
+      "quoted": false
+    },
+    "patch": {
+      "argumentCount": 1,
+      "quoted": true
+    },
+    "reason": "Сохрани путь с пробелом одним аргументом, затем проверь и обычный путь, и путь с пробелом.",
+    "variant": "Почему кавычки не делают rm \"$path\" автоматически безопасным?",
+    "variantAnswer": "Они сохраняют аргумент, но программа всё ещё может удалить опасный выбранный путь; нужна проверка назначения.",
+    "evidence": "Тест получает один неизменённый аргумент при пробелах и спецсимволах."
+  },
+  {
+    "day": 23,
+    "module": 8,
+    "qid": "Q029",
+    "term": "exit code",
+    "definition": "Exit code — контракт завершения команды, который проверяет вызывающий процесс.",
+    "explain": "if проверяет статус команды; 0 обычно означает успех, но конкретная утилита задаёт смысл остальных кодов. Цикл должен иметь понятную границу. В Bash pipefail помогает замечать ошибки pipeline, а set -e имеет исключения. Статус нужно сохранить сразу, пока его не перезаписала следующая команда.",
+    "initial": {
+      "inputReadable": false,
+      "reportedExit": 0,
+      "stderr": "",
+      "loopBound": null
+    },
+    "patch": {
+      "reportedExit": 2,
+      "stderr": "input unavailable",
+      "loopBound": 3
+    },
+    "reason": "Не выдавай успешный результат при непрочитанном входе; сделай ошибку видимой и ограничь повтор.",
+    "variant": "Последняя команда pipeline успешна, первая не прочитала файл. Что проверить?",
+    "variantAnswer": "Статусы этапов и stderr; в Bash можно использовать pipefail с явной обработкой результата.",
+    "evidence": "Нормальный вход завершается 0, ошибка — ненулевым кодом с понятной диагностикой."
+  },
+  {
+    "day": 24,
+    "module": 8,
+    "qid": "Q030",
+    "term": "идемпотентность",
+    "definition": "Идемпотентное действие повторно приводит к тому же целевому состоянию.",
+    "explain": "Автоматизация начинается с контракта: какие входы принимаются и какой отчёт получается. Отчёт по журналу не должен менять исходник или дублироваться при повторе. Временный результат можно записать отдельно и заменить целевой файл после успеха. Это не гарантирует атомарность распределённой операции.",
+    "initial": {
+      "sourceChanged": true,
+      "reportMode": "append",
+      "repeatedRows": 4
+    },
+    "patch": {
+      "sourceChanged": false,
+      "reportMode": "replace_after_success",
+      "repeatedRows": 0
+    },
+    "reason": "Повторный запуск отчёта должен давать те же строки без изменения входа.",
+    "variant": "Два процесса одновременно обновляют один отчёт. Достаточно read-before-write?",
+    "variantAnswer": "Нет: нужна координация или атомарная операция по выбранному контракту; простая проверка до записи допускает гонку.",
+    "evidence": "Два запуска дают одинаковый отчёт, исходный журнал неизменён."
+  },
+  {
+    "day": 25,
+    "module": 9,
+    "qid": "Q031",
+    "term": "dictionary",
+    "definition": "Dictionary, или словарь Python, связывает ключи со значениями.",
+    "explain": "Список хранит последовательность элементов, словарь — поля объекта. Строка \"3\" и число 3 различаются. Обрабатывая список сервисов, проверь обязательные поля и типы перед вычислением. Не перехватывай все ошибки так, чтобы неверный вход превратился в якобы успешный пустой список.",
+    "initial": {
+      "replicas": "3",
+      "ready": [
+        true,
+        false,
+        true
+      ],
+      "readyCount": 3
+    },
+    "patch": {
+      "replicas": 3,
+      "readyCount": 2
+    },
+    "reason": "Нормализуй ожидаемый числовой тип и посчитай фактические ready значения, не длину списка.",
+    "variant": "Ключ replicas отсутствует. Нужно ли тихо подставить 0?",
+    "variantAnswer": "Только если контракт явно допускает default; иначе понятная validation error лучше скрытого изменения смысла.",
+    "evidence": "Нормальный набор и неверные типы имеют разные проверяемые результаты."
+  },
+  {
+    "day": 26,
+    "module": 9,
+    "qid": "Q032",
+    "term": "exception",
+    "definition": "Exception — ошибка выполнения, которую можно обработать на подходящем уровне.",
+    "explain": "Функция должна иметь понятный вход и возвращаемое значение. with open закрывает файл по выходу из блока. Лови ожидаемые FileNotFoundError и ошибки формата там, где можешь объяснить их вызывающему коду. Bare except с успешным exit скрывает причину. UTF-8 задавай явно для учебного текста.",
+    "initial": {
+      "fileExists": false,
+      "exit": 0,
+      "errorMessage": "",
+      "encoding": "platform-default"
+    },
+    "patch": {
+      "exit": 2,
+      "errorMessage": "input file not found",
+      "encoding": "utf-8"
+    },
+    "reason": "Ошибка чтения — отдельный результат, а не успешный отчёт с потерянными данными.",
+    "variant": "Файл существует, но JSON повреждён. Это FileNotFoundError?",
+    "variantAnswer": "Нет: различай чтение файла и разбор формата; сообщай подходящий контекст, не содержимое секретов.",
+    "evidence": "Проверки отсутствующего, повреждённого и корректного файла проходят отдельно."
+  },
+  {
+    "day": 27,
+    "module": 9,
+    "qid": "Q031",
+    "term": "JSON",
+    "definition": "JSON — текстовый формат объектов, массивов и простых значений для обмена данными.",
+    "explain": "HTTP-запрос имеет timeout, статус и тело. Успешное соединение не гарантирует корректный JSON или нужные поля. В Python urllib.request из стандартной библиотеки подходит для небольшого примера; после разбора проверь схему и типы. При запуске subprocess передавай список аргументов без shell, если shell не нужен.",
+    "initial": {
+      "httpStatus": 200,
+      "body": {
+        "status": "ok",
+        "count": "two"
+      },
+      "validated": false
+    },
+    "patch": {
+      "body.count": 2,
+      "validated": true
+    },
+    "reason": "Валидируй типы после JSON parse: синтаксически правильный документ может нарушать контракт.",
+    "variant": "Сервер вернул 200 с HTML вместо JSON. Что считать результатом?",
+    "variantAnswer": "Ошибка контракта представления; не выдавай это за успешный JSON-ответ и не повторяй запись вслепую.",
+    "evidence": "Контроль status, parse и обязательных полей с ограничением времени."
+  },
+  {
+    "day": 28,
+    "module": 9,
+    "qid": "Q032",
+    "term": "CLI contract",
+    "definition": "CLI-контракт описывает аргументы, stdout, stderr и статус завершения инструмента.",
+    "explain": "Итоговый инструмент должен одинаково работать из Terminal и CI. Явно передавай путь и требуемый endpoint; не полагайся на cwd или скрытые credentials. Тестируй нормальный вход, отсутствие файла, неверную схему и повторный запуск. Unit-тест функции не заменяет запуск CLI с реальными аргументами.",
+    "initial": {
+      "tests": [
+        "happy_path"
+      ],
+      "requiresPrompt": true,
+      "exitOnInvalid": 0
+    },
+    "patch": {
+      "tests": [
+        "happy_path",
+        "missing",
+        "invalid",
+        "repeat"
+      ],
+      "requiresPrompt": false,
+      "exitOnInvalid": 2
+    },
+    "reason": "Автоматический вызов требует предсказуемого завершения и отрицательных тестов, а не только счастливого пути.",
+    "variant": "Все unit tests зелёные, но запуск из другой папки падает. Как исправить контракт?",
+    "variantAnswer": "Проверить передачу путей и зависимости cwd; добавить CLI integration test из временной папки.",
+    "evidence": "Изолированный CLI smoke подтверждает stdout, stderr и codes для нескольких входов."
+  },
+  {
+    "day": 29,
+    "module": 12,
+    "qid": "Q017",
+    "term": "web worker",
+    "definition": "Web worker — процесс приложения, который принимает запрос и выполняет обработчик.",
+    "explain": "Flask маршрутизирует method/path к функции; WSGI-сервер обслуживает приложение как процесс. Development server не равен выбранной production-конфигурации. Сначала определяется bind/port, затем настройки и зависимости, затем handler и ответ. База данных может отказать при живом процессе.",
+    "initial": {
+      "processRunning": true,
+      "healthStatus": 200,
+      "userWriteStatus": 500,
+      "dbReady": false
+    },
+    "patch": {
+      "dbReady": true,
+      "userWriteStatus": 201
+    },
+    "reason": "Проверяй пользовательскую запись, которая требует БД, отдельно от простого health endpoint.",
+    "variant": "Health не обращается к БД. Можно ли по нему объявить запись данных исправной?",
+    "variantAnswer": "Нет: нужна контролируемая операция, чтение результата и проверка зависимости.",
+    "evidence": "Ожидаемая операция записи и последующее чтение, а не один PID."
+  },
+  {
+    "day": 30,
+    "module": 13,
+    "qid": "Q093",
+    "term": "SQL JOIN",
+    "definition": "JOIN соединяет строки таблиц по заданному условию.",
+    "explain": "Таблица задаёт именованные поля, строки — записи. SELECT выбирает данные; WHERE фильтрует; JOIN связывает таблицы по ключам. Без подходящего условия можно получить лишние комбинации строк. NULL требует осмысленной обработки и отличается от пустой строки. В этой практике SQL исполняется локально на SQLite, не выдаётся за PostgreSQL.",
+    "initial": {
+      "joinCondition": "none",
+      "expectedRows": 2,
+      "actualRows": 6
+    },
+    "patch": {
+      "joinCondition": "orders.user_id = users.id",
+      "actualRows": 2
+    },
+    "reason": "Связывай заказ с владельцем по ключу, а не декартовым произведением.",
+    "variant": "Нужны пользователи без заказов. Подойдёт ли только INNER JOIN?",
+    "variantAnswer": "Нет: рассмотрим LEFT JOIN и проверку отсутствующей правой записи согласно схеме.",
+    "evidence": "Проверены значения владельцев и количество строк на небольшом наборе."
+  },
+  {
+    "day": 31,
+    "module": 13,
+    "qid": "Q100",
+    "term": "транзакция",
+    "definition": "Транзакция объединяет связанные операции с гарантиями выбранной СУБД и уровня изоляции.",
+    "explain": "COMMIT фиксирует, ROLLBACK отменяет незавершённые изменения транзакции. Индекс ускоряет некоторые чтения ценой хранения и обновления; он не гарантирует ускорение любого запроса. Соединения тоже ограниченный ресурс: больше Pods могут исчерпать pool БД. План запроса и измерение важнее предположения «поставим индекс на всё».",
+    "initial": {
+      "debitCommitted": true,
+      "creditCommitted": false,
+      "atomic": false
+    },
+    "patch": {
+      "creditCommitted": true,
+      "atomic": true
+    },
+    "reason": "Связанные изменения должны иметь согласованный итог; отдельно проверяй инвариант суммарного баланса.",
+    "variant": "Индекс создан, а задержка выросла на записи. Почему?",
+    "variantAnswer": "Индекс нужно поддерживать при изменении данных; оценить workload и plan, а не считать индекс бесплатным.",
+    "evidence": "Проверка инварианта после commit/rollback и измерение на одном наборе данных."
+  },
+  {
+    "day": 32,
+    "module": 13,
+    "qid": "Q090",
+    "term": "restore test",
+    "definition": "Restore test проверяет пригодность копии для восстановления, а не только наличие файла.",
+    "explain": "pg_dump создаёт логическую копию PostgreSQL с выбранными правами и форматом. pg_restore работает с поддерживаемыми архивными форматами; plain SQL восстанавливают другим подходящим способом. Проверяй совместимость версий клиента/сервера, владельцев, схему и данные в отдельной среде. SQLite backup в локальном lab — аналог принципа, не PostgreSQL restore.",
+    "initial": {
+      "backupExists": true,
+      "restorePerformed": false,
+      "controlRowsVerified": false
+    },
+    "patch": {
+      "restorePerformed": true,
+      "controlRowsVerified": true
+    },
+    "reason": "Наличие backup не подтверждает чтение копии и пригодность восстановленных данных.",
+    "variant": "Количество строк совпало, но значения перепутаны. Достаточна проверка?",
+    "variantAnswer": "Нет: нужны контрольные ключи, значения, связи и операция приложения.",
+    "evidence": "Отдельная восстановленная БД с проверенными контрольными записями."
+  },
+  {
+    "day": 33,
+    "module": 13,
+    "qid": "Q072",
+    "term": "expand-and-contract",
+    "definition": "Expand-and-contract — совместимое расширение, перенос использования и позднее удаление старого контракта.",
+    "explain": "Версия приложения и схема БД меняются с разными жизненными циклами. Сначала добавляют совместимое поле, затем переносят чтение/запись и проверяют старые consumers. Удалять старую колонку сразу при живой старой версии опасно. Retry должен учитывать неизвестный итог записи и идемпотентность.",
+    "initial": {
+      "oldAppUsesColumn": true,
+      "dropOldColumn": true,
+      "backfillVerified": false
+    },
+    "patch": {
+      "dropOldColumn": false,
+      "backfillVerified": true
+    },
+    "reason": "Сохрани совместимость до отключения старых потребителей и подтверждения переноса данных.",
+    "variant": "Rollback образа выполнен после DROP COLUMN. Восстановится ли старая версия?",
+    "variantAnswer": "Не обязательно: ей всё ещё нужен прежний контракт данных; образ не возвращает удалённую колонку.",
+    "evidence": "Старая и новая версия проходят контролируемые операции на совместимой схеме."
+  },
+  {
+    "day": 34,
+    "module": 13,
+    "qid": "Q096",
+    "term": "пользовательская функция",
+    "definition": "Пользовательская функция — результат, ради которого соединены компоненты системы.",
+    "explain": "Итог приложения/данных проверяется сквозной операцией: запись, подтверждение и чтение нужного результата. Infrastructure exists, process running и database accepts connection — разные необходимые наблюдения, но ни одно не заменяет весь путь. Сохраняй диагностический контекст и не печатай credentials.",
+    "initial": {
+      "apiHealth": 200,
+      "dbConnection": true,
+      "writeReadVerified": false,
+      "secretPrinted": true
+    },
+    "patch": {
+      "writeReadVerified": true,
+      "secretPrinted": false
+    },
+    "reason": "Подтверди полезную операцию без утечки данных и секретов, а не только технический heartbeat.",
+    "variant": "Запись ушла, ответ потерялся, клиент повторяет запрос. Как избежать дубля?",
+    "variantAnswer": "Использовать стабильную identity операции и атомарную защиту результата; не считать timeout доказательством отсутствия записи.",
+    "evidence": "Контрольная операция с уникальным ID, чтение результата и безопасная повторная попытка."
+  },
+  {
+    "day": 35,
+    "module": 10,
+    "qid": "Q033",
+    "term": "Region и AZ",
+    "definition": "Region — географическая область AWS; Availability Zone — отдельная зона отказа внутри Region.",
+    "explain": "Account задаёт важную границу управления и billing, Region — размещение региональных ресурсов. Несколько AZ помогают пережить определённый отказ, только если весь критический путь имеет подходящие зависимости и capacity. Shared responsibility разделяет обязанности поставщика и клиента: managed service не отменяет IAM, настройки данных и recovery.",
+    "initial": {
+      "apiAZs": [
+        "a",
+        "b"
+      ],
+      "databaseAZs": [
+        "a"
+      ],
+      "claim": "all_az_failures_covered"
+    },
+    "patch": {
+      "claim": "database_is_single_az_dependency"
+    },
+    "reason": "Два API не закрывают отказ единственной зоны общей БД.",
+    "variant": "Перенесли API в две AZ, но secrets endpoint недоступен из второй. Что проверить?",
+    "variantAnswer": "Сетевой путь, identity и зависимости запуска/работы в каждой AZ; считать весь путь, а не только compute.",
+    "evidence": "Схема границ account/Region/AZ и список оставшихся single points of failure."
+  },
+  {
+    "day": 36,
+    "module": 10,
+    "qid": "Q075",
+    "term": "IAM role",
+    "definition": "IAM role — assumable identity с разрешениями; role session использует временные credentials.",
+    "explain": "Trust policy определяет, кому и при каких условиях разрешено получить роль, permissions policy — какие действия доступны с ней. STS выдаёт временные session credentials. Allow не является универсальной суммой всех policies: учитываются explicit deny, boundaries, organization controls и resource policies. Изучай конкретный principal/action/resource.",
+    "initial": {
+      "principal": "workflow",
+      "trustAllowed": false,
+      "permission": "s3:GetObject",
+      "attemptedFix": "AdministratorAccess"
+    },
+    "patch": {
+      "attemptedFix": "restrict_and_correct_trust"
+    },
+    "reason": "Если assume-role отклонён на доверии, расширение permissions полученной роли не решает этот этап.",
+    "variant": "AssumeRole прошёл, но GetObject отказан. Менять trust снова?",
+    "variantAnswer": "Сначала исследовать фактическую session identity, action/resource/conditions и применимые deny; этап сменился.",
+    "evidence": "Отдельные решения по trust и по операции, без долгоживущего ключа в коде."
+  },
+  {
+    "day": 37,
+    "module": 11,
+    "qid": "Q023",
+    "term": "public subnet",
+    "definition": "В типичной IPv4-схеме public subnet имеет маршрут к Internet Gateway.",
+    "explain": "Для входящего доступа также нужны подходящий публичный адрес, listener и разрешённые правила. Private subnet не означает отсутствие исходящей связи: NAT либо service endpoints решают другие задачи. Route table выбирает направление; она не предоставляет IAM-permissions и не делает private-объект S3 публичным.",
+    "initial": {
+      "subnetRoute": "nat",
+      "needsInboundInternet": true,
+      "publicIP": true
+    },
+    "patch": {
+      "subnetRoute": "internet_gateway"
+    },
+    "reason": "NAT исходящих соединений не публикует произвольный входящий сервис. В модели также предполагаются разрешённые SG и listener.",
+    "variant": "Private workload нужен только S3. Обязателен ли NAT для всех случаев?",
+    "variantAnswer": "Нет: рассмотреть поддерживаемый VPC endpoint, DNS, route и policy согласно сервису и требованиям.",
+    "evidence": "Отдельная схема direct inbound, outbound и service endpoint paths."
+  },
+  {
+    "day": 38,
+    "module": 11,
+    "qid": "Q035",
+    "term": "Security Group",
+    "definition": "Security Group — stateful-фильтрация, привязанная к поддерживаемым сетевым ресурсам.",
+    "explain": "NACL применяется на уровне subnet и оценивает stateless-правила; для ответа учитывается обратный трафик и ephemeral ports. SG references и CIDR имеют разные смыслы. Нельзя лечить отказ любой связи открытием 0.0.0.0/0 на все порты. Сначала определить source, destination, protocol и инициатора.",
+    "initial": {
+      "clientPort": 45000,
+      "serverPort": 5432,
+      "naclReturnAllowed": false,
+      "fix": "allow_all_ports_world"
+    },
+    "patch": {
+      "naclReturnAllowed": true,
+      "fix": "allow_required_return_range"
+    },
+    "reason": "У stateless NACL обратный путь — отдельное условие, но изменение ограничивается нужными источниками и диапазоном.",
+    "variant": "SG разрешает БД, но имя БД не разрешается. Достаточно SG-правки?",
+    "variantAnswer": "Нет: DNS — отдельная зависимость; проверь точный endpoint и resolver до расширения доступа.",
+    "evidence": "Разбор конкретного flow туда/обратно и минимального правила."
+  },
+  {
+    "day": 39,
+    "module": 12,
+    "qid": "Q073",
+    "term": "instance role",
+    "definition": "Instance role предоставляет приложению на EC2 поддерживаемый путь получения временных credentials.",
+    "explain": "AMI задаёт образ начальной системы, instance — запущенный ресурс, роль — identity действий. Доступ оператора через SSM требует agent, сети и IAM; он не равен разрешениям приложения к S3. Не складывай три роли в одну историю «у сервера есть доступ».",
+    "initial": {
+      "operatorCanUseSSM": true,
+      "appCanReadS3": false,
+      "fixIdentity": "operator"
+    },
+    "patch": {
+      "fixIdentity": "instance_workload_role"
+    },
+    "reason": "Действие приложения должно оцениваться для его фактической identity, а не роли оператора.",
+    "variant": "AMI правильная, но agent SSM не выходит в сервис. Что ещё нужно?",
+    "variantAnswer": "Проверить agent, соответствующий сетевой путь/endpoints, DNS и разрешения managed node.",
+    "evidence": "Матрица operator/instance/application actions и наблюдений каждого этапа."
+  },
+  {
+    "day": 40,
+    "module": 12,
+    "qid": "Q022",
+    "term": "target health",
+    "definition": "Target health отражает результат конкретной проверки балансировщика.",
+    "explain": "ALB выбирает targets по listener/rules и конфигурации target group. Health check имеет свои protocol/port/path/matcher. Пользовательская операция может отличаться host, auth и зависимостью БД. Healthy target полезен, но сам по себе не подтверждает любой запрос через ALB.",
+    "initial": {
+      "processPort": 5000,
+      "checkPort": 8000,
+      "checkPath": "/healthz",
+      "listenerPort": 443
+    },
+    "patch": {
+      "checkPort": 5000
+    },
+    "reason": "В модели probe направлен не в слушающий порт приложения; исправляется конкретный health-путь.",
+    "variant": "Target healthy, пользовательский POST возвращает 500. Что теперь?",
+    "variantAnswer": "Проверить соответствующий handler и зависимости POST, сохранив различие health и user operation.",
+    "evidence": "Events target group плюс ожидаемый ответ по реальному listener path."
+  },
+  {
+    "day": 41,
+    "module": 12,
+    "qid": "Q100",
+    "term": "stateless",
+    "definition": "Stateless-приложение не требует уникального локального состояния экземпляра для продолжения пользовательской операции.",
+    "explain": "ASG меняет число экземпляров по выбранной policy и ограничениям. Sessions, uploads и durable data нужно размещать согласно контракту отказа, иначе замена instance теряет функцию. Scaling signal связывают с пользовательской нагрузкой, cooldown и общей capacity; добавление API не расширяет автоматически БД.",
+    "initial": {
+      "apiInstances": 4,
+      "dbConnectionsMax": 100,
+      "connectionsPerInstance": 40,
+      "plan": "scale_api_to_8"
+    },
+    "patch": {
+      "plan": "bound_pool_and_measure_database"
+    },
+    "reason": "Уже возможны 160 соединений при лимите 100; новые API могут усилить дефицит.",
+    "variant": "CPU API низкая, а очередь и DB latency высокие. Увеличивать ASG первым действием?",
+    "variantAnswer": "Локализовать общий bottleneck и limits; больше клиентов БД не обязательно увеличат throughput.",
+    "evidence": "Проверка полезного throughput/latency и общей зависимости до/после изменения."
+  },
+  {
+    "day": 42,
+    "module": 13,
+    "qid": "Q098",
+    "term": "presigned operation",
+    "definition": "Presigned operation — ограниченная во времени возможность выполнить конкретное действие с объектом.",
+    "explain": "Control path авторизует пользователя и выдаёт ограниченный upload contract; data path переносит большие байты напрямую в object storage. Presigned URL нельзя публиковать как обычную безопасную ссылку: это bearer capability. После загрузки приложение проверяет фактический объект/key/version, формат и допустимость обработки.",
+    "initial": {
+      "uploadBytesThroughAPI": true,
+      "urlScope": "all_bucket",
+      "postUploadVerified": false
+    },
+    "patch": {
+      "uploadBytesThroughAPI": false,
+      "urlScope": "one_object_operation",
+      "postUploadVerified": true
+    },
+    "reason": "Сократи data path API и ограничь capability; факт выдачи URL не доказывает корректность загруженного объекта.",
+    "variant": "Клиент сообщил upload complete, но object metadata не проверена. Достаточно сообщения?",
+    "variantAnswer": "Нет: проверить фактический объект, размер/тип и нужный version/key перед обработкой.",
+    "evidence": "Схема control/data paths, ограничение действия и проверка объекта после upload."
+  },
+  {
+    "day": 43,
+    "module": 13,
+    "qid": "Q037",
+    "term": "replica и backup",
+    "definition": "Replica обслуживает задачу доступности/чтения, backup — восстановление к сохранённому состоянию.",
+    "explain": "Multi-AZ DB instance standby обычно не служит для чтения; Multi-AZ DB cluster — другой вариант с иным устройством. Логическое удаление может реплицироваться. PITR для RDS instance создаёт новый ресурс, затем нужны доступ, данные и переключение клиентов. Тип deployment и engine определяют детали.",
+    "initial": {
+      "logicalDeleteReplicated": true,
+      "recoveryMethod": "failover_only",
+      "restoredRowsVerified": false
+    },
+    "patch": {
+      "recoveryMethod": "restore_before_delete_and_reconcile",
+      "restoredRowsVerified": true
+    },
+    "reason": "Failover на уже испорченную копию не возвращает удалённые данные.",
+    "variant": "После точки restore были правильные новые записи. Как не потерять их молча?",
+    "variantAnswer": "Оценить reconciliation и допустимую потерю данных по RPO; восстановление старой точки не включает поздние записи.",
+    "evidence": "Восстановленная отдельная копия и проверка контрольных/поздних записей."
+  },
+  {
+    "day": 44,
+    "module": 28,
+    "qid": "Q079",
+    "term": "secret lifecycle",
+    "definition": "Жизненный цикл секрета включает получение, доступ, ротацию и отзыв раскрытых credentials.",
+    "explain": "Secrets Manager/Parameter Store дают способы хранения и выдачи значений; CloudWatch содержит нужные диагностические сигналы. Не выводи значение секрета ради доказательства доступа. Утечка в Git не исправляется удалением строки из нового commit: ключ остаётся действующим до отзыва/ротации по процедуре.",
+    "initial": {
+      "keyLeaked": true,
+      "fix": "delete_latest_line",
+      "credentialRevoked": false
+    },
+    "patch": {
+      "fix": "revoke_rotate_and_investigate",
+      "credentialRevoked": true
+    },
+    "reason": "Нужно устранить действующий доступ и канал утечки, сохранив подходящие audit evidence.",
+    "variant": "Секрет обновлён в хранилище. Приложение точно использует его новую версию?",
+    "variantAnswer": "Нет: проверить caching/reload, успешный доступ и отзыв старого пути без печати значения.",
+    "evidence": "Подтверждение ротации действием приложения, а не публикацией secret value."
+  },
+  {
+    "day": 45,
+    "module": 30,
+    "qid": "Q039",
+    "term": "cost driver",
+    "definition": "Cost driver — измеримая причина расходов: compute, storage, requests или передача данных.",
+    "explain": "Budget alert сообщает о пороге, но не гарантирует немедленную остановку расходов. Инвентарь включает простаивающие диски, snapshots, NAT, load balancers и перенос данных. Удаление compute не гарантирует отсутствие оставшихся счетов. Не жертвуй recovery/capacity без анализа требований ради одной цены.",
+    "initial": {
+      "instanceStopped": true,
+      "volumesGiB": 200,
+      "natExists": true,
+      "claim": "cost_zero"
+    },
+    "patch": {
+      "claim": "remaining_storage_and_network_cost"
+    },
+    "reason": "Оставшиеся storage/network resources могут продолжать начисления; инвентарь проверяется отдельно.",
+    "variant": "Самая дешёвая конфигурация не переживает требуемую потерю AZ. Она подходит?",
+    "variantAnswer": "Нет, если нарушает требование availability; сравнивать цену нужно вместе с риском и целями.",
+    "evidence": "Учебная таблица оставшихся ресурсов, владельца и обоснования сохранения/очистки."
+  },
+  {
+    "day": 46,
+    "module": 30,
+    "qid": "Q097",
+    "term": "architecture review",
+    "definition": "Architecture review сопоставляет выбранные компоненты с требованиями и проверками.",
+    "explain": "Сначала уточни операции, нагрузку, данные, допустимый простой и бюджет. Затем обоснуй минимальные связи приложения и БД, identities и пределы восстановления. Схема без способа проверить отказ и без ownership не является завершённым решением. Примеры этого курса не создают настоящие AWS-ресурсы.",
+    "initial": {
+      "requirement": "survive_one_az",
+      "apiAZs": [
+        "a",
+        "b"
+      ],
+      "dbAZs": [
+        "a"
+      ],
+      "restoreTested": false
+    },
+    "patch": {
+      "dbAZs": [
+        "a",
+        "b"
+      ],
+      "restoreTested": true
+    },
+    "reason": "В модели весь критический путь должен соответствовать цели, а restore проверяется отдельно от multi-AZ.",
+    "variant": "Попросили вторую Region без объяснения RTO/RPO. Что уточнить до выбора?",
+    "variantAnswer": "Ожидаемые виды отказа, допустимую потерю данных, время и цену согласования; не добавлять сложность без цели.",
+    "evidence": "Защита схемы: требование → компонент → ограничение → проверка."
+  },
+  {
+    "day": 47,
+    "module": 14,
+    "qid": "Q050",
+    "term": "image и container",
+    "definition": "Image — шаблон файлов/метаданных; container — запущенный из него изолированный процесс.",
+    "explain": "Контейнер использует ядро Linux-хоста; image не является живой машиной. Изменения writable layer не меняют исходный image и могут исчезнуть при пересоздании. VM имеет собственный гостевой kernel, контейнерная изоляция решает другую задачу. Running не равен readiness.",
+    "initial": {
+      "imageExists": true,
+      "containerRunning": false,
+      "claim": "app_serving"
+    },
+    "patch": {
+      "claim": "only_artifact_exists"
+    },
+    "reason": "Наличие артефакта не доказывает запуск процесса и функцию приложения.",
+    "variant": "Файл записан в writable layer, container пересоздан. Сохранность гарантирована?",
+    "variantAnswer": "Нет: durable data нужно хранить по отдельному lifecycle, например в подходящем volume/сервисе.",
+    "evidence": "Отдельные наблюдения image ID, runtime и endpoint."
+  },
+  {
+    "day": 48,
+    "module": 14,
+    "qid": "Q053",
+    "term": "build context",
+    "definition": "Build context — набор доступных сборщику файлов, а не вся файловая система компьютера.",
+    "explain": "COPY берёт файлы из разрешённого context; .dockerignore исключает ненужное и чувствительное. Зависимости должны иметь воспроизводимые входы; lockfile и проверяемая base image помогают. ARG/ENV не являются безопасным способом спрятать secrets в слоях. Не клади AWS credentials в image.",
+    "initial": {
+      "contextContainsCredentials": true,
+      "dependencyLock": false,
+      "copyScope": "everything"
+    },
+    "patch": {
+      "contextContainsCredentials": false,
+      "dependencyLock": true,
+      "copyScope": "required_files_only"
+    },
+    "reason": "Ограничи вход сборки и версии; удаление секрета поздним RUN не стирает его из предыдущих слоёв.",
+    "variant": "Secret удалён из финального filesystem, но был в раннем layer. Считаем утечку закрытой?",
+    "variantAnswer": "Нет: нужен отзыв раскрытых credentials и исправление build input/history, а не только новый DELETE.",
+    "evidence": "Проверка context, слоёв и отсутствия известных secret-паттернов без публикации значений."
+  },
+  {
+    "day": 49,
+    "module": 14,
+    "qid": "Q025",
+    "term": "digest",
+    "definition": "Digest идентифицирует содержимое образа; tag — изменяемое имя ссылки.",
+    "explain": "Build cache ускоряет повторное использование подходящих шагов. Multi-stage отделяет инструменты сборки от нужного runtime. Ни маленький image, ни cache hit не подтверждают безопасность. Promotion должен ссылаться на тот artifact, который прошёл проверку; moving tag не даёт такой гарантии.",
+    "initial": {
+      "testedDigest": "sha256:training-a",
+      "deployReference": "latest",
+      "deployedDigest": "sha256:training-b"
+    },
+    "patch": {
+      "deployReference": "sha256:training-a",
+      "deployedDigest": "sha256:training-a"
+    },
+    "reason": "Сохрани идентичность проверенного artifact; это учебные обозначения digest, не реальные registry IDs.",
+    "variant": "При том же tag image пересобран с другой зависимостью. Это тот же проверенный artifact?",
+    "variantAnswer": "Нет: сравнивать immutable digest и provenance; новая сборка требует своих проверок.",
+    "evidence": "Commit/build/test/publish/runtime связаны одной проверяемой identity артефакта."
+  },
+  {
+    "day": 50,
+    "module": 15,
+    "qid": "Q054",
+    "term": "port publishing",
+    "definition": "Публикация порта связывает порт хоста с портом контейнера.",
+    "explain": "Приложение слушает конкретный bind и port внутри контейнера. Compose mapping host:container должен вести туда; loopback контейнера не равен loopback хоста. Внутри Compose-сети сервисы используют свой DNS/service name и container port, а не обязательно опубликованный host port.",
+    "initial": {
+      "appPort": 5000,
+      "publishedTarget": 8000,
+      "appBind": "127.0.0.1"
+    },
+    "patch": {
+      "publishedTarget": 5000,
+      "appBind": "0.0.0.0"
+    },
+    "reason": "Совпадение target port и доступный интерфейс контейнера — отдельные необходимые условия модели.",
+    "variant": "Один container пытается обратиться к БД через localhost. Где искать ошибку?",
+    "variantAnswer": "Localhost относится к нему самому; проверить service DNS, container port и сеть Compose.",
+    "evidence": "Новый запрос из правильного network context и ожидаемый ответ."
+  },
+  {
+    "day": 51,
+    "module": 15,
+    "qid": "Q055",
+    "term": "volume",
+    "definition": "Volume хранит данные с жизненным циклом, отличным от конкретного контейнера.",
+    "explain": "Контейнер можно заменить, не теряя выбранное внешнее storage, но volume сам по себе не backup. Нужны права, mount path и понятная политика удаления. docker compose down -v может удалить named volumes согласно используемой конфигурации: не применять к единственной копии данных.",
+    "initial": {
+      "dataLocation": "writable_layer",
+      "recreatePlanned": true,
+      "backupExists": false
+    },
+    "patch": {
+      "dataLocation": "named_volume",
+      "backupExists": true
+    },
+    "reason": "Отдели durable data от заменяемого runtime и проверь независимую копию.",
+    "variant": "Named volume сохранился после recreate. Защищает ли это от логического удаления?",
+    "variantAnswer": "Нет: нужна восстанавливаемая независимая копия и проверка restore.",
+    "evidence": "Контрольные данные после recreate и отдельного восстановления."
+  },
+  {
+    "day": 52,
+    "module": 15,
+    "qid": "Q055",
+    "term": "dependency readiness",
+    "definition": "Готовность зависимости — способность выполнить нужную операцию, а не только старт процесса.",
+    "explain": "Compose описывает несколько сервисов, сети, volumes и условия зависимости. Порядок запуска не равен готовности БД; приложение должно обрабатывать временную недоступность с ограниченной retry policy. Проверка DB health и end-to-end операции решают разные задачи.",
+    "initial": {
+      "databaseStarted": true,
+      "databaseReady": false,
+      "apiAssumesReady": true
+    },
+    "patch": {
+      "apiAssumesReady": false
+    },
+    "reason": "API не должен считать порядок запуска доказательством DB readiness; условие фактической готовности остаётся наблюдаемым.",
+    "variant": "DB ответила health check, но migration не применена. Достаточна ли готовность приложения?",
+    "variantAnswer": "Нет: проверить нужную схему/контракт и пользовательскую операцию.",
+    "evidence": "Операция Flask/PostgreSQL после готовности схемы, не только два Running процесса."
+  },
+  {
+    "day": 53,
+    "module": 14,
+    "qid": "Q011",
+    "term": "least privilege runtime",
+    "definition": "Непривилегированный runtime получает только необходимые capabilities и ресурсы.",
+    "explain": "USER не root, read-only root filesystem, отдельные writable paths и снятые capabilities уменьшают область воздействия. Memory limit — отдельная граница cgroup. OOM при свободной памяти node возможен. Проблему записи нужно локализовать по mount/path/UID, а не отключать все ограничения.",
+    "initial": {
+      "readOnlyRoot": true,
+      "needsWrite": "/tmp/cache",
+      "writableMounts": [],
+      "fix": "privileged"
+    },
+    "patch": {
+      "writableMounts": [
+        "/tmp/cache"
+      ],
+      "fix": "dedicated_writable_mount"
+    },
+    "reason": "Разреши конкретную нужную запись вместо привилегированного запуска.",
+    "variant": "Exit 137. Доказан ли OOM только по числу?",
+    "variantAnswer": "Нет: SIGKILL нужно связать с cgroup/events и состоянием; другие причины тоже возможны.",
+    "evidence": "Тест нужной функции под ограничениями и отдельная проверка ресурсов."
+  },
+  {
+    "day": 54,
+    "module": 15,
+    "qid": "Q054",
+    "term": "diagnostic boundary",
+    "definition": "Диагностическая граница отделяет возможные причины по независимым наблюдениям.",
+    "explain": "Итог Docker-практики соединяет image identity, runtime config, сеть и данные. Сначала воспроизведи symptom и получи logs/config/state, затем меняй одно условие. Если исправлен port, но data отсутствуют после recreate, это новый участок, а не повод пересобирать image без доказательств.",
+    "initial": {
+      "processRunning": true,
+      "portCorrect": false,
+      "persistentData": false,
+      "solution": "rebuild_only"
+    },
+    "patch": {
+      "portCorrect": true,
+      "persistentData": true,
+      "solution": "fix_network_and_data_lifecycle"
+    },
+    "reason": "Различай сеть и lifecycle данных; новая сборка не исправляет автоматически оба условия.",
+    "variant": "Всё работает только с broad privileges. Считается ли задача решённой?",
+    "variantAnswer": "Нет по ограниченному контракту: нужно определить необходимый доступ и проверить без избыточных прав.",
+    "evidence": "Новый вариант с сохранёнными данными и доступным endpoint при заданных ограничениях."
+  },
+  {
+    "day": 55,
+    "module": 16,
+    "qid": "Q041",
+    "term": "declarative configuration",
+    "definition": "Декларативное описание задаёт желаемые ресурсы, а не просто последовательность shell-команд.",
+    "explain": "Terraform configuration, plan, state и remote resources — четыре разные сущности. Provider связывает описание с API. State хранит mapping адреса ресурса к remote ID, plan предлагает операции, apply пытается их выполнить. State не заменяет резервную копию содержимого БД или S3.",
+    "initial": {
+      "configurationCount": 1,
+      "stateTrackedIds": [],
+      "remoteIds": [
+        "training-1"
+      ],
+      "decision": "create_duplicate"
+    },
+    "patch": {
+      "decision": "investigate_and_reconcile_ownership"
+    },
+    "reason": "Существующий remote object без mapping требует выяснения владельца, а не слепого повторного создания.",
+    "variant": "State-файл удалён. Значит ли это, что remote resource удалён?",
+    "variantAnswer": "Обычно нет: потеряна запись управления; ресурс может продолжать работать и стоить денег.",
+    "evidence": "Сопоставление configuration address, proposed action, state ID и remote object."
+  },
+  {
+    "day": 56,
+    "module": 16,
+    "qid": "Q045",
+    "term": "HCL input",
+    "definition": "Input variable — явно передаваемый параметр Terraform configuration.",
+    "explain": "HCL содержит блоки ресурсов, выражения, variables и outputs. Ссылка на атрибут другого ресурса помогает строить dependency graph; текстовый порядок блоков не является универсальным порядком API-вызовов. Типы и validation задают контракт модуля. Outputs не должны без необходимости раскрывать чувствительные данные.",
+    "initial": {
+      "replicasInput": "three",
+      "expectedType": "number",
+      "outputContainsSecret": true
+    },
+    "patch": {
+      "replicasInput": 3,
+      "outputContainsSecret": false
+    },
+    "reason": "Соблюдай тип входа и ограничивай вывод; sensitive-пометка скрывает часть display, но не гарантирует отсутствия секрета в state.",
+    "variant": "Ресурс B использует ID ресурса A. Нужен ли всегда отдельный depends_on?",
+    "variantAnswer": "Обычная expression reference уже задаёт зависимость; explicit dependency применяют к скрытым смысловым зависимостям осознанно.",
+    "evidence": "Параметризованный вход и понятные outputs без secret dump."
+  },
+  {
+    "day": 57,
+    "module": 16,
+    "qid": "Q042",
+    "term": "saved plan",
+    "definition": "Сохранённый plan связывает review с конкретным набором предложенных действий.",
+    "explain": "В plan нужно читать create/update/replace/destroy, unknown values и affected resources. Apply может завершиться частично при отказе API, квоте или изменении состояния. Утверждение «plan зелёный, значит точно безопасно» неверно. Review должен включать данные, зависимости и возможность восстановления.",
+    "initial": {
+      "planAction": "replace_database",
+      "reviewDecision": "approve_automatically",
+      "backupVerified": false
+    },
+    "patch": {
+      "reviewDecision": "block_until_recovery_review",
+      "backupVerified": true
+    },
+    "reason": "Замена stateful-ресурса требует осмысленного review и проверки данных; подтверждённая копия не даёт автоматического approve.",
+    "variant": "После review конфигурация изменена, plan пересоздан. Это тот же одобренный план?",
+    "variantAnswer": "Нет: изменения должны пройти соответствующий review; фиксируй artifact и контекст исполнения.",
+    "evidence": "Review адресов/action и соответствие применяемого plan одобренному артефакту."
+  },
+  {
+    "day": 58,
+    "module": 17,
+    "qid": "Q043",
+    "term": "backend locking",
+    "definition": "Locking координирует поддерживаемые конкурирующие операции над одним state.",
+    "explain": "Backend задаёт хранение и механизм координации согласно своей конфигурации. S3 backend native lock нужно включать и проверять; он не запрещает console drift. Разные state keys не должны одновременно владеть одним remote object. Force-unlock без выяснения живого run может повредить координацию.",
+    "initial": {
+      "lockOwnerActive": true,
+      "decision": "force_unlock",
+      "sameRemoteInTwoStates": true
+    },
+    "patch": {
+      "decision": "wait_and_investigate",
+      "sameRemoteInTwoStates": false
+    },
+    "reason": "Не снимай живой lock и обеспечь единственного владельца remote object.",
+    "variant": "Dва state используют разные keys, но один bucket. Решает ли locking каждого этот конфликт?",
+    "variantAnswer": "Нет: отдельные locks не координируют управление общим объектом между states.",
+    "evidence": "Подтверждены backend/key, живой владелец run и граница ownership."
+  },
+  {
+    "day": 59,
+    "module": 17,
+    "qid": "Q048",
+    "term": "module boundary",
+    "definition": "Модуль имеет контракт inputs/outputs и определённую область ответственности.",
+    "explain": "Повторное использование configuration не требует общего state для всех environments. Dev и Production могут иметь отдельные roots/backends и approvals. Workspace name не является IAM-границей сам по себе. Общие ресурсы требуют явного владельца и интерфейса, а не двух конкурирующих modules.",
+    "initial": {
+      "devStateKey": "shared.tfstate",
+      "prodStateKey": "shared.tfstate",
+      "sharedResourceOwners": 2
+    },
+    "patch": {
+      "devStateKey": "dev.tfstate",
+      "prodStateKey": "prod.tfstate",
+      "sharedResourceOwners": 1
+    },
+    "reason": "Раздели независимые окружения и явно назначь владельца общей части.",
+    "variant": "Разные имена workspace, но одна broad role для всех. Доступ изолирован полностью?",
+    "variantAnswer": "Нет: авторизация и backend access определяются IAM/политиками, а не одним названием workspace.",
+    "evidence": "Схема roots/backends/roles и контракт общей инфраструктуры."
+  },
+  {
+    "day": 60,
+    "module": 17,
+    "qid": "Q044",
+    "term": "drift и import",
+    "definition": "Drift — расхождение управляемого ожидания с реальностью; import связывает существующий объект с управлением.",
+    "explain": "Import не создаёт объект заново и не делает любую configuration автоматически правильной. Изменение Terraform address можно описывать moved там, где это поддержано; удаление/повторное создание state entry без review рискованно. После reconciliation нужен plan и понимание источника истины.",
+    "initial": {
+      "remoteChangedInConsole": true,
+      "configurationAgrees": false,
+      "decision": "apply_blindly"
+    },
+    "patch": {
+      "decision": "investigate_reconcile_then_plan"
+    },
+    "reason": "Сначала выясни намерение console-изменения и владельца, затем согласуй описание/учёт.",
+    "variant": "Переименован resource address, но объект должен сохраниться. Что проверить?",
+    "variantAnswer": "Поддерживаемое refactoring/moved mapping и plan без нежелательного recreate; не судить по имени блока.",
+    "evidence": "Plan после import/moved соответствует ожидаемому lifecycle."
+  },
+  {
+    "day": 61,
+    "module": 17,
+    "qid": "Q090",
+    "term": "validation boundary",
+    "definition": "Каждый вид проверки подтверждает только свой контракт.",
+    "explain": "fmt проверяет оформление, validate — согласованность с загруженными схемами/configuration, tests — заданные assertions, plan — предполагаемые операции в конкретном контексте. Ни один шаг сам по себе не доказывает restore данных. При provider IPC-blocker нельзя записывать validate/test как успешно завершённые.",
+    "initial": {
+      "fmtPassed": true,
+      "providerStarted": false,
+      "claim": "all_infrastructure_verified"
+    },
+    "patch": {
+      "claim": "format_only_provider_checks_blocked"
+    },
+    "reason": "Честно назови выполненный и заблокированный слой; ограничения среды не превращаются в PASS.",
+    "variant": "Infrastructure восстановлена из кода, БД пустая. Выполнен service recovery?",
+    "variantAnswer": "Нет: нужны данные, secrets, доступ, маршрутизация и проверенная операция приложения.",
+    "evidence": "Раздельный отчёт fmt/validate/test/plan/recovery с фактическими результатами."
+  },
+  {
+    "day": 62,
+    "module": 16,
+    "qid": "Q030",
+    "term": "Ansible playbook",
+    "definition": "Playbook описывает задачи настройки целевых hosts из inventory.",
+    "explain": "Control node запускает Ansible, inventory определяет targets, modules выполняют действия. Идемпотентный module описывает состояние вместо безусловного shell append. Check mode полезен, но не все modules одинаково моделируют изменения. Infrastructure provisioning и настройка ОС — разные этапы.",
+    "initial": {
+      "targetGroup": "all",
+      "requestedGroup": "training",
+      "action": "append_every_run"
+    },
+    "patch": {
+      "targetGroup": "training",
+      "action": "ensure_desired_line"
+    },
+    "reason": "Ограничи inventory target и сделай действие повторяемым без дубликатов.",
+    "variant": "Второй запуск ничего не меняет. Доказана ли полезная функция сервиса?",
+    "variantAnswer": "Нет: идемпотентный результат configuration нужно дополнить проверкой приложения и зависимостей.",
+    "evidence": "Первый и повторный запуск на подготовленном target плюс проверка функции."
+  },
+  {
+    "day": 63,
+    "module": 28,
+    "qid": "Q078",
+    "term": "template и secret",
+    "definition": "Template формирует конфигурацию из параметров; secret требует отдельного контроля доступа.",
+    "explain": "Ansible role группирует повторяемые задачи, handlers, defaults и templates. Изменение файла может уведомить handler о нужном рестарте; рестарт не должен происходить без причины при каждом проходе. no_log уменьшает вывод задачи, но не заменяет безопасное хранение/права/контроль утечек.",
+    "initial": {
+      "secretInRepository": true,
+      "restartEveryRun": true,
+      "fileMode": "0644"
+    },
+    "patch": {
+      "secretInRepository": false,
+      "restartEveryRun": false,
+      "fileMode": "0600"
+    },
+    "reason": "Сохрани секрет вне обычного source, ограничь файл и запускай handler по изменению.",
+    "variant": "no_log включён, но secret записан в world-readable файл. Проблема закрыта?",
+    "variantAnswer": "Нет: вывод и хранение — разные каналы доступа.",
+    "evidence": "Review template/права/handler и повторный run без лишнего изменения."
+  },
+  {
+    "day": 64,
+    "module": 16,
+    "qid": "Q096",
+    "term": "three delivery boundaries",
+    "definition": "Создание ресурсов, настройка ОС и выпуск приложения имеют разные входы и права.",
+    "explain": "Terraform может создать машину/сеть; Ansible — настроить пакеты/файлы; pipeline — выбрать и развернуть artifact. Каждый этап требует своей проверки. Очистка учебной среды должна учитывать данные и ownership: общий state backend или единственный backup нельзя уничтожать ради зелёного cleanup.",
+    "initial": {
+      "infraExists": true,
+      "osConfigured": false,
+      "artifactPublished": true,
+      "claim": "service_ready"
+    },
+    "patch": {
+      "osConfigured": true,
+      "claim": "verify_application_function_next"
+    },
+    "reason": "Соединение этапов не заканчивается наличием ресурсов и artifact; конечная функция проверяется отдельно.",
+    "variant": "После destroy compute остались volumes и state bucket. Всё это всегда удалять?",
+    "variantAnswer": "Нет: выяснить назначение/владельца/retention и recovery; только затем согласованный cleanup.",
+    "evidence": "Матрица этап → identity → вход → выход → наблюдение и безопасный порядок очистки."
+  },
+  {
+    "day": 65,
+    "module": 18,
+    "qid": "Q065",
+    "term": "CI и deployment",
+    "definition": "CI проверяет интеграцию изменений; deployment выбирает и запускает версию в окружении.",
+    "explain": "Build создаёт artifact; continuous delivery делает проверенный выпуск доступным для продвижения; deployment меняет runtime. Workflow может выполнять все этапы, но одно успешное job не доказывает остальные. Infrastructure plan не является сборкой образа, registry push не является применением Deployment.",
+    "initial": {
+      "buildPassed": true,
+      "registryPushPassed": true,
+      "runtimeChanged": false,
+      "claim": "deployed"
+    },
+    "patch": {
+      "claim": "published_only"
+    },
+    "reason": "Не называй публикацию deployment без подтверждённого изменения runtime.",
+    "variant": "Успешен Terraform apply, но frontend bundle старый. Где граница?",
+    "variantAnswer": "Создание hosting infrastructure не заменяет загрузку/выбор новой версии приложения.",
+    "evidence": "Цепочка build artifact → publish identity → release selection → runtime verification."
+  },
+  {
+    "day": 66,
+    "module": 18,
+    "qid": "Q066",
+    "term": "runner",
+    "definition": "Runner — машина/среда, исполняющая steps job после подходящего event и условий.",
+    "explain": "Event выбирает workflow; if/paths/branch conditions могут пропустить job. Steps одного job выполняются по порядку с его окружением; разные jobs требуют dependencies/artifacts для связи. Shell на runner, reusable action и remote runtime не следует смешивать. Permissions workflow ограничиваются нужными действиями.",
+    "initial": {
+      "event": "pull_request",
+      "allowedEvent": "push",
+      "jobRan": false,
+      "diagnosis": "runner_broken"
+    },
+    "patch": {
+      "diagnosis": "event_condition_mismatch"
+    },
+    "reason": "Пропуск по условию не является доказательством поломки runner.",
+    "variant": "Файл создан в job A, job B его не видит. Почему?",
+    "variantAnswer": "Разные jobs не обязаны делить filesystem; передай artifact или другой явный контракт.",
+    "evidence": "Event/условия/dependencies и фактические logs нужного job."
+  },
+  {
+    "day": 67,
+    "module": 18,
+    "qid": "Q067",
+    "term": "cache и artifact",
+    "definition": "Cache ускоряет повторное использование, artifact передаёт конкретный результат работы.",
+    "explain": "Cache key и dependency lock влияют на корректность повторной сборки. Нельзя выбирать release только из непроверенного cache. Artifact должен иметь происхождение, контроль идентичности и повторную проверку нужного контракта. Actions/dependencies также часть supply chain; pinned references упрощают review.",
+    "initial": {
+      "releaseInput": "unverified_cache",
+      "testedArtifact": "build-42",
+      "provenanceChecked": false
+    },
+    "patch": {
+      "releaseInput": "build-42",
+      "provenanceChecked": true
+    },
+    "reason": "Доставляй проверенный результат, а не случайное ускоряющее содержимое.",
+    "variant": "Cache hit есть, tests не запускались. Что подтверждено?",
+    "variantAnswer": "Только получение cache согласно условиям; проверка текущего изменения не доказана.",
+    "evidence": "Связь artifact с commit/build и контроль содержимого перед publish."
+  },
+  {
+    "day": 68,
+    "module": 19,
+    "qid": "Q075",
+    "term": "OIDC trust",
+    "definition": "OIDC token сообщает identity claims; STS role session выдаётся только при подходящем trust.",
+    "explain": "GitHub runner получает identity token; AWS проверяет issuer/audience/subject и условия trust, затем role permissions ограничивают actions/resources. Node pull и app S3 call обычно используют другие identities. Успех push не проверяет их доступ. Никогда не исправляй узкий отказ публикацией постоянного AWS key в workflow.",
+    "initial": {
+      "aud": "wrong",
+      "requiredAud": "sts.amazonaws.com",
+      "subjectScope": "any_repository",
+      "rolePolicy": "admin"
+    },
+    "patch": {
+      "aud": "sts.amazonaws.com",
+      "subjectScope": "specific_repo_environment",
+      "rolePolicy": "required_actions_only"
+    },
+    "reason": "Ограничи допустимую identity и последующие действия; trust и permissions решают разные вопросы.",
+    "variant": "Role assumed, ECR push успешен, Pod не может pull. Проверен ли node/runtime доступ?",
+    "variantAnswer": "Нет: исследуй конкретный runtime principal, сеть и repository permissions отдельно от runner.",
+    "evidence": "Матрица runner/node/workload actions и фактические claims без credential dump."
+  },
+  {
+    "day": 69,
+    "module": 19,
+    "qid": "Q036",
+    "term": "ECR publication",
+    "definition": "ECR registry хранит образы; push публикует artifact, не развёртывает приложение.",
+    "explain": "Убедись, что scan/tests относятся к тому же digest, который публикуется и выбирается release. Tag может измениться. Сроки scan и содержание отчёта важны; «скан был зелёный когда-то» не доказывает свойства нового образа. Не путай identity push с identity pull.",
+    "initial": {
+      "scanned": "sha256:training-a",
+      "pushed": "sha256:training-b",
+      "selected": "latest"
+    },
+    "patch": {
+      "pushed": "sha256:training-a",
+      "selected": "sha256:training-a"
+    },
+    "reason": "Одинаковое обозначение digest в модели связывает проверку и доставку; это не настоящий registry ID.",
+    "variant": "Push прошёл, но Deployment image всё ещё прежний. Что выполнено?",
+    "variantAnswer": "Только публикация artifact; нужно проверить выбор CD-конфигурации и runtime.",
+    "evidence": "Commit → build record → scan result → published/selected digest."
+  },
+  {
+    "day": 70,
+    "module": 25,
+    "qid": "Q071",
+    "term": "promotion",
+    "definition": "Promotion продвигает выбранный artifact между окружениями с нужными условиями допуска.",
+    "explain": "Dev, Staging и Production могут различаться runtime config и данными, но проверенный image желательно сохранять по identity. Пересборка в Production создаёт новый artifact, требующий своей цепочки проверки. Approval — контролируемая точка решения, а не автоматическое доказательство качества.",
+    "initial": {
+      "stagingDigest": "sha256:training-a",
+      "productionAction": "rebuild_latest",
+      "prodDigest": "unknown"
+    },
+    "patch": {
+      "productionAction": "promote_same_digest",
+      "prodDigest": "sha256:training-a"
+    },
+    "reason": "Продвигай именно проверенный artifact, отделяя окружение от содержимого image.",
+    "variant": "В Production иная secret version. Нужно ли менять image ради этого?",
+    "variantAnswer": "Обычно runtime configuration отделяют; проверить совместимость и секретный доступ в конкретной среде.",
+    "evidence": "Gate policy, выбранный digest и сквозная проверка после promotion."
+  },
+  {
+    "day": 71,
+    "module": 25,
+    "qid": "Q072",
+    "term": "rollback",
+    "definition": "Rollback возвращает выбранное прежнее поведение приложения, если контракт данных позволяет.",
+    "explain": "Нужны конкретная предыдущая версия, критерий остановки и проверка после возврата. Подмена tag без фиксации digest затрудняет повторение. Schema changes и внешние side effects могут не отменяться возвратом image. Сначала проверить совместимость rollback и данные, а не обещать «одна кнопка решает всё».",
+    "initial": {
+      "oldVersion": "v1",
+      "schemaCompatible": false,
+      "decision": "rollback_without_review"
+    },
+    "patch": {
+      "decision": "reconcile_schema_and_plan_recovery"
+    },
+    "reason": "Несовместимая схема — отдельный риск; простой возврат image может ухудшить состояние.",
+    "variant": "После rollback health зелёный, но записи читаются неверно. Достаточно ли health?",
+    "variantAnswer": "Нет: проверить пользовательскую функцию и данные, затем оценить компенсацию/restore по процедуре.",
+    "evidence": "Фактическая старая версия и ожидаемая операция с совместимыми данными."
+  },
+  {
+    "day": 72,
+    "module": 18,
+    "qid": "Q070",
+    "term": "handoff",
+    "definition": "Handoff передаёт контекст, доказательства и следующий проверяемый шаг другому инженеру.",
+    "explain": "Раздели build failure, publish failure, CD selection, rollout и runtime. Сохрани commit/digest, время, affected environment и последний успешный этап. Не включай секреты в журнал передачи. Гипотеза должна иметь наблюдение, которое способно её опровергнуть.",
+    "initial": {
+      "build": "passed",
+      "publish": "passed",
+      "desiredDigest": "a",
+      "runningDigest": "old",
+      "investigation": "recompile"
+    },
+    "patch": {
+      "investigation": "inspect_cd_selection_and_rollout"
+    },
+    "reason": "После успешной публикации проверяй выбор и доставку версии, а не начинай со случайной пересборки.",
+    "variant": "Нужный digest уже запущен, ошибка только у части клиентов. Где искать дальше?",
+    "variantAnswer": "После подтверждения artifact исследовать routing, cache, rollout распределение и конкретный клиентский путь.",
+    "evidence": "Краткий handoff с фактами, гипотезой и безопасным следующим шагом."
+  },
+  {
+    "day": 73,
+    "module": 20,
+    "qid": "Q057",
+    "term": "reconciliation",
+    "definition": "Reconciliation — повторное приведение наблюдаемого состояния к desired state контроллером.",
+    "explain": "API хранит описание, controller следит за своими объектами, scheduler выбирает размещение не назначенного Pod, kubelet обеспечивает runtime на node. Эти роли нельзя заменять одной фразой «Kubernetes запускает всё». Изменение API-объекта асинхронно; successful apply не означает Ready.",
+    "initial": {
+      "apiAccepted": true,
+      "podScheduled": false,
+      "podReady": false,
+      "claim": "application_ready"
+    },
+    "patch": {
+      "claim": "desired_state_recorded_wait_for_reconciliation"
+    },
+    "reason": "Принятие desired state — начало наблюдения, не финальная проверка приложения.",
+    "variant": "Scheduler назначил Pod, но image не скачивается. Какой этап проверять?",
+    "variantAnswer": "Events/runtime pull identity, сеть и registry; размещение и запуск контейнера — разные переходы.",
+    "evidence": "Цепочка API/controller/scheduler/kubelet/runtime с фактическими состояниями."
+  },
+  {
+    "day": 74,
+    "module": 20,
+    "qid": "Q057",
+    "term": "Deployment owner",
+    "definition": "Deployment управляет ReplicaSets, которые управляют набором Pods.",
+    "explain": "Pod заменяем; редактирование одного управляемого Pod не является устойчивой правкой template. Изменение Pod template создаёт новую версию rollout согласно strategy. Нужны доступная capacity, readiness и подтверждение нужного image, а не только число desired replicas.",
+    "initial": {
+      "managedBy": "Deployment",
+      "editedObject": "individual_pod",
+      "templateImage": "old"
+    },
+    "patch": {
+      "editedObject": "deployment_template",
+      "templateImage": "training-v2"
+    },
+    "reason": "Меняй источник desired state владельца, иначе controller может восстановить прежнее.",
+    "variant": "Удалён один управляемый Pod. Почему он появился заново?",
+    "variantAnswer": "Контроллер видит дефицит желаемых replicas и создаёт замену; deletion не меняет template/desired count.",
+    "evidence": "Owner chain, rollout status и фактический image нужных Pods."
+  },
+  {
+    "day": 75,
+    "module": 21,
+    "qid": "Q058",
+    "term": "EndpointSlice",
+    "definition": "EndpointSlice описывает адреса endpoints и условия, связанные с сервисом.",
+    "explain": "Service selector выбирает подходящие Pods по labels, а controller формирует endpoints с учётом состояния. targetPort ведёт к порту приложения; port сервиса — клиентский интерфейс. DNS-имя Service не доказывает наличие готовых backend endpoints. Разные сетевые реализации могут обрабатывать путь по-разному.",
+    "initial": {
+      "selector": {
+        "app": "api"
+      },
+      "podLabels": {
+        "app": "worker"
+      },
+      "ready": true,
+      "targetPort": 5000,
+      "processPort": 5000
+    },
+    "patch": {
+      "selector.app": "worker"
+    },
+    "reason": "Несовпадение labels исключает нужные endpoints, даже если процесс и порт исправны.",
+    "variant": "Labels совпадают, но Ready=false. Почему сервис всё ещё может не направлять обычный трафик?",
+    "variantAnswer": "Проверить readiness и endpoint conditions; DNS/selector — не единственные условия пути.",
+    "evidence": "Service selector, Pod labels, readiness и EndpointSlices сопоставлены вместе."
+  },
+  {
+    "day": 76,
+    "module": 22,
+    "qid": "Q059",
+    "term": "probe purpose",
+    "definition": "Startup, readiness и liveness отвечают на разные вопросы жизненного цикла контейнера.",
+    "explain": "Startup позволяет дать медленному запуску свой бюджет; readiness показывает пригодность принимать трафик; liveness может вызвать рестарт контейнера при своём отказе. Падение общей БД в liveness может перезапускать множество здоровых процессов и ухудшать инцидент. Probes требуют реального контракта handler и budget.",
+    "initial": {
+      "databaseDown": true,
+      "livenessDependsOnDB": true,
+      "readinessDependsOnRequiredDB": false
+    },
+    "patch": {
+      "livenessDependsOnDB": false,
+      "readinessDependsOnRequiredDB": true
+    },
+    "reason": "Не превращай внешний отказ БД в бесконечные рестарты; готовность функции оцени отдельно.",
+    "variant": "Приложение стартует 120 секунд, liveness рестартует раньше. Что проверить?",
+    "variantAnswer": "Startup probe/budget и реальное время готовности вместо бесконтрольного расширения всех timeouts.",
+    "evidence": "Раздельное ожидаемое поведение startup/readiness/liveness при разных отказах."
+  },
+  {
+    "day": 77,
+    "module": 28,
+    "qid": "Q077",
+    "term": "authorization layers",
+    "definition": "Kubernetes RBAC и AWS IAM ограничивают разные API-действия.",
+    "explain": "ConfigMap хранит конфигурацию, Secret кодирует данные, но base64 не шифрует их. RBAC регулирует Kubernetes API verbs/resources; workload identity даёт приложению поддерживаемый путь AWS permissions. NetworkPolicy влияет на network flows при enforcement plugin. Нельзя исправлять IAM AccessDenied ролью cluster-admin.",
+    "initial": {
+      "symptom": "s3_AccessDenied",
+      "fix": "cluster_admin",
+      "secretIsEncryptedBecauseBase64": true
+    },
+    "patch": {
+      "fix": "inspect_workload_aws_identity_policy",
+      "secretIsEncryptedBecauseBase64": false
+    },
+    "reason": "Выбирай правильный слой identity и не выдавай base64 за защиту хранения.",
+    "variant": "Kubernetes API ответил Forbidden на get pods. Это S3 IAM policy?",
+    "variantAnswer": "Это отдельная Kubernetes authorization-задача после установления нужной identity/connectivity.",
+    "evidence": "Матрица API/action/principal/resource без раздачи broad privileges."
+  },
+  {
+    "day": 78,
+    "module": 23,
+    "qid": "Q060",
+    "term": "resource request",
+    "definition": "Request участвует в scheduling; limit ограничивает использование по правилам ресурса/runtime.",
+    "explain": "Pending — не одно конкретное объяснение: смотри events, requests, affinity, taints и volumes. CPU limit может приводить к throttling, memory limit — к OOM kill при соответствующих условиях. Свободная память node не отменяет лимит cgroup. Desired replicas не создают capacity node автоматически.",
+    "initial": {
+      "nodeAllocatableMi": 1024,
+      "podRequestMi": 2048,
+      "state": "Pending",
+      "fix": "increase_liveness_timeout"
+    },
+    "patch": {
+      "fix": "adjust_request_or_available_capacity"
+    },
+    "reason": "Не помещающийся request относится к размещению, а не к liveness ещё не запущенного контейнера.",
+    "variant": "Pod уже работал и стал OOMKilled. Это тот же Pending-case?",
+    "variantAnswer": "Нет: различай назначение/размещение и завершение процесса; исследуй actual usage и memory limit.",
+    "evidence": "Events scheduler отдельно от container termination reason и metrics."
+  },
+  {
+    "day": 79,
+    "module": 24,
+    "qid": "Q062",
+    "term": "PVC lifecycle",
+    "definition": "PVC запрашивает persistent storage, PV описывает предоставленный ресурс и его жизненный цикл.",
+    "explain": "StorageClass, access mode, topology и reclaim policy влияют на привязку и удаление. StatefulSet даёт упорядоченную identity/claims, но не реализует database backup или replication. После recreate нужны контрольные данные и приложение; наличие Bound PVC само по себе недостаточно.",
+    "initial": {
+      "podRecreated": true,
+      "pvcBound": true,
+      "controlRowsVerified": false,
+      "claim": "data_safe"
+    },
+    "patch": {
+      "controlRowsVerified": true,
+      "claim": "specific_data_check_passed"
+    },
+    "reason": "Проверяй фактические значения после lifecycle-действия; результат не является универсальным backup.",
+    "variant": "PVC удалён, reclaim policy Delete. Стоит ли ожидать автоматическое сохранение PV?",
+    "variantAnswer": "Не гарантировано: нужно понимать policy/provider и отдельный backup до такого действия.",
+    "evidence": "Связь Pod/PVC/PV/topology и восстановленные контрольные данные."
+  },
+  {
+    "day": 80,
+    "module": 21,
+    "qid": "Q021",
+    "term": "Ingress path",
+    "definition": "Ingress описывает HTTP routing; исполняет его подходящий controller.",
+    "explain": "Путь клиента может включать внешний LB, Ingress controller, Service, EndpointSlice и Pod port. Код 503 нужно связать с компонентом-источником и конкретным upstream. Исправные Pods не доказывают верный Service selector, readiness или targetPort. Нельзя лечить весь путь одной случайной перезагрузкой.",
+    "initial": {
+      "podsReady": true,
+      "serviceEndpoints": 0,
+      "ingressStatus": 503,
+      "fix": "restart_all_nodes"
+    },
+    "patch": {
+      "fix": "inspect_service_selector_and_endpoints"
+    },
+    "reason": "Нулевые endpoints локализуют участок Service/backend при заданных наблюдениях.",
+    "variant": "Endpoints есть, но controller смотрит на другой Service port. Что проверить?",
+    "variantAnswer": "Routing reference и port mapping на границе Ingress/Service, затем новый клиентский запрос.",
+    "evidence": "Источник 503 и последовательные наблюдения по каждому переходу."
+  },
+  {
+    "day": 81,
+    "module": 23,
+    "qid": "Q061",
+    "term": "HPA и node capacity",
+    "definition": "HPA меняет desired replicas по метрикам, node capacity ограничивает размещение.",
+    "explain": "Для CPU-utilization HPA обычно важны requests и доступность metrics pipeline. Увеличение replicas может оставить новые Pods Pending. Node autoscaling — другой механизм со своими constraints и квотами. Общая DB/lock/downstream может ограничивать throughput даже после добавления capacity.",
+    "initial": {
+      "hpaDesired": 8,
+      "nodePodCapacity": 4,
+      "scheduled": 4,
+      "fix": "increase_hpa_max_only"
+    },
+    "patch": {
+      "fix": "investigate_node_capacity_and_constraints"
+    },
+    "reason": "Больше desired replicas не решает невозможность размещения на nodes.",
+    "variant": "Все 8 Pods Ready, throughput не вырос. Что дальше?",
+    "variantAnswer": "Проверить общий bottleneck, database connections и полезную latency/throughput, а не масштабировать бесконечно.",
+    "evidence": "Раздельные HPA metrics, scheduling capacity и результат приложения."
+  },
+  {
+    "day": 82,
+    "module": 25,
+    "qid": "Q068",
+    "term": "Helm render",
+    "definition": "Helm render формирует manifests из chart и values; это ещё не работающие объекты.",
+    "explain": "Chart имеет templates и значения; release связывает выбранный выпуск с окружением. Rendered manifests нужно читать до применения: namespace, image, ports, probes, secrets. Успех helm template не доказывает admission, scheduling или readiness. Детали CLI зависят от версии Helm; фиксируй учебную версию.",
+    "initial": {
+      "renderedNamespace": "default",
+      "requestedNamespace": "training",
+      "renderedImage": "latest",
+      "testedImage": "training-v2"
+    },
+    "patch": {
+      "renderedNamespace": "training",
+      "renderedImage": "training-v2"
+    },
+    "reason": "Values должны сформировать нужный namespace/artifact; итог template проверяется независимо от intent.",
+    "variant": "Rendered YAML валиден, но API отклонил объект policy. Что подтверждено?",
+    "variantAnswer": "Только rendering/синтаксис соответствующей проверки, не принятие cluster policy и runtime.",
+    "evidence": "Review render diff и отдельные результаты API/rollout."
+  },
+  {
+    "day": 83,
+    "module": 25,
+    "qid": "Q069",
+    "term": "GitOps reconciliation",
+    "definition": "GitOps controller сравнивает желаемое описание из источника с наблюдаемыми объектами.",
+    "explain": "CI строит/publishes image; Git выбирает version/digest; Argo CD синхронизирует manifests. Synced означает соответствие своего сравнения, Healthy — отдельная оценка ресурсов, пользовательская функция — ещё одна проверка. При ручной правке live object auto-sync может вернуть Git-описание.",
+    "initial": {
+      "registryDigest": "new",
+      "gitSelectedDigest": "old",
+      "argoSync": "Synced",
+      "fix": "restart_runner"
+    },
+    "patch": {
+      "gitSelectedDigest": "new",
+      "fix": "review_git_selection_then_sync"
+    },
+    "reason": "Публикация нового image не меняет автоматически выбранный в Git artifact.",
+    "variant": "Git выбрал новый digest, Argo synced, но пользователь видит старую версию. Что подтвердить?",
+    "variantAnswer": "Фактический rollout/image IDs и routing/cache после проверки desired source; Synced не равен всей пользовательской функции.",
+    "evidence": "Commit → registry digest → Git selection → Argo source/sync → runtime image → запрос."
+  },
+  {
+    "day": 84,
+    "module": 25,
+    "qid": "Q070",
+    "term": "release diagnosis",
+    "definition": "Диагностика релиза отслеживает выбранную версию через независимые системы.",
+    "explain": "Итог Kubernetes/GitOps требует совместить identity artifact, config, reconciliation, endpoints и входящий запрос. Сначала доказать последний успешный переход, затем выбрать минимальную гипотезу. Не применяй rollback без проверки данных/совместимости. Handoff должен позволять другому инженеру повторить наблюдение.",
+    "initial": {
+      "buildDigest": "new",
+      "gitDigest": "new",
+      "runtimeDigest": "old",
+      "endpointsReady": true,
+      "investigation": "dns_only"
+    },
+    "patch": {
+      "investigation": "rollout_and_runtime_selection"
+    },
+    "reason": "Endpoint может быть Ready со старой версией: проверка версии и доступности различается.",
+    "variant": "Runtime нужный, но только часть клиентов получает старое. Что изменить в гипотезе?",
+    "variantAnswer": "Исследовать routing/caches/client path, сохранив доказательство версии; не пересобирать без причины.",
+    "evidence": "Новый незнакомый case разобран по переходам с явными ограничениями результата."
+  },
+  {
+    "day": 85,
+    "module": 26,
+    "qid": "Q084",
+    "term": "SLI и SLO",
+    "definition": "SLI — измерение поведения, SLO — выбранная цель этого измерения за окно.",
+    "explain": "Сначала определить good/valid events пользовательской функции. Metrics агрегируют тенденции, logs содержат события, traces связывают часть запросов через instrumentation. Percentiles нельзя бездумно усреднять между Pods. Alert нужен для действия: impact, контекст, owner и runbook, а не только красный CPU.",
+    "initial": {
+      "validRequests": 1000,
+      "goodRequests": 990,
+      "reportedSuccessPct": 100,
+      "alertHasRunbook": false
+    },
+    "patch": {
+      "reportedSuccessPct": 99,
+      "alertHasRunbook": true
+    },
+    "reason": "SLI считается по заданным событиям, а сигнал должен иметь смысл реакции.",
+    "variant": "CPU нормальная, но 10% записей неуспешны. Достигнут ли SLO функции?",
+    "variantAnswer": "Нужно оценить good/valid events и цель; ресурсы помогают объяснению, но не заменяют пользовательский SLI.",
+    "evidence": "Расчёт SLI, выбранное окно/цель и полезный alert с owner."
+  },
+  {
+    "day": 86,
+    "module": 27,
+    "qid": "Q088",
+    "term": "postmortem",
+    "definition": "Postmortem описывает механизм инцидента и проверяемые улучшения после стабилизации.",
+    "explain": "Во время инцидента сначала подтвердить impact и координацию, затем выбранную mitigation и её эффект. Timeline связывает время с фактами и решениями. Root cause требует механизма, а не только корреляции. Blameless не отменяет owners/action items и ответственности за системное улучшение.",
+    "initial": {
+      "serviceRestored": true,
+      "cause": "engineer_is_bad",
+      "actionOwner": "",
+      "validation": ""
+    },
+    "patch": {
+      "cause": "missing_guard_allowed_incompatible_change",
+      "actionOwner": "platform_team",
+      "validation": "negative_contract_test"
+    },
+    "reason": "Преврати обвинение в проверяемое условие системы и действие с владельцем/проверкой.",
+    "variant": "Mitigation сработала. Доказан ли механизм root cause автоматически?",
+    "variantAnswer": "Нет: стабилизация и объяснение причин — разные результаты, нужны данные и проверяемая цепочка.",
+    "evidence": "Timeline, impact, mechanism, contributing factors и проверяемые actions."
+  },
+  {
+    "day": 87,
+    "module": 29,
+    "qid": "Q089",
+    "term": "RTO и RPO",
+    "definition": "RTO — целевое время восстановления функции; RPO — допустимая потеря данных по времени.",
+    "explain": "Recovery включает infrastructure, данные, keys/secrets, зависимости, endpoint и переключение клиентов. Timestamp backup сам по себе не даёт фактический RPO, а создание instance не даёт полный RTO. Drill проводится в изолированной среде на учебных данных с контрольной операцией и cleanup.",
+    "initial": {
+      "targetRtoMinutes": 30,
+      "infraReadyMinutes": 10,
+      "appVerifiedMinutes": 45,
+      "claim": "rto_met"
+    },
+    "patch": {
+      "claim": "rto_missed_service_recovered_at_45"
+    },
+    "reason": "Время восстановления измеряется по пригодной функции, а не промежуточному compute.",
+    "variant": "Backup новый, но KMS key утрачен. Данные восстанавливаются?",
+    "variantAnswer": "Не обязательно: доступность ключей/прав — часть recovery dependency; нужно проверять реальное чтение копии.",
+    "evidence": "Отмеренное восстановление отдельной копии и контрольные данные/операция."
+  },
+  {
+    "day": 88,
+    "module": 30,
+    "qid": "Q098",
+    "term": "control path и data path",
+    "definition": "Control path принимает решение доступа; data path переносит основные байты данных.",
+    "explain": "Для больших файлов API авторизует намерение и выдаёт ограниченную capability, клиент загружает напрямую в object storage. Затем проверяются объект и событие обработки. Нужны ownership, ограничения размера, retries, idempotency и статус для пользователя. Очередь сглаживает burst, но не создаёт бесконечную capacity.",
+    "initial": {
+      "largeBytesViaAPI": true,
+      "uploadScope": "bucket_wide",
+      "completionVerified": false
+    },
+    "patch": {
+      "largeBytesViaAPI": false,
+      "uploadScope": "single_object_operation",
+      "completionVerified": true
+    },
+    "reason": "Раздели трафик байтов и выдачу доступа, затем подтверди фактический объект.",
+    "variant": "Событие о загрузке доставлено два раза. Что защищает обработку?",
+    "variantAnswer": "Стабильная identity объекта/операции и атомарная защита результата; не только in-memory set.",
+    "evidence": "Схема control/data paths, failure cases и критерии cost/latency/recovery."
+  },
+  {
+    "day": 89,
+    "module": 30,
+    "qid": "Q104",
+    "term": "audience-aware explanation",
+    "definition": "Один и тот же проект объясняется с разной глубиной по цели собеседника.",
+    "explain": "DevOps engineer проверяет механизм и диагностику; application developer — интерфейс, воспроизведение и полезность; руководитель — влияние, риск, стоимость и проверку результата. Факты должны совпадать у всех. Проблема → задача → действия → проверка → выводы — структура, а не разрешение придумать метрики.",
+    "initial": {
+      "realExperience": "training",
+      "storyClaims": "three_years_production",
+      "metricSource": "invented"
+    },
+    "patch": {
+      "storyClaims": "local_training_project",
+      "metricSource": "measured_or_not_claimed"
+    },
+    "reason": "Усиль доказательства и ясность вместо выдуманного стажа; ограничения опыта говорятся прямо.",
+    "variant": "Интервьюер спрашивает неизвестную деталь. Нужно ли уверенно угадать?",
+    "variantAnswer": "Обозначить границу, уточнить условие, предложить гипотезу и проверку; не выдавать догадку за факт.",
+    "evidence": "Три версии честного рассказа с одним набором фактов и подходящими уточнениями."
+  },
+  {
+    "day": 90,
+    "module": 30,
+    "qid": "Q097",
+    "term": "engineering readiness",
+    "definition": "Инженерная готовность оценивается наблюдаемыми задачами и объяснением, а не числом пройденных экранов.",
+    "explain": "Итоговая защита соединяет незнакомое условие, самостоятельную попытку, проверку и рассказ. Для локального capstone используй версию приложения, данные/backup, выпуск/rollback и диагностический handoff. Облачная configuration case не даёт подтверждения реального AWS apply. План дальнейшей практики опирается на ошибки, а не обещание offer.",
+    "initial": {
+      "caseSolved": true,
+      "explanationRecorded": false,
+      "limitsNamed": false,
+      "claim": "guaranteed_middle_offer"
+    },
+    "patch": {
+      "explanationRecorded": true,
+      "limitsNamed": true,
+      "claim": "specific_training_outcomes_verified"
+    },
+    "reason": "Заверши задачу объяснением и точными границами; курс не присваивает производственный стаж.",
+    "variant": "Все тесты известного примера проходят, новое условие не решается. Что повторять?",
+    "variantAnswer": "Механизм и перенос навыка на другой вход, не заучивание одной последовательности команд.",
+    "evidence": "Самостоятельный новый case, понятное объяснение, фактические результаты и план закрытия пробелов."
+  }
+]

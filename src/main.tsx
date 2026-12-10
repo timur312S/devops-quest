@@ -1,0 +1,26 @@
+import React, { lazy, Suspense, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Atlas } from './Atlas';
+import './styles.css';
+
+const Library = lazy(() => import('./App').then((module) => ({ default: module.App })));
+function Workspace() {
+  const [library, setLibrary] = useState(false);
+  return library ? (
+    <>
+      <button className="atlas-library-return" onClick={() => setLibrary(false)}>
+        ← Вернуться в новый практикум
+      </button>
+      <Suspense fallback={<p>Открываем библиотеку…</p>}>
+        <Library />
+      </Suspense>
+    </>
+  ) : (
+    <Atlas onOpenLibrary={() => setLibrary(true)} />
+  );
+}
+createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <Workspace />
+  </React.StrictMode>,
+);

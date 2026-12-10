@@ -1,0 +1,5 @@
+region             = "us-east-2"
+allowed_account_id = "REPLACE_WITH_YOUR_12_DIGIT_ACCOUNT_ID"
+# Deployment role is disabled until these are deliberately configured:
+# github_oidc_provider_arn = "arn:aws:iam::ACCOUNT:oidc-provider/token.actions.githubusercontent.com"
+# github_oidc_subject      = "EXACT_SUB_CLAIM_FOR_YOUR_REPOSITORY_AND_dev_ENVIRONMENT"

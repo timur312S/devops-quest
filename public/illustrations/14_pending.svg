@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="495" viewBox="0 0 960 495"><rect width="100%" height="100%" fill="white"/>
+<polyline points="380,115 380,160 233,160 233,205" fill="none" stroke="#233546" stroke-width="2" /><path d="M228.6503446588877,195.99552897647322 L233,205 L237.3496553411123,195.99552897647322" fill="none" stroke="#233546" stroke-width="2"/>
+<rect x="130.0" y="126.0" width="200" height="30" fill="white"/><text x="230" y="149.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22" fill="#6b7682">Нет</text>
+<polyline points="580,115 580,160 736,160 736,205" fill="none" stroke="#233546" stroke-width="2" /><path d="M731.6503446588877,195.99552897647322 L736,205 L740.3496553411123,195.99552897647322" fill="none" stroke="#233546" stroke-width="2"/>
+<rect x="635.0" y="126.0" width="200" height="30" fill="white"/><text x="735" y="149.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22" fill="#6b7682">Да</text>
+<polyline points="233,310 233,390" fill="none" stroke="#233546" stroke-width="2" /><path d="M228.6503446588877,380.9955289764732 L233,390 L237.3496553411123,380.9955289764732" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="736,310 736,390" fill="none" stroke="#233546" stroke-width="2" /><path d="M731.6503446588877,380.9955289764732 L736,390 L740.3496553411123,380.9955289764732" fill="none" stroke="#233546" stroke-width="2"/>
+<path d="M296.0,10.0 L664.0,10.0 L680.0,62.5 L664.0,115.0 L296.0,115.0 L280.0,62.5 Z" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="480.0" y="55.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Pod Pending</text>
+<text x="480.0" y="85.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Проверь PodScheduled</text>
+<rect x="18.0" y="205.0" width="430.0" height="105.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="233.0" y="250.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Node ещё не назначен</text>
+<text x="233.0" y="280.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Events: FailedScheduling</text>
+<rect x="530.0" y="205.0" width="412.0" height="105.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="736.0" y="250.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Node уже назначен</text>
+<text x="736.0" y="280.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Смотри container state</text>
+<rect x="18.0" y="390.0" width="430.0" height="100.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="233.0" y="433.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Проверить размещение</text>
+<text x="233.0" y="463.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Requests · capacity · constraints</text>
+<rect x="530.0" y="390.0" width="412.0" height="100.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="736.0" y="433.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Проверить подготовку</text>
+<text x="736.0" y="463.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Image pull · volumes · init</text>
+</svg>

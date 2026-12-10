@@ -1,0 +1,70 @@
+# DevOps Quest
+
+**Learn how systems connect. Practice. Explain your reasoning.**
+
+Russian explanations and B1–B2 professional English for DevOps / Cloud interview
+preparation. An original visual learning application with a 90-lesson route,
+editable configuration cases, real local labs and spaced review.
+
+## Start locally
+
+Use Node.js 24 LTS (supported: 24–26):
+
+```sh
+npm ci
+npm run dev
+```
+
+For a static build: `npm run check`, then `npm run serve` and open
+http://127.0.0.1:8080/. Progress stays in this browser; export JSON before moving.
+
+## What is included
+
+- 90 authored lessons in ten phases: Linux, networking, Git/Bash/Python,
+  application/data, AWS, Docker, Terraform/Ansible, CI/CD, Kubernetes/GitOps,
+  reliability and interviews.
+- Five check items per lesson, including intentional retrieval of foundations;
+  contextual vocabulary plus a separate 200-word dictionary and interview bank.
+- Original SVG system diagrams and an interactive lesson/lab/interview practicum.
+- Real local HTTP/proxy, Git/Bash/Python/SQLite and recovery capstone exercises.
+- Docker, Terraform static-hosting sources and credential-free CI checks.
+
+## Practice honestly
+
+Days 19–90 contain checked JSON configuration models. They do not invoke AWS or
+Kubernetes. `practice/automation` and `practice/capstone` execute actual local
+programs. Linux exercises in `practice/week-one` require Docker Desktop. Read
+the README in each practice directory before running commands.
+
+Course progress includes self-reported practice and a learner-written answer.
+There is no automatic AI grading of free speech, no three-year experience
+claim, and no guaranteed Middle readiness or job outcome.
+
+## Engineering checks
+
+```sh
+npm run check
+npm run format:check
+node scripts/check-infrastructure.mjs
+docker compose up --build
+```
+
+The Terraform command performs init/validate/mock tests, not a real AWS plan or
+apply. Infrastructure guidance: [infra/README_RU.md](infra/README_RU.md).
+[Verification status](docs/verification.md). [Contributing](CONTRIBUTING.md).
+
+The AWS deployment workflow is manual and disabled until its target and OIDC
+environment are deliberately configured. The CloudFront design is public;
+there is no production learner authentication or cloud progress sync.
+
+## Open-source scope
+
+Code: [MIT](LICENSE). Original course content and diagrams:
+[CC BY 4.0](LICENSE-CONTENT.md). Dependencies retain their own notices.
+Timur Mukhtorov directed the project; OpenAI models assisted writing, code and
+assets. Contributions and independent technical review are welcome.
+
+This public repository starts with a clean source snapshot. Private local Git
+history, original attached documents/interview transcripts, printable book
+editions, credentials, Terraform state, real account settings and personal
+learner records are not part of it.

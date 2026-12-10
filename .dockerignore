@@ -1,0 +1,16 @@
+.git
+node_modules
+dist
+.cache
+infra
+qa
+*.zip
+*.tfstate*
+*.tfplan
+*.local
+.env*
+docs/*
+!docs/curriculum/
+docs/curriculum/*
+!docs/curriculum/90-day-blueprint.json
+tests

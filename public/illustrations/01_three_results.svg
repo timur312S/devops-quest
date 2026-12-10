@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="476" viewBox="0 0 960 476"><rect width="100%" height="100%" fill="white"/>
+<polyline points="298,73 340,73" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,77.3496553411123 L340,73 L330.9955289764732,68.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,73 662,73" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,77.3496553411123 L662,73 L652.9955289764732,68.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="298,241 340,241" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,245.3496553411123 L340,241 L330.9955289764732,236.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,241 662,241" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,245.3496553411123 L662,241 L652.9955289764732,236.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="298,409 340,409" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,413.3496553411123 L340,409 L330.9955289764732,404.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,409 662,409" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,413.3496553411123 L662,409 L652.9955289764732,404.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<path d="M18.0,12.0 L280.0,12.0 L298.0,30.0 L298.0,134.0 L18.0,134.0 Z" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="66.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Описание ресурсов</text>
+<text x="158.0" y="96.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">VPC · EKS · RDS</text>
+<rect x="340.0" y="12.0" width="280.0" height="122.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="480.0" y="66.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Terraform</text>
+<text x="480.0" y="96.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Plan → review → apply</text>
+<rect x="662.0" y="12.0" width="280.0" height="122.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="802.0" y="66.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Infrastructure</text>
+<text x="802.0" y="96.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Ресурсы созданы</text>
+<path d="M18.0,180.0 L280.0,180.0 L298.0,198.0 L298.0,302.0 L18.0,302.0 Z" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="221.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Код приложения</text>
+<text x="158.0" y="251.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Исходники и</text>
+<text x="158.0" y="277.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">зависимости</text>
+<rect x="340.0" y="180.0" width="280.0" height="122.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="480.0" y="234.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">CI и Docker</text>
+<text x="480.0" y="264.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Проверки и сборка</text>
+<rect x="662.0" y="180.0" width="280.0" height="122.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="802.0" y="234.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Image в ECR</text>
+<text x="802.0" y="264.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Сохранён artifact</text>
+<path d="M18.0,348.0 L280.0,348.0 L298.0,366.0 L298.0,470.0 L18.0,470.0 Z" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="402.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Image и values</text>
+<text x="158.0" y="432.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Версия для окружения</text>
+<rect x="340.0" y="348.0" width="280.0" height="122.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="480.0" y="402.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Argo CD и K8s</text>
+<text x="480.0" y="432.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Sync и rollout</text>
+<rect x="662.0" y="348.0" width="280.0" height="122.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="802.0" y="389.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Рабочая функция</text>
+<text x="802.0" y="419.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Проверен запрос и</text>
+<text x="802.0" y="445.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">данные</text>
+</svg>

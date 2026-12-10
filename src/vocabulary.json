@@ -1,0 +1,1602 @@
+[
+  {
+    "id": "W001",
+    "term": "application",
+    "ru": "приложение",
+    "example": "The application returns a response.",
+    "translation": "Приложение возвращает ответ.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W002",
+    "term": "service",
+    "ru": "сервис, служба",
+    "example": "The service is running, but it is not ready.",
+    "translation": "Сервис запущен, но ещё не готов.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W003",
+    "term": "process",
+    "ru": "процесс",
+    "example": "This process listens on port 8080.",
+    "translation": "Этот процесс слушает порт 8080.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W004",
+    "term": "directory",
+    "ru": "папка, каталог",
+    "example": "Run the command in the project directory.",
+    "translation": "Запусти команду в папке проекта.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W005",
+    "term": "path",
+    "ru": "путь",
+    "example": "Check the path to the configuration file.",
+    "translation": "Проверь путь к файлу конфигурации.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W006",
+    "term": "permission",
+    "ru": "разрешение, право",
+    "example": "The role needs permission to read the object.",
+    "translation": "Роли нужно разрешение прочитать объект.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W007",
+    "term": "environment",
+    "ru": "среда, окружение",
+    "example": "Use a separate test environment.",
+    "translation": "Используй отдельную тестовую среду.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W008",
+    "term": "configuration",
+    "ru": "конфигурация, настройки",
+    "example": "The configuration selects the image version.",
+    "translation": "Конфигурация выбирает версию образа.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W009",
+    "term": "dependency",
+    "ru": "зависимость",
+    "example": "The database is a shared dependency.",
+    "translation": "База данных — общая зависимость.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W010",
+    "term": "request",
+    "ru": "запрос",
+    "example": "The client sends an HTTP request.",
+    "translation": "Клиент отправляет HTTP-запрос.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W011",
+    "term": "response",
+    "ru": "ответ системы",
+    "example": "Check the response status and body.",
+    "translation": "Проверь статус и тело ответа.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W012",
+    "term": "endpoint",
+    "ru": "конечная точка",
+    "example": "This endpoint reports the application version.",
+    "translation": "Эта конечная точка сообщает версию приложения.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W013",
+    "term": "network",
+    "ru": "сеть",
+    "example": "Check the network path to the registry.",
+    "translation": "Проверь сетевой путь к registry.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W014",
+    "term": "route",
+    "ru": "маршрут",
+    "example": "The route sends traffic to the backend.",
+    "translation": "Маршрут направляет трафик в backend.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W015",
+    "term": "traffic",
+    "ru": "сетевой трафик",
+    "example": "Send only a small share of traffic to the new version.",
+    "translation": "Направь на новую версию только небольшую долю трафика.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W016",
+    "term": "source code",
+    "ru": "исходный код",
+    "example": "A commit identifies a source code version.",
+    "translation": "Commit определяет версию исходного кода.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W017",
+    "term": "branch",
+    "ru": "ветка",
+    "example": "Create a branch for the change.",
+    "translation": "Создай ветку для изменения.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W018",
+    "term": "merge",
+    "ru": "объединить изменения",
+    "example": "Review the change before you merge it.",
+    "translation": "Проверь изменение до объединения.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W019",
+    "term": "build",
+    "ru": "сборка; собирать",
+    "example": "The build creates a deployable artifact.",
+    "translation": "Сборка создаёт artifact для развёртывания.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W020",
+    "term": "artifact",
+    "ru": "результат сборки",
+    "example": "Promote the same artifact to staging.",
+    "translation": "Продвинь тот же artifact в staging.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W021",
+    "term": "image",
+    "ru": "образ контейнера",
+    "example": "Use the same image digest in each environment.",
+    "translation": "Используй одинаковый digest образа в каждой среде.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W022",
+    "term": "container",
+    "ru": "контейнер",
+    "example": "The container starts a process from the image.",
+    "translation": "Контейнер запускает процесс из образа.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W023",
+    "term": "registry",
+    "ru": "реестр образов",
+    "example": "The runtime pulls an image from the registry.",
+    "translation": "Runtime скачивает образ из registry.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W024",
+    "term": "deploy",
+    "ru": "развернуть",
+    "example": "Deploy the reviewed version to the test environment.",
+    "translation": "Разверни проверенную версию в тестовой среде.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W025",
+    "term": "rollout",
+    "ru": "процесс выпуска версии",
+    "example": "Watch errors during the rollout.",
+    "translation": "Следи за ошибками во время выпуска.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W026",
+    "term": "rollback",
+    "ru": "возврат к предыдущей версии",
+    "example": "Check data compatibility before a rollback.",
+    "translation": "Проверь совместимость данных перед возвратом версии.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W027",
+    "term": "infrastructure",
+    "ru": "инфраструктура",
+    "example": "Terraform manages the infrastructure configuration.",
+    "translation": "Terraform управляет конфигурацией инфраструктуры.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W028",
+    "term": "resource",
+    "ru": "ресурс",
+    "example": "Each resource needs a clear owner.",
+    "translation": "У каждого ресурса должен быть понятный владелец.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W029",
+    "term": "state",
+    "ru": "состояние; state Terraform",
+    "example": "Protect the state from unauthorized changes.",
+    "translation": "Защити state от неразрешённых изменений.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W030",
+    "term": "identity",
+    "ru": "кто выполняет действие",
+    "example": "First, identify the caller identity.",
+    "translation": "Сначала определи identity вызывающей стороны.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W031",
+    "term": "credential",
+    "ru": "данные для подтверждения identity",
+    "example": "Use a temporary credential where possible.",
+    "translation": "По возможности используй временные credentials.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W032",
+    "term": "secret",
+    "ru": "секрет",
+    "example": "Do not print the secret in the log.",
+    "translation": "Не выводи секрет в лог.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W033",
+    "term": "token",
+    "ru": "токен",
+    "example": "The token has a limited lifetime.",
+    "translation": "У токена ограниченный срок действия.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W034",
+    "term": "claim",
+    "ru": "утверждение в токене",
+    "example": "The trust policy checks a token claim.",
+    "translation": "Trust policy проверяет утверждение в токене.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W035",
+    "term": "storage",
+    "ru": "хранилище",
+    "example": "Application data needs persistent storage.",
+    "translation": "Данным приложения нужно постоянное хранилище.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W036",
+    "term": "backup",
+    "ru": "резервная копия",
+    "example": "A backup needs a tested restore procedure.",
+    "translation": "Для backup нужна проверенная процедура восстановления.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W037",
+    "term": "restore",
+    "ru": "восстановить из копии",
+    "example": "Restore the data in an isolated environment.",
+    "translation": "Восстанови данные в изолированной среде.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W038",
+    "term": "scale",
+    "ru": "масштабировать",
+    "example": "Scale the application after checking the bottleneck.",
+    "translation": "Масштабируй приложение после проверки ограничения.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W039",
+    "term": "capacity",
+    "ru": "доступная вычислительная ёмкость",
+    "example": "The nodes need enough capacity for the new Pods.",
+    "translation": "Nodes нужна достаточная capacity для новых Pods.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W040",
+    "term": "availability",
+    "ru": "доступность",
+    "example": "Availability depends on the whole request path.",
+    "translation": "Доступность зависит от всего пути запроса.",
+    "category": "Техническая основа"
+  },
+  {
+    "id": "W041",
+    "term": "issue",
+    "ru": "проблема",
+    "example": "The issue started after the release.",
+    "translation": "Проблема появилась после выпуска.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W042",
+    "term": "failure",
+    "ru": "сбой, отказ",
+    "example": "A dependency failure can affect several services.",
+    "translation": "Сбой зависимости может затронуть несколько сервисов.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W043",
+    "term": "outage",
+    "ru": "перерыв в работе сервиса",
+    "example": "The outage affects one region.",
+    "translation": "Перерыв в работе затрагивает один регион.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W044",
+    "term": "incident",
+    "ru": "инцидент",
+    "example": "During an incident, communicate what is known.",
+    "translation": "Во время инцидента сообщай подтверждённые сведения.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W045",
+    "term": "symptom",
+    "ru": "наблюдаемый признак проблемы",
+    "example": "A timeout is a symptom, not a root cause.",
+    "translation": "Timeout — симптом, а не первопричина.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W046",
+    "term": "root cause",
+    "ru": "первопричина",
+    "example": "We need evidence before naming the root cause.",
+    "translation": "Нужны данные, прежде чем назвать первопричину.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W047",
+    "term": "evidence",
+    "ru": "подтверждающие данные",
+    "example": "The evidence points to an authorization problem.",
+    "translation": "Данные указывают на проблему авторизации.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W048",
+    "term": "hypothesis",
+    "ru": "гипотеза",
+    "example": "Test one hypothesis at a time.",
+    "translation": "Проверяй по одной гипотезе за раз.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W049",
+    "term": "check",
+    "ru": "проверить",
+    "example": "Check whether the Pod has a node assigned.",
+    "translation": "Проверь, назначен ли Pod на node.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W050",
+    "term": "verify",
+    "ru": "подтвердить проверкой",
+    "example": "Verify the running version through the real route.",
+    "translation": "Подтверди работающую версию через реальный маршрут.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W051",
+    "term": "inspect",
+    "ru": "подробно изучить",
+    "example": "Inspect the events before restarting the workload.",
+    "translation": "Изучи events до перезапуска workload.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W052",
+    "term": "troubleshoot",
+    "ru": "диагностировать неполадку",
+    "example": "Troubleshoot from observations, not guesses.",
+    "translation": "Диагностируй по наблюдениям, а не догадкам.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W053",
+    "term": "reproduce",
+    "ru": "воспроизвести",
+    "example": "Try to reproduce the issue in a safe environment.",
+    "translation": "Попробуй воспроизвести проблему в безопасной среде.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W054",
+    "term": "isolate",
+    "ru": "изолировать; отделить причину",
+    "example": "Isolate the failing step in the request path.",
+    "translation": "Выдели сбойный шаг в пути запроса.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W055",
+    "term": "rule out",
+    "ru": "исключить после проверки",
+    "example": "Rule out a selector mismatch before adding replicas.",
+    "translation": "Исключи несовпадение selector до добавления replicas.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W056",
+    "term": "narrow down",
+    "ru": "сузить круг причин",
+    "example": "That check will narrow down the possible causes.",
+    "translation": "Эта проверка сузит круг возможных причин.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W057",
+    "term": "timeout",
+    "ru": "превышение времени ожидания",
+    "example": "A timeout does not prove which component failed.",
+    "translation": "Timeout не доказывает, какой компонент отказал.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W058",
+    "term": "latency",
+    "ru": "задержка",
+    "example": "Compare latency before and after the change.",
+    "translation": "Сравни задержку до и после изменения.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W059",
+    "term": "throughput",
+    "ru": "объём работы за единицу времени",
+    "example": "Throughput may fall while requests queue up.",
+    "translation": "Throughput может снизиться, пока запросы ждут в очереди.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W060",
+    "term": "bottleneck",
+    "ru": "узкое место",
+    "example": "More Pods will not remove a database bottleneck.",
+    "translation": "Дополнительные Pods не устранят узкое место в БД.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W061",
+    "term": "retry",
+    "ru": "повторная попытка",
+    "example": "Use a retry budget and backoff.",
+    "translation": "Используй ограничение повторов и паузы между ними.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W062",
+    "term": "threshold",
+    "ru": "порог",
+    "example": "Set the threshold using measured behavior.",
+    "translation": "Задавай порог на основе измеренного поведения.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W063",
+    "term": "alert",
+    "ru": "сигнал о требующей внимания ситуации",
+    "example": "An alert should lead to a useful action.",
+    "translation": "Alert должен вести к полезному действию.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W064",
+    "term": "recover",
+    "ru": "восстановить работоспособность",
+    "example": "First, recover the user-facing service safely.",
+    "translation": "Сначала безопасно восстанови пользовательский сервис.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W065",
+    "term": "mitigate",
+    "ru": "уменьшить воздействие",
+    "example": "Limit traffic to mitigate the immediate impact.",
+    "translation": "Ограничь трафик, чтобы уменьшить текущее воздействие.",
+    "category": "Диагностика"
+  },
+  {
+    "id": "W066",
+    "term": "assume",
+    "ru": "принять как допущение",
+    "example": "I assume the API is stateless.",
+    "translation": "Я исхожу из того, что API не хранит состояние.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W067",
+    "term": "clarify",
+    "ru": "уточнить",
+    "example": "Let me clarify the scope first.",
+    "translation": "Сначала уточню границы задачи.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W068",
+    "term": "requirement",
+    "ru": "требование",
+    "example": "What is the recovery requirement?",
+    "translation": "Какое требование к восстановлению?",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W069",
+    "term": "constraint",
+    "ru": "ограничение",
+    "example": "The budget is an important constraint.",
+    "translation": "Бюджет — важное ограничение.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W070",
+    "term": "scope",
+    "ru": "границы задачи",
+    "example": "Are database changes in scope?",
+    "translation": "Входят ли изменения БД в задачу?",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W071",
+    "term": "trade-off",
+    "ru": "компромисс между свойствами",
+    "example": "The trade-off is faster recovery versus higher cost.",
+    "translation": "Компромисс — более быстрое восстановление за большую стоимость.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W072",
+    "term": "approach",
+    "ru": "подход",
+    "example": "I would start with a simpler approach.",
+    "translation": "Я начал бы с более простого подхода.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W073",
+    "term": "alternative",
+    "ru": "другой вариант",
+    "example": "A managed service is one alternative.",
+    "translation": "Managed service — один из вариантов.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W074",
+    "term": "impact",
+    "ru": "влияние, последствия",
+    "example": "What is the user impact?",
+    "translation": "Как это влияет на пользователей?",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W075",
+    "term": "reliable",
+    "ru": "надёжный",
+    "example": "A reliable system needs tested recovery.",
+    "translation": "Надёжной системе нужно проверенное восстановление.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W076",
+    "term": "consistent",
+    "ru": "согласованный, последовательный",
+    "example": "Keep the configuration consistent across environments.",
+    "translation": "Поддерживай согласованную конфигурацию между средами.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W077",
+    "term": "available",
+    "ru": "доступный",
+    "example": "The backup is available in another account.",
+    "translation": "Backup доступен в другом аккаунте.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W078",
+    "term": "prevent",
+    "ru": "предотвратить",
+    "example": "A check can prevent this specific mistake.",
+    "translation": "Проверка может предотвратить эту конкретную ошибку.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W079",
+    "term": "reduce",
+    "ru": "уменьшить",
+    "example": "Reduce the blast radius of the change.",
+    "translation": "Уменьши область воздействия изменения.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W080",
+    "term": "improve",
+    "ru": "улучшить",
+    "example": "Measure whether the change improves latency.",
+    "translation": "Измерь, улучшает ли изменение задержку.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W081",
+    "term": "handle",
+    "ru": "обрабатывать; справляться",
+    "example": "The service must handle duplicate messages.",
+    "translation": "Сервис должен обрабатывать повторные сообщения.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W082",
+    "term": "support",
+    "ru": "поддерживать",
+    "example": "This controller must support the selected API.",
+    "translation": "Этот controller должен поддерживать выбранный API.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W083",
+    "term": "maintain",
+    "ru": "поддерживать в рабочем состоянии",
+    "example": "Who will maintain this component?",
+    "translation": "Кто будет сопровождать этот компонент?",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W084",
+    "term": "ownership",
+    "ru": "зона ответственности",
+    "example": "Define ownership before the handoff.",
+    "translation": "Определи зону ответственности до передачи работы.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W085",
+    "term": "follow-up",
+    "ru": "уточняющий вопрос",
+    "example": "Ask a follow-up about the verification.",
+    "translation": "Задай уточнение о проверке результата.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W086",
+    "term": "roughly",
+    "ru": "примерно",
+    "example": "The operation takes roughly one minute.",
+    "translation": "Операция занимает примерно минуту.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W087",
+    "term": "essentially",
+    "ru": "по сути",
+    "example": "Essentially, these steps use different identities.",
+    "translation": "По сути, эти шаги используют разные identities.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W088",
+    "term": "however",
+    "ru": "однако",
+    "example": "The build passed; however, deployment has not started.",
+    "translation": "Сборка прошла; однако deployment ещё не начался.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W089",
+    "term": "therefore",
+    "ru": "поэтому, следовательно",
+    "example": "The endpoint is not ready; therefore, I would check its probe.",
+    "translation": "Endpoint не готов; поэтому я проверил бы его probe.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W090",
+    "term": "otherwise",
+    "ru": "иначе, в противном случае",
+    "example": "Check compatibility; otherwise, rollback may fail.",
+    "translation": "Проверь совместимость; иначе rollback может не сработать.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W091",
+    "term": "instead",
+    "ru": "вместо этого",
+    "example": "I would inspect the events instead of restarting everything.",
+    "translation": "Я изучил бы events вместо перезапуска всего.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W092",
+    "term": "unless",
+    "ru": "если не; за исключением случая",
+    "example": "Do not retry unless the operation is safe to repeat.",
+    "translation": "Не повторяй операцию, если её небезопасно выполнять повторно.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W093",
+    "term": "whereas",
+    "ru": "тогда как",
+    "example": "CI builds the artifact, whereas the runtime executes it.",
+    "translation": "CI собирает artifact, тогда как runtime его исполняет.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W094",
+    "term": "it depends",
+    "ru": "это зависит от условий",
+    "example": "It depends on the failure mode and recovery target.",
+    "translation": "Это зависит от вида отказа и цели восстановления.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W095",
+    "term": "for example",
+    "ru": "например",
+    "example": "For example, I would compare the running digest.",
+    "translation": "Например, я сравнил бы digest работающего образа.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W096",
+    "term": "initially",
+    "ru": "поначалу, на первом этапе",
+    "example": "Initially, I would check the application events.",
+    "translation": "Сначала я проверил бы события приложения.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W097",
+    "term": "eventually",
+    "ru": "в конечном итоге; со временем",
+    "example": "The queue should eventually drain after recovery.",
+    "translation": "После восстановления очередь должна со временем опустеть.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W098",
+    "term": "currently",
+    "ru": "сейчас, в данный момент",
+    "example": "The environment currently uses the previous version.",
+    "translation": "Сейчас среда использует предыдущую версию.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W099",
+    "term": "actually",
+    "ru": "на самом деле",
+    "example": "Which image is actually running?",
+    "translation": "Какой образ на самом деле запущен?",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W100",
+    "term": "as long as",
+    "ru": "при условии что",
+    "example": "A rollback can help as long as the data is compatible.",
+    "translation": "Rollback может помочь при условии совместимости данных.",
+    "category": "Рабочая речь"
+  },
+  {
+    "id": "W101",
+    "term": "shell",
+    "ru": "командная оболочка",
+    "example": "The shell starts a new process.",
+    "translation": "Оболочка запускает новый процесс.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W102",
+    "term": "argument",
+    "ru": "аргумент команды",
+    "example": "Pass the path as a separate argument.",
+    "translation": "Передай путь отдельным аргументом.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W103",
+    "term": "option",
+    "ru": "параметр, флаг",
+    "example": "This option changes the output format.",
+    "translation": "Этот параметр меняет формат вывода.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W104",
+    "term": "exit status",
+    "ru": "код завершения",
+    "example": "Check the exit status before the next step.",
+    "translation": "Проверь код завершения перед следующим шагом.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W105",
+    "term": "standard output",
+    "ru": "стандартный поток вывода",
+    "example": "The command writes JSON to standard output.",
+    "translation": "Команда пишет JSON в стандартный поток вывода.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W106",
+    "term": "standard error",
+    "ru": "стандартный поток ошибок",
+    "example": "Send the error message to standard error.",
+    "translation": "Направь сообщение об ошибке в поток ошибок.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W107",
+    "term": "file descriptor",
+    "ru": "файловый дескриптор",
+    "example": "Each open socket uses a file descriptor.",
+    "translation": "Каждый открытый сокет использует файловый дескриптор.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W108",
+    "term": "memory",
+    "ru": "оперативная память",
+    "example": "The process uses more memory during the build.",
+    "translation": "Во время сборки процесс использует больше памяти.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W109",
+    "term": "CPU",
+    "ru": "центральный процессор",
+    "example": "Low average CPU does not rule out a bottleneck.",
+    "translation": "Низкий средний CPU не исключает узкое место.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W110",
+    "term": "disk",
+    "ru": "диск",
+    "example": "Check both disk space and available inodes.",
+    "translation": "Проверь и место на диске, и доступные inodes.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W111",
+    "term": "inode",
+    "ru": "структура metadata файла в Unix",
+    "example": "The filesystem has no free inodes.",
+    "translation": "В файловой системе нет свободных inodes.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W112",
+    "term": "owner",
+    "ru": "владелец",
+    "example": "Check the file owner and group.",
+    "translation": "Проверь владельца файла и группу.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W113",
+    "term": "group",
+    "ru": "группа пользователей",
+    "example": "The service user belongs to this group.",
+    "translation": "Пользователь сервиса состоит в этой группе.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W114",
+    "term": "read-only",
+    "ru": "доступный только для чтения",
+    "example": "The container filesystem is read-only.",
+    "translation": "Файловая система контейнера доступна только для чтения.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W115",
+    "term": "working directory",
+    "ru": "текущая рабочая папка",
+    "example": "The relative path starts in the working directory.",
+    "translation": "Относительный путь начинается в рабочей папке.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W116",
+    "term": "timeout budget",
+    "ru": "общий бюджет ожидания",
+    "example": "Retries must fit within the timeout budget.",
+    "translation": "Повторные попытки должны укладываться в общий бюджет ожидания.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W117",
+    "term": "idempotent",
+    "ru": "без вредного эффекта от повторного применения",
+    "example": "Make the setup operation idempotent.",
+    "translation": "Сделай операцию настройки идемпотентной.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W118",
+    "term": "parse",
+    "ru": "разобрать структурированный текст",
+    "example": "Parse the JSON before reading its fields.",
+    "translation": "Разбери JSON до чтения его полей.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W119",
+    "term": "validate",
+    "ru": "проверить соответствие требованиям",
+    "example": "Validate the input before running a command.",
+    "translation": "Проверь входные данные до запуска команды.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W120",
+    "term": "exception",
+    "ru": "исключение программы",
+    "example": "Handle the timeout exception explicitly.",
+    "translation": "Обработай исключение по времени ожидания явно.",
+    "category": "Linux и автоматизация"
+  },
+  {
+    "id": "W121",
+    "term": "server",
+    "ru": "сервер",
+    "example": "The server returns an HTTP response.",
+    "translation": "Сервер возвращает HTTP-ответ.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W122",
+    "term": "client",
+    "ru": "клиент",
+    "example": "The client may use a cached DNS answer.",
+    "translation": "Клиент может использовать кэшированный DNS-ответ.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W123",
+    "term": "host",
+    "ru": "хост, узел",
+    "example": "Several processes can run on one host.",
+    "translation": "На одном хосте могут работать несколько процессов.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W124",
+    "term": "listener",
+    "ru": "слушающий сетевой endpoint",
+    "example": "The listener is bound to the loopback address.",
+    "translation": "Listener привязан к loopback-адресу.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W125",
+    "term": "port",
+    "ru": "сетевой порт",
+    "example": "The application listens on port 8080.",
+    "translation": "Приложение слушает порт 8080.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W126",
+    "term": "domain",
+    "ru": "доменное имя",
+    "example": "The certificate must match the requested domain.",
+    "translation": "Сертификат должен соответствовать запрошенному доменному имени.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W127",
+    "term": "resolver",
+    "ru": "система разрешения DNS-имён",
+    "example": "The resolver returns a cached record.",
+    "translation": "Resolver возвращает кэшированную запись.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W128",
+    "term": "TTL",
+    "ru": "время допустимого кэширования записи",
+    "example": "A lower TTL does not update every cache instantly.",
+    "translation": "Меньший TTL не обновляет каждый кэш мгновенно.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W129",
+    "term": "certificate",
+    "ru": "цифровой сертификат",
+    "example": "Check the certificate name and expiry date.",
+    "translation": "Проверь имя и срок действия сертификата.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W130",
+    "term": "encryption",
+    "ru": "шифрование",
+    "example": "Encryption does not replace access control.",
+    "translation": "Шифрование не заменяет контроль доступа.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W131",
+    "term": "authentication",
+    "ru": "подтверждение identity",
+    "example": "Authentication establishes who the caller is.",
+    "translation": "Аутентификация устанавливает identity вызывающей стороны.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W132",
+    "term": "authorization",
+    "ru": "проверка разрешённого действия",
+    "example": "Authorization decides whether this action is allowed.",
+    "translation": "Авторизация определяет, разрешено ли это действие.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W133",
+    "term": "firewall",
+    "ru": "система фильтрации сетевого трафика",
+    "example": "A firewall rule does not create a network route.",
+    "translation": "Правило firewall не создаёт сетевой маршрут.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W134",
+    "term": "gateway",
+    "ru": "шлюз",
+    "example": "The route points to the gateway.",
+    "translation": "Маршрут указывает на шлюз.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W135",
+    "term": "subnet",
+    "ru": "подсеть",
+    "example": "This subnet belongs to one Availability Zone.",
+    "translation": "Эта подсеть принадлежит одной Availability Zone.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W136",
+    "term": "CIDR",
+    "ru": "запись сетевого префикса",
+    "example": "Check that the CIDR ranges do not overlap.",
+    "translation": "Проверь, что CIDR-диапазоны не пересекаются.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W137",
+    "term": "NAT",
+    "ru": "преобразование сетевых адресов",
+    "example": "NAT does not grant application permissions.",
+    "translation": "NAT не выдаёт разрешений приложению.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W138",
+    "term": "proxy",
+    "ru": "посредник сетевого запроса",
+    "example": "The proxy returns the error before the request reaches the app.",
+    "translation": "Proxy возвращает ошибку до того, как запрос достигнет приложения.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W139",
+    "term": "backend",
+    "ru": "компонент, к которому направлен запрос",
+    "example": "The load balancer has no healthy backends.",
+    "translation": "У балансировщика нет здоровых backends.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W140",
+    "term": "load balancer",
+    "ru": "балансировщик нагрузки",
+    "example": "The load balancer forwards traffic to ready targets.",
+    "translation": "Балансировщик направляет трафик готовым targets.",
+    "category": "Сети и HTTP"
+  },
+  {
+    "id": "W141",
+    "term": "account",
+    "ru": "облачный аккаунт",
+    "example": "Verify the account before applying the plan.",
+    "translation": "Проверь аккаунт до применения plan.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W142",
+    "term": "region",
+    "ru": "облачный регион",
+    "example": "Use the intended region for regional resources.",
+    "translation": "Используй нужный регион для региональных ресурсов.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W143",
+    "term": "Availability Zone",
+    "ru": "изолированная зона внутри AWS Region",
+    "example": "Distribute independent capacity across Availability Zones.",
+    "translation": "Распредели независимую capacity между Availability Zones.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W144",
+    "term": "IAM",
+    "ru": "управление identities и доступом AWS",
+    "example": "IAM permissions control AWS API actions.",
+    "translation": "IAM permissions контролируют действия AWS API.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W145",
+    "term": "role",
+    "ru": "роль доступа",
+    "example": "The workflow assumes a deployment role.",
+    "translation": "Workflow принимает роль для deployment.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W146",
+    "term": "trust policy",
+    "ru": "правило доверия при принятии роли",
+    "example": "The trust policy restricts the token subject.",
+    "translation": "Trust policy ограничивает subject токена.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W147",
+    "term": "least privilege",
+    "ru": "минимально необходимые полномочия",
+    "example": "Use least privilege for the publishing role.",
+    "translation": "Дай роли публикации минимально необходимые полномочия.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W148",
+    "term": "policy",
+    "ru": "политика доступа или поведения",
+    "example": "An explicit deny can override an allow.",
+    "translation": "Явный deny может перекрыть allow.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W149",
+    "term": "EC2",
+    "ru": "вычислительные instances AWS",
+    "example": "An EC2 instance needs application configuration.",
+    "translation": "EC2 instance нуждается в конфигурации приложения.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W150",
+    "term": "RDS",
+    "ru": "managed relational database service AWS",
+    "example": "RDS backups need a tested restore procedure.",
+    "translation": "Для backups RDS нужна проверенная процедура восстановления.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W151",
+    "term": "VPC",
+    "ru": "виртуальная сеть AWS",
+    "example": "The VPC contains several subnets.",
+    "translation": "VPC содержит несколько subnets.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W152",
+    "term": "ECR",
+    "ru": "реестр container images AWS",
+    "example": "ECR stores the image; the runtime pulls it.",
+    "translation": "ECR хранит образ; runtime скачивает его.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W153",
+    "term": "EKS",
+    "ru": "managed Kubernetes service AWS",
+    "example": "EKS does not remove application responsibilities.",
+    "translation": "EKS не снимает обязанности по работе приложения.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W154",
+    "term": "OIDC",
+    "ru": "протокол федеративного подтверждения identity",
+    "example": "OIDC can avoid stored long-lived AWS keys.",
+    "translation": "OIDC позволяет обходиться без сохранённых долгосрочных AWS keys.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W155",
+    "term": "STS",
+    "ru": "сервис временных credentials AWS",
+    "example": "STS returns temporary session credentials.",
+    "translation": "STS возвращает временные credentials сессии.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W156",
+    "term": "KMS",
+    "ru": "сервис управления криптографическими ключами AWS",
+    "example": "The caller may need access to the KMS key.",
+    "translation": "Вызывающей стороне может понадобиться доступ к KMS key.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W157",
+    "term": "budget",
+    "ru": "бюджет",
+    "example": "Review the budget before adding managed services.",
+    "translation": "Проверь бюджет до добавления managed services.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W158",
+    "term": "cost",
+    "ru": "стоимость",
+    "example": "A simpler architecture can reduce operational cost.",
+    "translation": "Более простая архитектура может уменьшить стоимость сопровождения.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W159",
+    "term": "managed service",
+    "ru": "сервис с частью управления на стороне провайдера",
+    "example": "A managed service still needs access and recovery planning.",
+    "translation": "Managed service всё равно требует планирования доступа и восстановления.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W160",
+    "term": "shared responsibility",
+    "ru": "разделённая ответственность клиента и провайдера",
+    "example": "Explain the shared responsibility for this service.",
+    "translation": "Объясни разделённую ответственность для этого сервиса.",
+    "category": "AWS и доступ"
+  },
+  {
+    "id": "W161",
+    "term": "cluster",
+    "ru": "кластер",
+    "example": "Check the cluster context before using kubectl.",
+    "translation": "Проверь context кластера до запуска kubectl.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W162",
+    "term": "node",
+    "ru": "вычислительный узел Kubernetes",
+    "example": "The node runtime pulls the container image.",
+    "translation": "Runtime узла скачивает образ контейнера.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W163",
+    "term": "scheduler",
+    "ru": "компонент выбора размещения Pod",
+    "example": "The scheduler evaluates placement constraints.",
+    "translation": "Scheduler оценивает ограничения размещения.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W164",
+    "term": "controller",
+    "ru": "компонент согласования desired и current state",
+    "example": "The controller works toward the desired state.",
+    "translation": "Controller приближает систему к желаемому состоянию.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W165",
+    "term": "reconcile",
+    "ru": "согласовать фактическое состояние с желаемым",
+    "example": "Argo CD reconciles live resources with Git configuration.",
+    "translation": "Argo CD согласует live resources с Git-конфигурацией.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W166",
+    "term": "namespace",
+    "ru": "область имён в Kubernetes",
+    "example": "The Service belongs to this namespace.",
+    "translation": "Service принадлежит этому namespace.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W167",
+    "term": "label",
+    "ru": "метка ресурса",
+    "example": "The Service selector must match the Pod labels.",
+    "translation": "Selector Service должен соответствовать labels Pods.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W168",
+    "term": "selector",
+    "ru": "условие выбора ресурсов",
+    "example": "A wrong selector can produce an empty backend set.",
+    "translation": "Неверный selector может дать пустой набор backends.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W169",
+    "term": "replica",
+    "ru": "экземпляр workload",
+    "example": "An extra replica still needs node capacity.",
+    "translation": "Дополнительной replica всё равно нужна capacity node.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W170",
+    "term": "probe",
+    "ru": "проверка состояния container",
+    "example": "The probe must reflect the intended health condition.",
+    "translation": "Probe должна отражать выбранное условие состояния.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W171",
+    "term": "readiness",
+    "ru": "готовность получать работу",
+    "example": "Readiness failure does not itself restart the container.",
+    "translation": "Неуспех readiness сам по себе не перезапускает container.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W172",
+    "term": "liveness",
+    "ru": "проверка необходимости перезапуска",
+    "example": "Liveness should detect a state a restart can fix.",
+    "translation": "Liveness должна выявлять состояние, исправляемое restart.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W173",
+    "term": "startup",
+    "ru": "инициализация приложения",
+    "example": "The startup probe gives initialization time.",
+    "translation": "Startup probe даёт время на инициализацию.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W174",
+    "term": "request limit",
+    "ru": "ограничение количества запросов",
+    "example": "The API enforces a request limit.",
+    "translation": "API ограничивает количество запросов.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W175",
+    "term": "resource request",
+    "ru": "запрошенные для scheduling ресурсы",
+    "example": "The resource request affects Pod placement.",
+    "translation": "Resource request влияет на размещение Pod.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W176",
+    "term": "resource limit",
+    "ru": "ограничение ресурсов во время исполнения",
+    "example": "A memory resource limit can cause OOM termination.",
+    "translation": "Memory limit может привести к завершению из-за OOM.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W177",
+    "term": "throttling",
+    "ru": "ограничение темпа использования ресурса",
+    "example": "CPU throttling can increase latency.",
+    "translation": "CPU throttling может увеличивать latency.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W178",
+    "term": "persistent volume",
+    "ru": "постоянное хранилище Kubernetes",
+    "example": "A persistent volume has its own lifecycle.",
+    "translation": "У persistent volume собственный жизненный цикл.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W179",
+    "term": "rollout strategy",
+    "ru": "стратегия замены версии",
+    "example": "Choose a rollout strategy with clear stop conditions.",
+    "translation": "Выбери стратегию выпуска с понятными условиями остановки.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W180",
+    "term": "disruption budget",
+    "ru": "ограничение добровольных disruptions",
+    "example": "A disruption budget does not prevent every outage.",
+    "translation": "Disruption budget не предотвращает любой отказ.",
+    "category": "Kubernetes"
+  },
+  {
+    "id": "W181",
+    "term": "workflow",
+    "ru": "описание автоматизированного процесса",
+    "example": "An event starts the workflow.",
+    "translation": "Событие запускает workflow.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W182",
+    "term": "runner",
+    "ru": "исполнитель job в CI",
+    "example": "The runner executes the job steps.",
+    "translation": "Runner выполняет steps job.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W183",
+    "term": "trigger",
+    "ru": "событие или условие запуска",
+    "example": "A pull request can trigger checks.",
+    "translation": "Pull request может запустить проверки.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W184",
+    "term": "job",
+    "ru": "набор шагов на CI runner",
+    "example": "This job does not need AWS credentials.",
+    "translation": "Этой job не нужны AWS credentials.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W185",
+    "term": "step",
+    "ru": "отдельный шаг процесса",
+    "example": "Verify the output of each step.",
+    "translation": "Проверяй результат каждого шага.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W186",
+    "term": "digest",
+    "ru": "идентификатор содержимого artifact",
+    "example": "Compare the configured digest with the running image ID.",
+    "translation": "Сравни configured digest с running image ID.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W187",
+    "term": "immutable",
+    "ru": "неизменяемый по заданной ссылке или правилу",
+    "example": "Use an immutable reference for a release artifact.",
+    "translation": "Используй неизменяемую ссылку на release artifact.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W188",
+    "term": "promotion",
+    "ru": "продвижение версии между средами",
+    "example": "Promotion should keep the tested artifact unchanged.",
+    "translation": "При продвижении проверенный artifact должен оставаться тем же.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W189",
+    "term": "drift",
+    "ru": "расхождение configuration и фактического состояния",
+    "example": "Detect drift before applying another change.",
+    "translation": "Обнаружь drift до следующего изменения.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W190",
+    "term": "locking",
+    "ru": "блокировка конкурентной записи",
+    "example": "State locking protects one state from concurrent writers.",
+    "translation": "State locking защищает один state от конкурентных writers.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W191",
+    "term": "import",
+    "ru": "принятие существующего объекта под управление",
+    "example": "Import does not automatically produce the desired configuration.",
+    "translation": "Import не создаёт автоматически нужную configuration.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W192",
+    "term": "migration",
+    "ru": "изменение схемы или перенос системы",
+    "example": "The migration may make an old version incompatible.",
+    "translation": "Migration может сделать старую версию несовместимой.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W193",
+    "term": "compatibility",
+    "ru": "совместимость",
+    "example": "Check data compatibility before rollback.",
+    "translation": "Проверь совместимость данных перед rollback.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W194",
+    "term": "duplicate",
+    "ru": "дубликат, повтор",
+    "example": "The worker must handle a duplicate message safely.",
+    "translation": "Worker должен безопасно обработать повторное сообщение.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W195",
+    "term": "queue",
+    "ru": "очередь",
+    "example": "The queue absorbs a temporary difference in processing rates.",
+    "translation": "Очередь поглощает временную разницу скоростей обработки.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W196",
+    "term": "backoff",
+    "ru": "увеличиваемая пауза между попытками",
+    "example": "Use backoff to avoid retrying too aggressively.",
+    "translation": "Используй backoff, чтобы не повторять попытки слишком часто.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W197",
+    "term": "dead-letter queue",
+    "ru": "очередь необработанных сообщений",
+    "example": "The dead-letter queue needs an investigation process.",
+    "translation": "Для dead-letter queue нужен процесс разбора.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W198",
+    "term": "failover",
+    "ru": "переключение на резервный компонент",
+    "example": "Failover must include client reconnection behavior.",
+    "translation": "Failover должен учитывать переподключение клиентов.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W199",
+    "term": "RPO",
+    "ru": "допустимая потеря данных по времени",
+    "example": "A backup schedule alone does not prove the RPO.",
+    "translation": "Один график backups не доказывает достижение RPO.",
+    "category": "Доставка и надёжность"
+  },
+  {
+    "id": "W200",
+    "term": "RTO",
+    "ru": "допустимое время восстановления",
+    "example": "Measure RTO with a realistic restore test.",
+    "translation": "Измеряй RTO реалистичной проверкой восстановления.",
+    "category": "Доставка и надёжность"
+  }
+]

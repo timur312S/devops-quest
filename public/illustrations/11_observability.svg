@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="476" viewBox="0 0 960 476"><rect width="100%" height="100%" fill="white"/>
+<polyline points="298,73 340,73" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,77.3496553411123 L340,73 L330.9955289764732,68.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,73 662,73" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,77.3496553411123 L662,73 L652.9955289764732,68.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="298,241 340,241" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,245.3496553411123 L340,241 L330.9955289764732,236.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,241 662,241" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,245.3496553411123 L662,241 L652.9955289764732,236.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="298,409 340,409" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,413.3496553411123 L340,409 L330.9955289764732,404.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,409 662,409" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,413.3496553411123 L662,409 L652.9955289764732,404.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<rect x="18.0" y="12.0" width="280.0" height="122.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="66.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Что изменилось?</text>
+<text x="158.0" y="96.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Объём · ошибки · latency</text>
+<rect x="340.0" y="12.0" width="280.0" height="122.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="480.0" y="66.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Metrics</text>
+<text x="480.0" y="96.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Агрегаты во времени</text>
+<rect x="662.0" y="12.0" width="280.0" height="122.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="802.0" y="66.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Граница</text>
+<text x="802.0" y="96.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Зависят от coverage</text>
+<rect x="18.0" y="180.0" width="280.0" height="122.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="234.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Что произошло?</text>
+<text x="158.0" y="264.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Событие и контекст</text>
+<path d="M340.0,180.0 L602.0,180.0 L620.0,198.0 L620.0,302.0 L340.0,302.0 Z" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="480.0" y="221.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Logs</text>
+<text x="480.0" y="251.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Записи конкретных</text>
+<text x="480.0" y="277.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">событий</text>
+<rect x="662.0" y="180.0" width="280.0" height="122.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="802.0" y="234.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Граница</text>
+<text x="802.0" y="264.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Нет записи ≠ нет события</text>
+<rect x="18.0" y="348.0" width="280.0" height="122.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="402.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Где задержка?</text>
+<text x="158.0" y="432.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Путь одного запроса</text>
+<rect x="340.0" y="348.0" width="280.0" height="122.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="480.0" y="389.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Traces</text>
+<text x="480.0" y="419.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Связанные участки</text>
+<text x="480.0" y="445.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">работы</text>
+<rect x="662.0" y="348.0" width="280.0" height="122.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="802.0" y="389.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Граница</text>
+<text x="802.0" y="419.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Sampling и</text>
+<text x="802.0" y="445.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">instrumentation</text>
+</svg>

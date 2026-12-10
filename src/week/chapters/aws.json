@@ -1,0 +1,2196 @@
+[
+  {
+    "day": 35,
+    "title": "AWS: account, Region, AZ и ответственность",
+    "lead": "Разделять область отказа, аккаунт и ответственность сторон. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Разделять область отказа, аккаунт и ответственность сторон",
+    "prerequisite": "Предыдущие дни программы, особенно день 34. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "Region и AZ",
+        "body": [
+          "Region — географическая область AWS; Availability Zone — отдельная зона отказа внутри Region.",
+          "Account задаёт важную границу управления и billing, Region — размещение региональных ресурсов. Несколько AZ помогают пережить определённый отказ, только если весь критический путь имеет подходящие зависимости и capacity. Shared responsibility разделяет обязанности поставщика и клиента: managed service не отменяет IAM, настройки данных и recovery."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "High availability — высокая доступность — зависит от всего пути. Два экземпляра API не помогают, если оба зависят от недоступного единственного компонента или балансировщик не умеет направить трафик к оставшемуся экземпляру.",
+          "Для любого выбора спросите: какая нагрузка, допустимый простой, требования к данным, кто сопровождает систему и как проверяется отказ? Точные цены, квоты и доступность функций зависят от региона и времени; книга учит методу сравнения и не фиксирует рыночный прайс."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Два API не закрывают отказ единственной зоны общей БД.",
+          "Схема границ account/Region/AZ и список оставшихся single points of failure. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "Region и AZ",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 35: логика диагностики, не физическая топология. Два API не закрывают отказ единственной зоны общей БД. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"apiAZs\": [\"a\", \"b\"], \"databaseAZs\": [\"a\"], \"claim\": \"all_az_failures_covered\"}. Два API не закрывают отказ единственной зоны общей БД. Проверять в реальной системе: Схема границ account/Region/AZ и список оставшихся single points of failure.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 35",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 35 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 35 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Схема границ account/Region/AZ и список оставшихся single points of failure. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 35 в редакторе ниже или создай его CLI-командой. Цель: Разделять область отказа, аккаунт и ответственность сторон. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Перенесли API в две AZ, но secrets endpoint недоступен из второй. Что проверить?",
+    "solution": "В локальной модели необходимые изменения: {\"claim\": \"database_is_single_az_dependency\"}. Два API не закрывают отказ единственной зоны общей БД. Новое условие: Сетевой путь, identity и зависимости запуска/работы в каждой AZ; считать весь путь, а не только compute.",
+    "errors": [
+      "«Два сервера значит нет downtime». Проверьте зависимости, распределение и восстановление соединений.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Два API не закрывают отказ единственной зоны общей БД."
+        ],
+        "answer": 2,
+        "why": "Account задаёт важную границу управления и billing, Region — размещение региональных ресурсов. Несколько AZ помогают пережить определённый отказ, только если весь критический путь имеет подходящие зависимости и capacity. Shared responsibility разделяет обязанности поставщика и клиента: managed service не отменяет IAM, настройки данных и recovery."
+      },
+      {
+        "prompt": "Какое значение поля claim соответствует условию этого сценария?",
+        "options": [
+          "\"database_is_single_az_dependency\"",
+          "\"all_az_failures_covered\"",
+          "\"оставить без проверки\""
+        ],
+        "answer": 0,
+        "why": "Два API не закрывают отказ единственной зоны общей БД."
+      },
+      {
+        "prompt": "Перенесли API в две AZ, но secrets endpoint недоступен из второй. Что проверить?",
+        "options": [
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Сетевой путь, identity и зависимости запуска/работы в каждой AZ; считать весь путь, а не только compute.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие."
+        ],
+        "answer": 1,
+        "why": "Сетевой путь, identity и зависимости запуска/работы в каждой AZ; считать весь путь, а не только compute."
+      },
+      {
+        "prompt": "Повторение основы. Успешный TCP connect доказывает HTTP 200?",
+        "options": [
+          "Всегда",
+          "Нет, это разные уровни",
+          "Только по Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "Соединение не задаёт прикладной ответ."
+      },
+      {
+        "prompt": "Повторение основы. UDP сам по себе гарантирует доставку и порядок?",
+        "options": [
+          "Нет",
+          "Да",
+          "Только для порта 53"
+        ],
+        "answer": 0,
+        "why": "Такие гарантии могут добавлять вышележащие протоколы."
+      }
+    ],
+    "english": {
+      "en": "Does deploying across two availability zones make a service highly available?",
+      "ru": "Делает ли размещение в двух AZ сервис высокодоступным?",
+      "answer": "It reduces some failure risks, but it is not enough by itself. I would check whether the application, load balancer, and data layer can continue working after one zone fails. The remaining zone also needs enough capacity. I would test failover and client behavior, including retries and connection recovery, rather than infer availability from the architecture diagram.",
+      "translation": "Это уменьшает некоторые риски, но само по себе недостаточно. Я проверил бы, продолжают ли работать приложение, балансировщик и данные после отказа зоны. Оставшейся зоне нужна достаточная capacity. Я испытал бы failover и поведение клиентов, включая повторы и восстановление соединений, вместо вывода о доступности только из схемы.",
+      "logic": "Есть анализ полного пути и мощности после отказа. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "What if the database is in one zone?",
+          "Что если база в одной зоне?"
+        ],
+        [
+          "Can the surviving zone handle the load?",
+          "Справится ли оставшаяся зона?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "identity",
+        "ru": "кто выполняет действие",
+        "example": "First, identify the caller identity."
+      },
+      {
+        "en": "credential",
+        "ru": "данные для подтверждения identity",
+        "example": "Use a temporary credential where possible."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "environment",
+        "ru": "среда, окружение",
+        "example": "Use a separate test environment."
+      },
+      {
+        "en": "scope",
+        "ru": "границы задачи",
+        "example": "Are database changes in scope?"
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html"
+    ]
+  },
+  {
+    "day": 36,
+    "title": "IAM, роли, STS и временный доступ",
+    "lead": "Объяснить identity, policy, trust и временные credentials. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Объяснить identity, policy, trust и временные credentials",
+    "prerequisite": "Предыдущие дни программы, особенно день 35. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "IAM role",
+        "body": [
+          "IAM role — assumable identity с разрешениями; role session использует временные credentials.",
+          "Trust policy определяет, кому и при каких условиях разрешено получить роль, permissions policy — какие действия доступны с ней. STS выдаёт временные session credentials. Allow не является универсальной суммой всех policies: учитываются explicit deny, boundaries, organization controls и resource policies. Изучай конкретный principal/action/resource."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "OpenID Connect (OIDC) позволяет workflow получить identity token. AWS Security Token Service (STS) проверяет доверие и выдаёт временные credentials роли. Trust policy ограничивает допустимые claims, а permissions policy роли — действия после получения credentials.",
+          "Identity — идентичность участника запроса. Authentication подтверждает, кто он; authorization определяет разрешённые действия. AWS Identity and Access Management (IAM) управляет доступом к AWS. Role-Based Access Control (RBAC) управляет разрешениями Kubernetes API. Ни один из этих механизмов не создаёт сетевой маршрут."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Если assume-role отклонён на доверии, расширение permissions полученной роли не решает этот этап.",
+          "Отдельные решения по trust и по операции, без долгоживущего ключа в коде. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "IAM role",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 36: логика диагностики, не физическая топология. Если assume-role отклонён на доверии, расширение permissions полученной роли не решает этот этап. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"principal\": \"workflow\", \"trustAllowed\": false, \"permission\": \"s3:GetObject\", \"attemptedFix\": \"AdministratorAccess\"}. Если assume-role отклонён на доверии, расширение permissions полученной роли не решает этот этап. Проверять в реальной системе: Отдельные решения по trust и по операции, без долгоживущего ключа в коде.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 36",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 36 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 36 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Отдельные решения по trust и по операции, без долгоживущего ключа в коде. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 36 в редакторе ниже или создай его CLI-командой. Цель: Объяснить identity, policy, trust и временные credentials. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "AssumeRole прошёл, но GetObject отказан. Менять trust снова?",
+    "solution": "В локальной модели необходимые изменения: {\"attemptedFix\": \"restrict_and_correct_trust\"}. Если assume-role отклонён на доверии, расширение permissions полученной роли не решает этот этап. Новое условие: Сначала исследовать фактическую session identity, action/resource/conditions и применимые deny; этап сменился.",
+    "errors": [
+      "Разрешить assume role любому repository без проверки subject. Утрачивается граница доверенного запуска.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Если assume-role отклонён на доверии, расширение permissions полученной роли не решает этот этап.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора."
+        ],
+        "answer": 0,
+        "why": "Trust policy определяет, кому и при каких условиях разрешено получить роль, permissions policy — какие действия доступны с ней. STS выдаёт временные session credentials. Allow не является универсальной суммой всех policies: учитываются explicit deny, boundaries, organization controls и resource policies. Изучай конкретный principal/action/resource."
+      },
+      {
+        "prompt": "Какое значение поля attemptedFix соответствует условию этого сценария?",
+        "options": [
+          "\"оставить без проверки\"",
+          "\"restrict_and_correct_trust\"",
+          "\"AdministratorAccess\""
+        ],
+        "answer": 1,
+        "why": "Если assume-role отклонён на доверии, расширение permissions полученной роли не решает этот этап."
+      },
+      {
+        "prompt": "AssumeRole прошёл, но GetObject отказан. Менять trust снова?",
+        "options": [
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Сначала исследовать фактическую session identity, action/resource/conditions и применимые deny; этап сменился."
+        ],
+        "answer": 2,
+        "why": "Сначала исследовать фактическую session identity, action/resource/conditions и применимые deny; этап сменился."
+      },
+      {
+        "prompt": "Повторение основы. Что означает bind 127.0.0.1?",
+        "options": [
+          "Все компьютеры мира",
+          "Все AWS accounts",
+          "Loopback этого сетевого окружения"
+        ],
+        "answer": 2,
+        "why": "Loopback локален текущему network namespace/хосту."
+      },
+      {
+        "prompt": "Повторение основы. Timeout точно доказывает firewall?",
+        "options": [
+          "Да",
+          "Нет: нужна проверка этапа и пути",
+          "Доказывает неверный пароль"
+        ],
+        "answer": 1,
+        "why": "Timeout — наблюдение, а не единственная причина."
+      }
+    ],
+    "english": {
+      "en": "How does GitHub Actions access AWS without long-lived access keys?",
+      "ru": "Как GitHub Actions получает AWS-доступ без постоянных access keys?",
+      "answer": "The workflow can request an OIDC identity token and exchange it through AWS STS for temporary role credentials. The role trust policy should restrict which repository, branch, or environment may assume it, using the relevant claims. The role permissions then define allowed AWS actions. The workflow’s id-token permission only enables token issuance; it does not grant AWS administrator access.",
+      "translation": "Workflow может запросить OIDC identity token и обменять его через AWS STS на временные credentials роли. Trust policy должна ограничивать repository, branch или environment через нужные claims. Permissions роли задают разрешённые AWS-действия. Workflow permission id-token лишь разрешает выдачу токена и не предоставляет AWS administrator access.",
+      "logic": "Разделены право получить token, доверие и последующая authorization. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "What do aud and sub check?",
+          "Что проверяют aud и sub?"
+        ],
+        [
+          "Does environment use the same subject format as a branch?",
+          "Одинаков ли subject для environment и branch?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "identity",
+        "ru": "кто выполняет действие",
+        "example": "First, identify the caller identity."
+      },
+      {
+        "en": "credential",
+        "ru": "данные для подтверждения identity",
+        "example": "Use a temporary credential where possible."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "environment",
+        "ru": "среда, окружение",
+        "example": "Use a separate test environment."
+      },
+      {
+        "en": "scope",
+        "ru": "границы задачи",
+        "example": "Are database changes in scope?"
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+      "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html",
+      "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html",
+      "https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html",
+      "https://kubernetes.io/docs/concepts/configuration/secret/",
+      "https://docs.aws.amazon.com/eks/latest/userguide/access-policy-permissions.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/create-node-role.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html"
+    ]
+  },
+  {
+    "day": 37,
+    "title": "VPC, subnet и routing",
+    "lead": "Объяснить путь через маршруты и gateways. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Объяснить путь через маршруты и gateways",
+    "prerequisite": "Предыдущие дни программы, особенно день 36. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "public subnet",
+        "body": [
+          "В типичной IPv4-схеме public subnet имеет маршрут к Internet Gateway.",
+          "Для входящего доступа также нужны подходящий публичный адрес, listener и разрешённые правила. Private subnet не означает отсутствие исходящей связи: NAT либо service endpoints решают другие задачи. Route table выбирает направление; она не предоставляет IAM-permissions и не делает private-объект S3 публичным."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Public subnet в обычной IPv4-схеме имеет маршрут к Internet Gateway. Для прямой связи из интернета нужны подходящий публичный адрес, маршрутизация и разрешающие правила. Network Address Translation (NAT) для исходящих соединений не является публикацией произвольного входящего сервиса.",
+          "Load balancer — балансировщик — принимает трафик и выбирает backend, обслуживающий компонент. Он может завершать клиентское TLS-соединение и открывать другое соединение к backend. На рисунке показан конкретный вариант ALB с IP targets. В других конфигурациях физический маршрут отличается."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "NAT исходящих соединений не публикует произвольный входящий сервис. В модели также предполагаются разрешённые SG и listener.",
+          "Отдельная схема direct inbound, outbound и service endpoint paths. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "public subnet",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 37: логика диагностики, не физическая топология. NAT исходящих соединений не публикует произвольный входящий сервис. В модели также предполагаются разрешённые SG и listener. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"subnetRoute\": \"nat\", \"needsInboundInternet\": true, \"publicIP\": true}. NAT исходящих соединений не публикует произвольный входящий сервис. В модели также предполагаются разрешённые SG и listener. Проверять в реальной системе: Отдельная схема direct inbound, outbound и service endpoint paths.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 37",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 37 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 37 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Отдельная схема direct inbound, outbound и service endpoint paths. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 37 в редакторе ниже или создай его CLI-командой. Цель: Объяснить путь через маршруты и gateways. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Private workload нужен только S3. Обязателен ли NAT для всех случаев?",
+    "solution": "В локальной модели необходимые изменения: {\"subnetRoute\": \"internet_gateway\"}. NAT исходящих соединений не публикует произвольный входящий сервис. В модели также предполагаются разрешённые SG и listener. Новое условие: Нет: рассмотреть поддерживаемый VPC endpoint, DNS, route и policy согласно сервису и требованиям.",
+    "errors": [
+      "«Добавим NAT, и пользователи зайдут на private server». NAT gateway обычно решает исходящий доступ.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "NAT исходящих соединений не публикует произвольный входящий сервис. В модели также предполагаются разрешённые SG и listener.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки."
+        ],
+        "answer": 1,
+        "why": "Для входящего доступа также нужны подходящий публичный адрес, listener и разрешённые правила. Private subnet не означает отсутствие исходящей связи: NAT либо service endpoints решают другие задачи. Route table выбирает направление; она не предоставляет IAM-permissions и не делает private-объект S3 публичным."
+      },
+      {
+        "prompt": "Какое значение поля subnetRoute соответствует условию этого сценария?",
+        "options": [
+          "\"nat\"",
+          "\"оставить без проверки\"",
+          "\"internet_gateway\""
+        ],
+        "answer": 2,
+        "why": "NAT исходящих соединений не публикует произвольный входящий сервис. В модели также предполагаются разрешённые SG и listener."
+      },
+      {
+        "prompt": "Private workload нужен только S3. Обязателен ли NAT для всех случаев?",
+        "options": [
+          "Нет: рассмотреть поддерживаемый VPC endpoint, DNS, route и policy согласно сервису и требованиям.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия."
+        ],
+        "answer": 0,
+        "why": "Нет: рассмотреть поддерживаемый VPC endpoint, DNS, route и policy согласно сервису и требованиям."
+      },
+      {
+        "prompt": "Повторение основы. UDP сам по себе гарантирует доставку и порядок?",
+        "options": [
+          "Нет",
+          "Да",
+          "Только для порта 53"
+        ],
+        "answer": 0,
+        "why": "Такие гарантии могут добавлять вышележащие протоколы."
+      },
+      {
+        "prompt": "Повторение основы. Что различает endpoints TCP на одном IP?",
+        "options": [
+          "Порт",
+          "Имя Git branch",
+          "Размер файла"
+        ],
+        "answer": 0,
+        "why": "Порт относится к транспортному endpoint."
+      }
+    ],
+    "english": {
+      "en": "Does putting an instance in a public subnet make it reachable?",
+      "ru": "Становится ли instance доступным только от помещения в public subnet?",
+      "answer": "No. A public subnet provides a route to an internet gateway, but direct IPv4 access also requires a suitable public address and allowed traffic. I would check routes, security groups, network ACLs, and the application listener. A private instance can receive traffic through a public load balancer without having a public address itself.",
+      "translation": "Нет. Public subnet предоставляет маршрут к Internet Gateway, но прямой IPv4-доступ также требует подходящего публичного адреса и разрешённого трафика. Я проверил бы routes, security groups, network ACL и listener. Private instance может принимать трафик через публичный балансировщик без собственного публичного адреса.",
+      "logic": "Объясняется доступность, а не только название subnet. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "What does a security group control?",
+          "Что контролирует security group?"
+        ],
+        [
+          "Can private workloads pull images?",
+          "Могут private workloads скачивать images?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "network",
+        "ru": "сеть",
+        "example": "Check the network path to the registry."
+      },
+      {
+        "en": "route",
+        "ru": "маршрут",
+        "example": "The route sends traffic to the backend."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "alternative",
+        "ru": "другой вариант",
+        "example": "A managed service is one alternative."
+      },
+      {
+        "en": "cost",
+        "ru": "стоимость",
+        "example": "A simpler architecture can reduce operational cost."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://man7.org/linux/man-pages/man8/ss.8.html",
+      "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "https://www.rfc-editor.org/rfc/rfc8446.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+      "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html"
+    ]
+  },
+  {
+    "day": 38,
+    "title": "Security Groups и NACL",
+    "lead": "Различать фильтрацию на разных уровнях сети. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Различать фильтрацию на разных уровнях сети",
+    "prerequisite": "Предыдущие дни программы, особенно день 37. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "Security Group",
+        "body": [
+          "Security Group — stateful-фильтрация, привязанная к поддерживаемым сетевым ресурсам.",
+          "NACL применяется на уровне subnet и оценивает stateless-правила; для ответа учитывается обратный трафик и ephemeral ports. SG references и CIDR имеют разные смыслы. Нельзя лечить отказ любой связи открытием 0.0.0.0/0 на все порты. Сначала определить source, destination, protocol и инициатора."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Доступ требует и сетевого пути, и разрешённой identity. NAT обеспечивает часть исходящего пути; VPC endpoints могут дать private-доступ к поддерживаемым сервисам. Скачивание image может зависеть от нескольких endpoints, DNS и политики.",
+          "Для любого выбора спросите: какая нагрузка, допустимый простой, требования к данным, кто сопровождает систему и как проверяется отказ? Точные цены, квоты и доступность функций зависят от региона и времени; книга учит методу сравнения и не фиксирует рыночный прайс."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "У stateless NACL обратный путь — отдельное условие, но изменение ограничивается нужными источниками и диапазоном.",
+          "Разбор конкретного flow туда/обратно и минимального правила. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "Security Group",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 38: логика диагностики, не физическая топология. У stateless NACL обратный путь — отдельное условие, но изменение ограничивается нужными источниками и диапазоном. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"clientPort\": 45000, \"serverPort\": 5432, \"naclReturnAllowed\": false, \"fix\": \"allow_all_ports_world\"}. У stateless NACL обратный путь — отдельное условие, но изменение ограничивается нужными источниками и диапазоном. Проверять в реальной системе: Разбор конкретного flow туда/обратно и минимального правила.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 38",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 38 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 38 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Разбор конкретного flow туда/обратно и минимального правила. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 38 в редакторе ниже или создай его CLI-командой. Цель: Различать фильтрацию на разных уровнях сети. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "SG разрешает БД, но имя БД не разрешается. Достаточно SG-правки?",
+    "solution": "В локальной модели необходимые изменения: {\"naclReturnAllowed\": true, \"fix\": \"allow_required_return_range\"}. У stateless NACL обратный путь — отдельное условие, но изменение ограничивается нужными источниками и диапазоном. Новое условие: Нет: DNS — отдельная зависимость; проверь точный endpoint и resolver до расширения доступа.",
+    "errors": [
+      "Исправлять timeout выдачей AdministratorAccess. Сначала установите этап отказа.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "У stateless NACL обратный путь — отдельное условие, но изменение ограничивается нужными источниками и диапазоном."
+        ],
+        "answer": 2,
+        "why": "NACL применяется на уровне subnet и оценивает stateless-правила; для ответа учитывается обратный трафик и ephemeral ports. SG references и CIDR имеют разные смыслы. Нельзя лечить отказ любой связи открытием 0.0.0.0/0 на все порты. Сначала определить source, destination, protocol и инициатора."
+      },
+      {
+        "prompt": "Какое значение поля naclReturnAllowed соответствует условию этого сценария?",
+        "options": [
+          "true",
+          "false",
+          "\"оставить без проверки\""
+        ],
+        "answer": 0,
+        "why": "У stateless NACL обратный путь — отдельное условие, но изменение ограничивается нужными источниками и диапазоном."
+      },
+      {
+        "prompt": "SG разрешает БД, но имя БД не разрешается. Достаточно SG-правки?",
+        "options": [
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Нет: DNS — отдельная зависимость; проверь точный endpoint и resolver до расширения доступа.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие."
+        ],
+        "answer": 1,
+        "why": "Нет: DNS — отдельная зависимость; проверь точный endpoint и resolver до расширения доступа."
+      },
+      {
+        "prompt": "Повторение основы. Timeout точно доказывает firewall?",
+        "options": [
+          "Да",
+          "Нет: нужна проверка этапа и пути",
+          "Доказывает неверный пароль"
+        ],
+        "answer": 1,
+        "why": "Timeout — наблюдение, а не единственная причина."
+      },
+      {
+        "prompt": "Повторение основы. Успешный TCP connect доказывает HTTP 200?",
+        "options": [
+          "Всегда",
+          "Нет, это разные уровни",
+          "Только по Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "Соединение не задаёт прикладной ответ."
+      }
+    ],
+    "english": {
+      "en": "How can a private workload access AWS services?",
+      "ru": "Как workload в private subnet получает доступ к сервисам AWS?",
+      "answer": "I would check both the network path and the workload’s permissions. It may use a NAT gateway or appropriate VPC endpoints for supported services. I would verify DNS, routes, endpoint policies, and required supporting services. An IAM allow does not create network connectivity, and a reachable endpoint does not prove the API request is authorized.",
+      "translation": "Я проверил бы сетевой путь и разрешения workload. Можно использовать NAT gateway либо подходящие VPC endpoints поддерживаемых сервисов. Проверил бы DNS, маршруты, endpoint policies и необходимые вспомогательные сервисы. IAM allow не создаёт сетевое соединение, а доступный endpoint не доказывает авторизацию API-запроса.",
+      "logic": "Сеть и полномочия проверяются независимо. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Could an endpoint policy deny access?",
+          "Может ли endpoint policy запретить доступ?"
+        ],
+        [
+          "What about DNS settings?",
+          "Что с настройками DNS?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "network",
+        "ru": "сеть",
+        "example": "Check the network path to the registry."
+      },
+      {
+        "en": "route",
+        "ru": "маршрут",
+        "example": "The route sends traffic to the backend."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "alternative",
+        "ru": "другой вариант",
+        "example": "A managed service is one alternative."
+      },
+      {
+        "en": "cost",
+        "ru": "стоимость",
+        "example": "A simpler architecture can reduce operational cost."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html"
+    ]
+  },
+  {
+    "day": 39,
+    "title": "EC2, AMI, instance role и SSM",
+    "lead": "Связать образ, машину, доступ оператора и доступ приложения. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Связать образ, машину, доступ оператора и доступ приложения",
+    "prerequisite": "Предыдущие дни программы, особенно день 38. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "instance role",
+        "body": [
+          "Instance role предоставляет приложению на EC2 поддерживаемый путь получения временных credentials.",
+          "AMI задаёт образ начальной системы, instance — запущенный ресурс, роль — identity действий. Доступ оператора через SSM требует agent, сети и IAM; он не равен разрешениям приложения к S3. Не складывай три роли в одну историю «у сервера есть доступ»."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Успешный push относится к identity публикующего процесса. Получение image выполняет runtime с другой моделью permissions. Вызов S3 из работающего приложения — третье действие, зачастую с третьей identity. Уточняйте точный runtime mode.",
+          "Identity — идентичность участника запроса. Authentication подтверждает, кто он; authorization определяет разрешённые действия. AWS Identity and Access Management (IAM) управляет доступом к AWS. Role-Based Access Control (RBAC) управляет разрешениями Kubernetes API. Ни один из этих механизмов не создаёт сетевой маршрут."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Действие приложения должно оцениваться для его фактической identity, а не роли оператора.",
+          "Матрица operator/instance/application actions и наблюдений каждого этапа. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "instance role",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 39: логика диагностики, не физическая топология. Действие приложения должно оцениваться для его фактической identity, а не роли оператора. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"operatorCanUseSSM\": true, \"appCanReadS3\": false, \"fixIdentity\": \"operator\"}. Действие приложения должно оцениваться для его фактической identity, а не роли оператора. Проверять в реальной системе: Матрица operator/instance/application actions и наблюдений каждого этапа.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 39",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 39 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 39 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Матрица operator/instance/application actions и наблюдений каждого этапа. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 39 в редакторе ниже или создай его CLI-командой. Цель: Связать образ, машину, доступ оператора и доступ приложения. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "AMI правильная, но agent SSM не выходит в сервис. Что ещё нужно?",
+    "solution": "В локальной модели необходимые изменения: {\"fixIdentity\": \"instance_workload_role\"}. Действие приложения должно оцениваться для его фактической identity, а не роли оператора. Новое условие: Проверить agent, соответствующий сетевой путь/endpoints, DNS и разрешения managed node.",
+    "errors": [
+      "Добавить S3 permission в CI role, когда отказывает Pod. Сначала выясните фактического вызывающего.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Действие приложения должно оцениваться для его фактической identity, а не роли оператора.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора."
+        ],
+        "answer": 0,
+        "why": "AMI задаёт образ начальной системы, instance — запущенный ресурс, роль — identity действий. Доступ оператора через SSM требует agent, сети и IAM; он не равен разрешениям приложения к S3. Не складывай три роли в одну историю «у сервера есть доступ»."
+      },
+      {
+        "prompt": "Какое значение поля fixIdentity соответствует условию этого сценария?",
+        "options": [
+          "\"оставить без проверки\"",
+          "\"instance_workload_role\"",
+          "\"operator\""
+        ],
+        "answer": 1,
+        "why": "Действие приложения должно оцениваться для его фактической identity, а не роли оператора."
+      },
+      {
+        "prompt": "AMI правильная, но agent SSM не выходит в сервис. Что ещё нужно?",
+        "options": [
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Проверить agent, соответствующий сетевой путь/endpoints, DNS и разрешения managed node."
+        ],
+        "answer": 2,
+        "why": "Проверить agent, соответствующий сетевой путь/endpoints, DNS и разрешения managed node."
+      },
+      {
+        "prompt": "Повторение основы. Что различает endpoints TCP на одном IP?",
+        "options": [
+          "Порт",
+          "Имя Git branch",
+          "Размер файла"
+        ],
+        "answer": 0,
+        "why": "Порт относится к транспортному endpoint."
+      },
+      {
+        "prompt": "Повторение основы. Что означает bind 127.0.0.1?",
+        "options": [
+          "Все компьютеры мира",
+          "Все AWS accounts",
+          "Loopback этого сетевого окружения"
+        ],
+        "answer": 2,
+        "why": "Loopback локален текущему network namespace/хосту."
+      }
+    ],
+    "english": {
+      "en": "Why can image push work while image pull or application access fails?",
+      "ru": "Почему push image работает, а pull или доступ приложения — нет?",
+      "answer": "These actions may use different identities. The CI runner can have permission to publish an image, while the node or runtime lacks permission to pull it. The application may then use a separate workload role for AWS API calls. I would identify the caller and required action at each stage rather than reuse the CI role or grant broad access everywhere.",
+      "translation": "Эти действия могут использовать разные identities. CI runner может иметь право публикации, тогда как node/runtime не имеет права pull. Приложение затем может использовать отдельную workload role для AWS API. Я определил бы вызывающего и требуемое действие на каждом этапе, вместо повторного использования CI role или выдачи широких прав всем.",
+      "logic": "Доступ привязан к исполнителю и действию. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Who needs ECR pull permissions here?",
+          "Кому здесь нужны ECR pull permissions?"
+        ],
+        [
+          "What does the Pod service account select?",
+          "Что выбирает service account Pod?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "application",
+        "ru": "приложение",
+        "example": "The application returns a response."
+      },
+      {
+        "en": "service",
+        "ru": "сервис, служба",
+        "example": "The service is running, but it is not ready."
+      },
+      {
+        "en": "availability",
+        "ru": "доступность",
+        "example": "Availability depends on the whole request path."
+      },
+      {
+        "en": "scale",
+        "ru": "масштабировать",
+        "example": "Scale the application after checking the bottleneck."
+      },
+      {
+        "en": "capacity",
+        "ru": "доступная вычислительная ёмкость",
+        "example": "The nodes need enough capacity for the new Pods."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+      "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html",
+      "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html",
+      "https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html",
+      "https://kubernetes.io/docs/concepts/configuration/secret/",
+      "https://docs.aws.amazon.com/eks/latest/userguide/access-policy-permissions.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/create-node-role.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html"
+    ]
+  },
+  {
+    "day": 40,
+    "title": "ALB и target health",
+    "lead": "Разделять пользовательский запрос и health check. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Разделять пользовательский запрос и health check",
+    "prerequisite": "Предыдущие дни программы, особенно день 39. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "target health",
+        "body": [
+          "Target health отражает результат конкретной проверки балансировщика.",
+          "ALB выбирает targets по listener/rules и конфигурации target group. Health check имеет свои protocol/port/path/matcher. Пользовательская операция может отличаться host, auth и зависимостью БД. Healthy target полезен, но сам по себе не подтверждает любой запрос через ALB."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Health endpoint проверяет выбранные path, port и критерий ответа. Пользовательский запрос может требовать БД, другой host, авторизацию или большой payload. Также проверьте, совпадают ли проверяемые targets с фактически обслуживающими трафик.",
+          "Load balancer — балансировщик — принимает трафик и выбирает backend, обслуживающий компонент. Он может завершать клиентское TLS-соединение и открывать другое соединение к backend. На рисунке показан конкретный вариант ALB с IP targets. В других конфигурациях физический маршрут отличается."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "В модели probe направлен не в слушающий порт приложения; исправляется конкретный health-путь.",
+          "Events target group плюс ожидаемый ответ по реальному listener path. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "target health",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 40: логика диагностики, не физическая топология. В модели probe направлен не в слушающий порт приложения; исправляется конкретный health-путь. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"processPort\": 5000, \"checkPort\": 8000, \"checkPath\": \"/healthz\", \"listenerPort\": 443}. В модели probe направлен не в слушающий порт приложения; исправляется конкретный health-путь. Проверять в реальной системе: Events target group плюс ожидаемый ответ по реальному listener path.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 40",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 40 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 40 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Events target group плюс ожидаемый ответ по реальному listener path. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 40 в редакторе ниже или создай его CLI-командой. Цель: Разделять пользовательский запрос и health check. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Target healthy, пользовательский POST возвращает 500. Что теперь?",
+    "solution": "В локальной модели необходимые изменения: {\"checkPort\": 5000}. В модели probe направлен не в слушающий порт приложения; исправляется конкретный health-путь. Новое условие: Проверить соответствующий handler и зависимости POST, сохранив различие health и user operation.",
+    "errors": [
+      "Проверять только TCP-port для готовности сложной операции. Это подтверждает listener, а не полезный результат.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "В модели probe направлен не в слушающий порт приложения; исправляется конкретный health-путь.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки."
+        ],
+        "answer": 1,
+        "why": "ALB выбирает targets по listener/rules и конфигурации target group. Health check имеет свои protocol/port/path/matcher. Пользовательская операция может отличаться host, auth и зависимостью БД. Healthy target полезен, но сам по себе не подтверждает любой запрос через ALB."
+      },
+      {
+        "prompt": "Какое значение поля checkPort соответствует условию этого сценария?",
+        "options": [
+          "8000",
+          "\"оставить без проверки\"",
+          "5000"
+        ],
+        "answer": 2,
+        "why": "В модели probe направлен не в слушающий порт приложения; исправляется конкретный health-путь."
+      },
+      {
+        "prompt": "Target healthy, пользовательский POST возвращает 500. Что теперь?",
+        "options": [
+          "Проверить соответствующий handler и зависимости POST, сохранив различие health и user operation.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия."
+        ],
+        "answer": 0,
+        "why": "Проверить соответствующий handler и зависимости POST, сохранив различие health и user operation."
+      },
+      {
+        "prompt": "Повторение основы. Успешный TCP connect доказывает HTTP 200?",
+        "options": [
+          "Всегда",
+          "Нет, это разные уровни",
+          "Только по Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "Соединение не задаёт прикладной ответ."
+      },
+      {
+        "prompt": "Повторение основы. UDP сам по себе гарантирует доставку и порядок?",
+        "options": [
+          "Нет",
+          "Да",
+          "Только для порта 53"
+        ],
+        "answer": 0,
+        "why": "Такие гарантии могут добавлять вышележащие протоколы."
+      }
+    ],
+    "english": {
+      "en": "Why can a load balancer health check pass while users still get errors?",
+      "ru": "Почему health check балансировщика проходит, а пользователи получают ошибки?",
+      "answer": "A health check only proves that its configured test passed. It may use a simpler endpoint than the user request or skip a required dependency. I would compare the host, path, method, port, and backend selected for each request. I would also check application errors and real request results rather than use target health as the only signal.",
+      "translation": "Health check подтверждает только прохождение настроенного теста. Его endpoint может быть проще пользовательского запроса или не обращаться к нужной зависимости. Я сравнил бы host, path, method, port и выбранный backend. Также проверил бы ошибки приложения и реальные запросы, вместо опоры только на target health.",
+      "logic": "Проверка здоровья связана с тем, что она действительно измеряет. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Should health checks call every dependency?",
+          "Нужно ли проверять все зависимости?"
+        ],
+        [
+          "What if every target is unhealthy?",
+          "Что если все targets unhealthy?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "application",
+        "ru": "приложение",
+        "example": "The application returns a response."
+      },
+      {
+        "en": "service",
+        "ru": "сервис, служба",
+        "example": "The service is running, but it is not ready."
+      },
+      {
+        "en": "availability",
+        "ru": "доступность",
+        "example": "Availability depends on the whole request path."
+      },
+      {
+        "en": "scale",
+        "ru": "масштабировать",
+        "example": "Scale the application after checking the bottleneck."
+      },
+      {
+        "en": "capacity",
+        "ru": "доступная вычислительная ёмкость",
+        "example": "The nodes need enough capacity for the new Pods."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://man7.org/linux/man-pages/man8/ss.8.html",
+      "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "https://www.rfc-editor.org/rfc/rfc8446.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+      "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html"
+    ]
+  },
+  {
+    "day": 41,
+    "title": "Auto Scaling и stateless-приложение",
+    "lead": "Объяснить масштабирование и внешнее хранение данных. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Объяснить масштабирование и внешнее хранение данных",
+    "prerequisite": "Предыдущие дни программы, особенно день 40. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "stateless",
+        "body": [
+          "Stateless-приложение не требует уникального локального состояния экземпляра для продолжения пользовательской операции.",
+          "ASG меняет число экземпляров по выбранной policy и ограничениям. Sessions, uploads и durable data нужно размещать согласно контракту отказа, иначе замена instance теряет функцию. Scaling signal связывают с пользовательской нагрузкой, cooldown и общей capacity; добавление API не расширяет автоматически БД."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Throughput — число завершённых операций за время. Общая БД, connection limit, downstream, глобальный lock или квота могут ограничивать систему. Новые replicas иногда увеличивают очередь и число connections, не увеличивая полезный throughput.",
+          "Архитектура должна включать не только happy path — успешный сценарий, но и отказы, повторную обработку, observability, права, стоимость и восстановление. В разговоре с developer меняется акцент на интерфейс и delivery; с руководителем — на влияние, ограничения и риск. Технические факты при этом сохраняются."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Уже возможны 160 соединений при лимите 100; новые API могут усилить дефицит.",
+          "Проверка полезного throughput/latency и общей зависимости до/после изменения. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "stateless",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 41: логика диагностики, не физическая топология. Уже возможны 160 соединений при лимите 100; новые API могут усилить дефицит. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"apiInstances\": 4, \"dbConnectionsMax\": 100, \"connectionsPerInstance\": 40, \"plan\": \"scale_api_to_8\"}. Уже возможны 160 соединений при лимите 100; новые API могут усилить дефицит. Проверять в реальной системе: Проверка полезного throughput/latency и общей зависимости до/после изменения.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 41",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 41 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 41 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Проверка полезного throughput/latency и общей зависимости до/после изменения. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 41 в редакторе ниже или создай его CLI-командой. Цель: Объяснить масштабирование и внешнее хранение данных. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "CPU API низкая, а очередь и DB latency высокие. Увеличивать ASG первым действием?",
+    "solution": "В локальной модели необходимые изменения: {\"plan\": \"bound_pool_and_measure_database\"}. Уже возможны 160 соединений при лимите 100; новые API могут усилить дефицит. Новое условие: Локализовать общий bottleneck и limits; больше клиентов БД не обязательно увеличат throughput.",
+    "errors": [
+      "Удвоить API снова, если latency ухудшается. Это может усилить overload.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Уже возможны 160 соединений при лимите 100; новые API могут усилить дефицит."
+        ],
+        "answer": 2,
+        "why": "ASG меняет число экземпляров по выбранной policy и ограничениям. Sessions, uploads и durable data нужно размещать согласно контракту отказа, иначе замена instance теряет функцию. Scaling signal связывают с пользовательской нагрузкой, cooldown и общей capacity; добавление API не расширяет автоматически БД."
+      },
+      {
+        "prompt": "Какое значение поля plan соответствует условию этого сценария?",
+        "options": [
+          "\"bound_pool_and_measure_database\"",
+          "\"scale_api_to_8\"",
+          "\"оставить без проверки\""
+        ],
+        "answer": 0,
+        "why": "Уже возможны 160 соединений при лимите 100; новые API могут усилить дефицит."
+      },
+      {
+        "prompt": "CPU API низкая, а очередь и DB latency высокие. Увеличивать ASG первым действием?",
+        "options": [
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Локализовать общий bottleneck и limits; больше клиентов БД не обязательно увеличат throughput.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие."
+        ],
+        "answer": 1,
+        "why": "Локализовать общий bottleneck и limits; больше клиентов БД не обязательно увеличат throughput."
+      },
+      {
+        "prompt": "Повторение основы. Что означает bind 127.0.0.1?",
+        "options": [
+          "Все компьютеры мира",
+          "Все AWS accounts",
+          "Loopback этого сетевого окружения"
+        ],
+        "answer": 2,
+        "why": "Loopback локален текущему network namespace/хосту."
+      },
+      {
+        "prompt": "Повторение основы. Timeout точно доказывает firewall?",
+        "options": [
+          "Да",
+          "Нет: нужна проверка этапа и пути",
+          "Доказывает неверный пароль"
+        ],
+        "answer": 1,
+        "why": "Timeout — наблюдение, а не единственная причина."
+      }
+    ],
+    "english": {
+      "en": "Adding more API replicas did not improve throughput. Why?",
+      "ru": "Новые API replicas не повысили throughput. Почему?",
+      "answer": "I would check whether the API was actually the limiting component. A shared database, connection limit, downstream service, or serialized operation may cap throughput. More replicas can increase pressure on that shared dependency. I would compare completed work, latency, queues, and resource usage before and after, then address the measured bottleneck rather than keep scaling the same layer.",
+      "translation": "Я проверил бы, действительно ли API был ограничением. Общая база, connection limit, downstream или последовательная операция могут ограничивать throughput. Новые replicas способны усилить давление на зависимость. Я сравнил бы завершённую работу, latency, очереди и ресурсы до/после, затем устранял измеренное ограничение, вместо дальнейшего масштабирования того же слоя.",
+      "logic": "Рост количества процессов не приравнен к росту результата. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "What happened to connection pools?",
+          "Что стало с connection pools?"
+        ],
+        [
+          "Could rate limits matter?",
+          "Важны ли rate limits?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "application",
+        "ru": "приложение",
+        "example": "The application returns a response."
+      },
+      {
+        "en": "service",
+        "ru": "сервис, служба",
+        "example": "The service is running, but it is not ready."
+      },
+      {
+        "en": "availability",
+        "ru": "доступность",
+        "example": "Availability depends on the whole request path."
+      },
+      {
+        "en": "scale",
+        "ru": "масштабировать",
+        "example": "Scale the application after checking the bottleneck."
+      },
+      {
+        "en": "capacity",
+        "ru": "доступная вычислительная ёмкость",
+        "example": "The nodes need enough capacity for the new Pods."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html"
+    ]
+  },
+  {
+    "day": 42,
+    "title": "S3, CloudFront и путь загрузки файла",
+    "lead": "Разделять control path, data path и доступ к объектам. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Разделять control path, data path и доступ к объектам",
+    "prerequisite": "Предыдущие дни программы, особенно день 41. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "presigned operation",
+        "body": [
+          "Presigned operation — ограниченная во времени возможность выполнить конкретное действие с объектом.",
+          "Control path авторизует пользователя и выдаёт ограниченный upload contract; data path переносит большие байты напрямую в object storage. Presigned URL нельзя публиковать как обычную безопасную ссылку: это bearer capability. После загрузки приложение проверяет фактический объект/key/version, формат и допустимость обработки."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "API авторизует запрос пользователя и выдаёт ограниченное разрешение, например presigned operation. Клиент загружает объект в S3 напрямую. Затем система проверяет фактический объект и запускает обработку по key/version. URL — bearer-возможность, которую нужно защищать и ограничивать.",
+          "System design — проектирование системы под заданные требования. На интервью сначала выясните функции, объём работы, latency, доступность, допустимую потерю данных и ограничения. Необходимая оценка важнее точности выдуманного числа. Учебные числа ниже обозначены как допущения, а не статистика рынка."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Сократи data path API и ограничь capability; факт выдачи URL не доказывает корректность загруженного объекта.",
+          "Схема control/data paths, ограничение действия и проверка объекта после upload. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "presigned operation",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 42: логика диагностики, не физическая топология. Сократи data path API и ограничь capability; факт выдачи URL не доказывает корректность загруженного объекта. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"uploadBytesThroughAPI\": true, \"urlScope\": \"all_bucket\", \"postUploadVerified\": false}. Сократи data path API и ограничь capability; факт выдачи URL не доказывает корректность загруженного объекта. Проверять в реальной системе: Схема control/data paths, ограничение действия и проверка объекта после upload.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 42",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 42 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 42 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Схема control/data paths, ограничение действия и проверка объекта после upload. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 42 в редакторе ниже или создай его CLI-командой. Цель: Разделять control path, data path и доступ к объектам. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Клиент сообщил upload complete, но object metadata не проверена. Достаточно сообщения?",
+    "solution": "В локальной модели необходимые изменения: {\"uploadBytesThroughAPI\": false, \"urlScope\": \"one_object_operation\", \"postUploadVerified\": true}. Сократи data path API и ограничь capability; факт выдачи URL не доказывает корректность загруженного объекта. Новое условие: Нет: проверить фактический объект, размер/тип и нужный version/key перед обработкой.",
+    "errors": [
+      "Считать presigned URL одноразовым или автоматически ограничивающим любой размер файла. Проверяйте условия конкретной операции и отдельную validation.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Сократи data path API и ограничь capability; факт выдачи URL не доказывает корректность загруженного объекта.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора."
+        ],
+        "answer": 0,
+        "why": "Control path авторизует пользователя и выдаёт ограниченный upload contract; data path переносит большие байты напрямую в object storage. Presigned URL нельзя публиковать как обычную безопасную ссылку: это bearer capability. После загрузки приложение проверяет фактический объект/key/version, формат и допустимость обработки."
+      },
+      {
+        "prompt": "Какое значение поля uploadBytesThroughAPI соответствует условию этого сценария?",
+        "options": [
+          "\"оставить без проверки\"",
+          "false",
+          "true"
+        ],
+        "answer": 1,
+        "why": "Сократи data path API и ограничь capability; факт выдачи URL не доказывает корректность загруженного объекта."
+      },
+      {
+        "prompt": "Клиент сообщил upload complete, но object metadata не проверена. Достаточно сообщения?",
+        "options": [
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Нет: проверить фактический объект, размер/тип и нужный version/key перед обработкой."
+        ],
+        "answer": 2,
+        "why": "Нет: проверить фактический объект, размер/тип и нужный version/key перед обработкой."
+      },
+      {
+        "prompt": "Повторение основы. UDP сам по себе гарантирует доставку и порядок?",
+        "options": [
+          "Нет",
+          "Да",
+          "Только для порта 53"
+        ],
+        "answer": 0,
+        "why": "Такие гарантии могут добавлять вышележащие протоколы."
+      },
+      {
+        "prompt": "Повторение основы. Что различает endpoints TCP на одном IP?",
+        "options": [
+          "Порт",
+          "Имя Git branch",
+          "Размер файла"
+        ],
+        "answer": 0,
+        "why": "Порт относится к транспортному endpoint."
+      }
+    ],
+    "english": {
+      "en": "How would you design secure large-file uploads?",
+      "ru": "Как спроектировать безопасную загрузку больших файлов?",
+      "answer": "I would let the API authenticate the user and authorize a specific upload, then issue a limited presigned operation. The client could send the file directly to object storage instead of streaming it through the API. I would validate the uploaded object and trigger asynchronous processing using its identity. I would protect the URL and handle expiry, incomplete uploads, and duplicate events.",
+      "translation": "API подтвердил бы пользователя и разрешил конкретную загрузку, затем выдал ограниченную presigned operation. Клиент отправлял бы файл прямо в object storage, не через API. Система проверяла бы объект и запускала асинхронную обработку по его identity. Нужно защитить URL и обработать expiry, незавершённые загрузки и повторные события.",
+      "logic": "Разделены разрешение, передача байтов и обработка. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Can the URL be reused before expiry?",
+          "Можно использовать URL повторно до expiry?"
+        ],
+        [
+          "What does the queue carry?",
+          "Что передаёт очередь?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "storage",
+        "ru": "хранилище",
+        "example": "Application data needs persistent storage."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "restore",
+        "ru": "восстановить из копии",
+        "example": "Restore the data in an isolated environment."
+      },
+      {
+        "en": "dependency",
+        "ru": "зависимость",
+        "example": "The database is a shared dependency."
+      },
+      {
+        "en": "consistent",
+        "ru": "согласованный, последовательный",
+        "example": "Keep the configuration consistent across environments."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html"
+    ]
+  },
+  {
+    "day": 43,
+    "title": "RDS: доступность, backup и восстановление",
+    "lead": "Различать доступность, репликацию и восстановление данных. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Различать доступность, репликацию и восстановление данных",
+    "prerequisite": "Предыдущие дни программы, особенно день 42. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "replica и backup",
+        "body": [
+          "Replica обслуживает задачу доступности/чтения, backup — восстановление к сохранённому состоянию.",
+          "Multi-AZ DB instance standby обычно не служит для чтения; Multi-AZ DB cluster — другой вариант с иным устройством. Логическое удаление может реплицироваться. PITR для RDS instance создаёт новый ресурс, затем нужны доступ, данные и переключение клиентов. Тип deployment и engine определяют детали."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Multi-AZ DB instance имеет standby для failover, не для чтения. Multi-AZ DB cluster — другой вариант, где standby могут обслуживать чтение. Read replica помогает read-нагрузке, а backup позволяет восстановить выбранное состояние. Вид deployment и engine важны.",
+          "Elastic Compute Cloud (EC2) предоставляет виртуальные машины; Elastic Kubernetes Service (EKS) — управляемый control plane Kubernetes; Elastic Container Registry (ECR) хранит образы; Relational Database Service (RDS) управляет частью эксплуатации базы; Simple Storage Service (S3) хранит объекты. Эти сервисы решают разные задачи. Наличие всех названий в схеме не делает архитектуру лучше."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Failover на уже испорченную копию не возвращает удалённые данные.",
+          "Восстановленная отдельная копия и проверка контрольных/поздних записей. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "replica и backup",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 43: логика диагностики, не физическая топология. Failover на уже испорченную копию не возвращает удалённые данные. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"logicalDeleteReplicated\": true, \"recoveryMethod\": \"failover_only\", \"restoredRowsVerified\": false}. Failover на уже испорченную копию не возвращает удалённые данные. Проверять в реальной системе: Восстановленная отдельная копия и проверка контрольных/поздних записей.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 43",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 43 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 43 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Восстановленная отдельная копия и проверка контрольных/поздних записей. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 43 в редакторе ниже или создай его CLI-командой. Цель: Различать доступность, репликацию и восстановление данных. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "После точки restore были правильные новые записи. Как не потерять их молча?",
+    "solution": "В локальной модели необходимые изменения: {\"recoveryMethod\": \"restore_before_delete_and_reconcile\", \"restoredRowsVerified\": true}. Failover на уже испорченную копию не возвращает удалённые данные. Новое условие: Оценить reconciliation и допустимую потерю данных по RPO; восстановление старой точки не включает поздние записи.",
+    "errors": [
+      "«Multi-AZ всегда даёт читаемую replica». Уточните DB instance или DB cluster.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Failover на уже испорченную копию не возвращает удалённые данные.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки."
+        ],
+        "answer": 1,
+        "why": "Multi-AZ DB instance standby обычно не служит для чтения; Multi-AZ DB cluster — другой вариант с иным устройством. Логическое удаление может реплицироваться. PITR для RDS instance создаёт новый ресурс, затем нужны доступ, данные и переключение клиентов. Тип deployment и engine определяют детали."
+      },
+      {
+        "prompt": "Какое значение поля recoveryMethod соответствует условию этого сценария?",
+        "options": [
+          "\"failover_only\"",
+          "\"оставить без проверки\"",
+          "\"restore_before_delete_and_reconcile\""
+        ],
+        "answer": 2,
+        "why": "Failover на уже испорченную копию не возвращает удалённые данные."
+      },
+      {
+        "prompt": "После точки restore были правильные новые записи. Как не потерять их молча?",
+        "options": [
+          "Оценить reconciliation и допустимую потерю данных по RPO; восстановление старой точки не включает поздние записи.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия."
+        ],
+        "answer": 0,
+        "why": "Оценить reconciliation и допустимую потерю данных по RPO; восстановление старой точки не включает поздние записи."
+      },
+      {
+        "prompt": "Повторение основы. Timeout точно доказывает firewall?",
+        "options": [
+          "Да",
+          "Нет: нужна проверка этапа и пути",
+          "Доказывает неверный пароль"
+        ],
+        "answer": 1,
+        "why": "Timeout — наблюдение, а не единственная причина."
+      },
+      {
+        "prompt": "Повторение основы. Успешный TCP connect доказывает HTTP 200?",
+        "options": [
+          "Всегда",
+          "Нет, это разные уровни",
+          "Только по Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "Соединение не задаёт прикладной ответ."
+      }
+    ],
+    "english": {
+      "en": "How do Multi-AZ, read replicas, and backups differ?",
+      "ru": "Чем различаются Multi-AZ, read replicas и backups?",
+      "answer": "They solve different problems. Multi-AZ can support availability and failover, read replicas can reduce read load, and backups support recovery to an earlier state. I would check the exact RDS deployment type and engine because read behavior differs. Replication may copy a harmful change, so I would not treat a replica as protection against accidental data deletion.",
+      "translation": "Они решают разные задачи. Multi-AZ может поддерживать доступность и failover, read replicas уменьшают read-нагрузку, backups позволяют восстановить прежнее состояние. Я проверил бы точный тип RDS deployment и engine, поскольку чтение отличается. Репликация может скопировать вредное изменение, поэтому replica не является защитой от случайного удаления данных.",
+      "logic": "Уточнён тип сервиса и назван класс защищаемого отказа. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Can a replica copy a bad delete?",
+          "Может replica скопировать ошибочный DELETE?"
+        ],
+        [
+          "Does failover preserve every connection?",
+          "Сохраняются ли все соединения при failover?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "storage",
+        "ru": "хранилище",
+        "example": "Application data needs persistent storage."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "restore",
+        "ru": "восстановить из копии",
+        "example": "Restore the data in an isolated environment."
+      },
+      {
+        "en": "dependency",
+        "ru": "зависимость",
+        "example": "The database is a shared dependency."
+      },
+      {
+        "en": "consistent",
+        "ru": "согласованный, последовательный",
+        "example": "Keep the configuration consistent across environments."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html"
+    ]
+  },
+  {
+    "day": 44,
+    "title": "Secrets, SSM и CloudWatch",
+    "lead": "Проверять конфигурацию и диагностические данные без утечки секретов. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Проверять конфигурацию и диагностические данные без утечки секретов",
+    "prerequisite": "Предыдущие дни программы, особенно день 43. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "secret lifecycle",
+        "body": [
+          "Жизненный цикл секрета включает получение, доступ, ротацию и отзыв раскрытых credentials.",
+          "Secrets Manager/Parameter Store дают способы хранения и выдачи значений; CloudWatch содержит нужные диагностические сигналы. Не выводи значение секрета ради доказательства доступа. Утечка в Git не исправляется удалением строки из нового commit: ключ остаётся действующим до отзыва/ротации по процедуре."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Удаление строки из нового commit не отменяет существующий key и не удаляет копии истории. Сначала ограничьте/отзовите раскрытый доступ по процедуре, сохраните нужные audit evidence и оцените использование. Затем восстановите работу с новыми credentials и устраните канал утечки.",
+          "Secret — чувствительное значение, дающее доступ или защищающее данные. Хранение, доставка, использование, логирование и ротация составляют один lifecycle. Base64 — способ кодирования, а не шифрование. Encryption at rest — шифрование хранения — не предотвращает чтение разрешённой identity."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Нужно устранить действующий доступ и канал утечки, сохранив подходящие audit evidence.",
+          "Подтверждение ротации действием приложения, а не публикацией secret value. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "secret lifecycle",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 44: логика диагностики, не физическая топология. Нужно устранить действующий доступ и канал утечки, сохранив подходящие audit evidence. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"keyLeaked\": true, \"fix\": \"delete_latest_line\", \"credentialRevoked\": false}. Нужно устранить действующий доступ и канал утечки, сохранив подходящие audit evidence. Проверять в реальной системе: Подтверждение ротации действием приложения, а не публикацией secret value.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 44",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 44 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 44 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Подтверждение ротации действием приложения, а не публикацией secret value. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 44 в редакторе ниже или создай его CLI-командой. Цель: Проверять конфигурацию и диагностические данные без утечки секретов. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Секрет обновлён в хранилище. Приложение точно использует его новую версию?",
+    "solution": "В локальной модели необходимые изменения: {\"fix\": \"revoke_rotate_and_investigate\", \"credentialRevoked\": true}. Нужно устранить действующий доступ и канал утечки, сохранив подходящие audit evidence. Новое условие: Нет: проверить caching/reload, успешный доступ и отзыв старого пути без печати значения.",
+    "errors": [
+      "Сначала долго переписывать Git history, оставляя key активным. Приоритет — контроль раскрытого доступа.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Нужно устранить действующий доступ и канал утечки, сохранив подходящие audit evidence."
+        ],
+        "answer": 2,
+        "why": "Secrets Manager/Parameter Store дают способы хранения и выдачи значений; CloudWatch содержит нужные диагностические сигналы. Не выводи значение секрета ради доказательства доступа. Утечка в Git не исправляется удалением строки из нового commit: ключ остаётся действующим до отзыва/ротации по процедуре."
+      },
+      {
+        "prompt": "Какое значение поля fix соответствует условию этого сценария?",
+        "options": [
+          "\"revoke_rotate_and_investigate\"",
+          "\"delete_latest_line\"",
+          "\"оставить без проверки\""
+        ],
+        "answer": 0,
+        "why": "Нужно устранить действующий доступ и канал утечки, сохранив подходящие audit evidence."
+      },
+      {
+        "prompt": "Секрет обновлён в хранилище. Приложение точно использует его новую версию?",
+        "options": [
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Нет: проверить caching/reload, успешный доступ и отзыв старого пути без печати значения.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие."
+        ],
+        "answer": 1,
+        "why": "Нет: проверить caching/reload, успешный доступ и отзыв старого пути без печати значения."
+      },
+      {
+        "prompt": "Повторение основы. После chmod появилась новая ошибка invalid interval. Что это значит?",
+        "options": [
+          "Первая правка не могла иметь смысла",
+          "Обнаружено следующее условие отказа",
+          "Нужно немедленно поставить 777"
+        ],
+        "answer": 1,
+        "why": "Последовательное устранение условий может раскрывать следующий отказ."
+      },
+      {
+        "prompt": "Повторение основы. Что является проверкой функции worker?",
+        "options": [
+          "Только сохранённый config",
+          "Только успешный chmod",
+          "Новое ожидаемое действие, связанное с запуском"
+        ],
+        "answer": 2,
+        "why": "Изменение настройки ещё не равно выполнению функции."
+      }
+    ],
+    "english": {
+      "en": "An access key was committed to Git. What would you do?",
+      "ru": "Access key попал в Git. Что делать?",
+      "answer": "I would treat the key as exposed and follow the incident process to revoke or disable it and assess its use. Removing it from the latest commit is not enough. I would replace affected credentials, verify the application still works, and inspect relevant audit records. Then I would address repository history and prevention without assuming that deleting every copy is possible.",
+      "translation": "Я считал бы key раскрытым и по incident-процедуре отозвал или отключил его, оценив использование. Удаления из последнего commit недостаточно. Заменил бы затронутые credentials, проверил работу приложения и audit records. Затем занялся бы историей repository и предотвращением, не предполагая возможность удалить каждую копию.",
+      "logic": "Остановлен риск действующих credentials, а не только видимость строки. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Would private Git make the key safe?",
+          "Делает ли private Git key безопасным?"
+        ],
+        [
+          "What could rotation break?",
+          "Что может сломать ротация?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "identity",
+        "ru": "кто выполняет действие",
+        "example": "First, identify the caller identity."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "secret",
+        "ru": "секрет",
+        "example": "Do not print the secret in the log."
+      },
+      {
+        "en": "token",
+        "ru": "токен",
+        "example": "The token has a limited lifetime."
+      },
+      {
+        "en": "prevent",
+        "ru": "предотвратить",
+        "example": "A check can prevent this specific mistake."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+      "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html",
+      "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html",
+      "https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html",
+      "https://kubernetes.io/docs/concepts/configuration/secret/",
+      "https://docs.aws.amazon.com/eks/latest/userguide/access-policy-permissions.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/create-node-role.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html"
+    ]
+  },
+  {
+    "day": 45,
+    "title": "Стоимость AWS и эксплуатационные ограничения",
+    "lead": "Объяснить драйверы стоимости и ограничения budget alerts. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Объяснить драйверы стоимости и ограничения budget alerts",
+    "prerequisite": "Предыдущие дни программы, особенно день 44. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "cost driver",
+        "body": [
+          "Cost driver — измеримая причина расходов: compute, storage, requests или передача данных.",
+          "Budget alert сообщает о пороге, но не гарантирует немедленную остановку расходов. Инвентарь включает простаивающие диски, snapshots, NAT, load balancers и перенос данных. Удаление compute не гарантирует отсутствие оставшихся счетов. Не жертвуй recovery/capacity без анализа требований ради одной цены."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Rightsizing — подбор размера ресурсов под измеренную потребность. Стоимость включает compute, storage, requests и передачу данных. Экономия на capacity может увеличить риск отказа при потере AZ или пике.",
+          "Amazon Web Services (AWS) предоставляет управляемые сервисы с разными границами ответственности. Virtual Private Cloud (VPC) задаёт логически выделенную сеть. Availability Zone (AZ) — зона доступности внутри региона. Размещение по AZ уменьшает некоторые общие риски, но не создаёт автоматически отказоустойчивое приложение."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Оставшиеся storage/network resources могут продолжать начисления; инвентарь проверяется отдельно.",
+          "Учебная таблица оставшихся ресурсов, владельца и обоснования сохранения/очистки. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "cost driver",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 45: логика диагностики, не физическая топология. Оставшиеся storage/network resources могут продолжать начисления; инвентарь проверяется отдельно. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"instanceStopped\": true, \"volumesGiB\": 200, \"natExists\": true, \"claim\": \"cost_zero\"}. Оставшиеся storage/network resources могут продолжать начисления; инвентарь проверяется отдельно. Проверять в реальной системе: Учебная таблица оставшихся ресурсов, владельца и обоснования сохранения/очистки.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 45",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 45 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 45 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Учебная таблица оставшихся ресурсов, владельца и обоснования сохранения/очистки. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 45 в редакторе ниже или создай его CLI-командой. Цель: Объяснить драйверы стоимости и ограничения budget alerts. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Самая дешёвая конфигурация не переживает требуемую потерю AZ. Она подходит?",
+    "solution": "В локальной модели необходимые изменения: {\"claim\": \"remaining_storage_and_network_cost\"}. Оставшиеся storage/network resources могут продолжать начисления; инвентарь проверяется отдельно. Новое условие: Нет, если нарушает требование availability; сравнивать цену нужно вместе с риском и целями.",
+    "errors": [
+      "Выбирать самый маленький instance по средней CPU. Среднее скрывает пики и другие ограничения.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Оставшиеся storage/network resources могут продолжать начисления; инвентарь проверяется отдельно.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора."
+        ],
+        "answer": 0,
+        "why": "Budget alert сообщает о пороге, но не гарантирует немедленную остановку расходов. Инвентарь включает простаивающие диски, snapshots, NAT, load balancers и перенос данных. Удаление compute не гарантирует отсутствие оставшихся счетов. Не жертвуй recovery/capacity без анализа требований ради одной цены."
+      },
+      {
+        "prompt": "Какое значение поля claim соответствует условию этого сценария?",
+        "options": [
+          "\"оставить без проверки\"",
+          "\"remaining_storage_and_network_cost\"",
+          "\"cost_zero\""
+        ],
+        "answer": 1,
+        "why": "Оставшиеся storage/network resources могут продолжать начисления; инвентарь проверяется отдельно."
+      },
+      {
+        "prompt": "Самая дешёвая конфигурация не переживает требуемую потерю AZ. Она подходит?",
+        "options": [
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Нет, если нарушает требование availability; сравнивать цену нужно вместе с риском и целями."
+        ],
+        "answer": 2,
+        "why": "Нет, если нарушает требование availability; сравнивать цену нужно вместе с риском и целями."
+      },
+      {
+        "prompt": "Повторение основы. Какое право соответствует условию «только владельцу rw»?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 ограничивает обычные mode bits владельцем с rw."
+      },
+      {
+        "prompt": "Повторение основы. Как честно назвать этот опыт?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "Учебный lab не даёт чужого стажа или production-показателей."
+      }
+    ],
+    "english": {
+      "en": "How would you reduce cloud cost without hurting reliability?",
+      "ru": "Как уменьшить облачные расходы без ухудшения надёжности?",
+      "answer": "I would start with the cost breakdown and actual usage, then identify idle resources and oversized capacity. I would check peak demand, failure headroom, and recovery requirements before reducing resources. I would also inspect storage retention and data transfer. Each change should have a measured saving and a check that latency, errors, and recovery still meet the requirements.",
+      "translation": "Я начал бы со структуры затрат и фактического использования, затем нашёл простаивающие и избыточные ресурсы. До уменьшения проверил бы пики, запас при отказе и требования восстановления. Также сроки хранения и передачу данных. Каждое изменение должно иметь измеримую экономию и проверку latency, ошибок и восстановления относительно требований.",
+      "logic": "Экономия связана с последствиями и проверкой. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Would Spot be suitable?",
+          "Подойдёт ли Spot?"
+        ],
+        [
+          "What is the risk of deleting backups?",
+          "В чём риск удаления backups?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "trade-off",
+        "ru": "компромисс между свойствами",
+        "example": "The trade-off is faster recovery versus higher cost."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html"
+    ]
+  },
+  {
+    "day": 46,
+    "title": "Практикум AWS-архитектуры",
+    "lead": "Аргументировать минимальную архитектуру и её проверку. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Аргументировать минимальную архитектуру и её проверку",
+    "prerequisite": "Предыдущие дни программы, особенно день 45. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "architecture review",
+        "body": [
+          "Architecture review сопоставляет выбранные компоненты с требованиями и проверками.",
+          "Сначала уточни операции, нагрузку, данные, допустимый простой и бюджет. Затем обоснуй минимальные связи приложения и БД, identities и пределы восстановления. Схема без способа проверить отказ и без ownership не является завершённым решением. Примеры этого курса не создают настоящие AWS-ресурсы."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Сначала определите основные операции и пользователей. Затем non-functional requirements: измеримые требования к качеству, например latency и recovery. Явно зафиксируйте assumptions — допущения. Только после этого выбирайте компоненты и обсуждайте альтернативы.",
+          "Control path передаёт решения и разрешения; data path переносит полезные данные. При загрузке файла API может выдать presigned URL, а клиент отправить байты прямо в object storage. Смешение этих путей приводит к лишней нагрузке на API и неверной модели доступа."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "В модели весь критический путь должен соответствовать цели, а restore проверяется отдельно от multi-AZ.",
+          "Защита схемы: требование → компонент → ограничение → проверка. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "architecture review",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 46: логика диагностики, не физическая топология. В модели весь критический путь должен соответствовать цели, а restore проверяется отдельно от multi-AZ. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"requirement\": \"survive_one_az\", \"apiAZs\": [\"a\", \"b\"], \"dbAZs\": [\"a\"], \"restoreTested\": false}. В модели весь критический путь должен соответствовать цели, а restore проверяется отдельно от multi-AZ. Проверять в реальной системе: Защита схемы: требование → компонент → ограничение → проверка.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 46",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 46 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 46 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Защита схемы: требование → компонент → ограничение → проверка. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 46 в редакторе ниже или создай его CLI-командой. Цель: Аргументировать минимальную архитектуру и её проверку. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Попросили вторую Region без объяснения RTO/RPO. Что уточнить до выбора?",
+    "solution": "В локальной модели необходимые изменения: {\"dbAZs\": [\"a\", \"b\"], \"restoreTested\": true}. В модели весь критический путь должен соответствовать цели, а restore проверяется отдельно от multi-AZ. Новое условие: Ожидаемые виды отказа, допустимую потерю данных, время и цену согласования; не добавлять сложность без цели.",
+    "errors": [
+      "Начать рисовать десятки AWS-сервисов до определения операции и нагрузки.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "В модели весь критический путь должен соответствовать цели, а restore проверяется отдельно от multi-AZ.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки."
+        ],
+        "answer": 1,
+        "why": "Сначала уточни операции, нагрузку, данные, допустимый простой и бюджет. Затем обоснуй минимальные связи приложения и БД, identities и пределы восстановления. Схема без способа проверить отказ и без ownership не является завершённым решением. Примеры этого курса не создают настоящие AWS-ресурсы."
+      },
+      {
+        "prompt": "Какое значение поля dbAZs соответствует условию этого сценария?",
+        "options": [
+          "[\"a\"]",
+          "\"оставить без проверки\"",
+          "[\"a\", \"b\"]"
+        ],
+        "answer": 2,
+        "why": "В модели весь критический путь должен соответствовать цели, а restore проверяется отдельно от multi-AZ."
+      },
+      {
+        "prompt": "Попросили вторую Region без объяснения RTO/RPO. Что уточнить до выбора?",
+        "options": [
+          "Ожидаемые виды отказа, допустимую потерю данных, время и цену согласования; не добавлять сложность без цели.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия."
+        ],
+        "answer": 0,
+        "why": "Ожидаемые виды отказа, допустимую потерю данных, время и цену согласования; не добавлять сложность без цели."
+      },
+      {
+        "prompt": "Повторение основы. Что является проверкой функции worker?",
+        "options": [
+          "Только сохранённый config",
+          "Только успешный chmod",
+          "Новое ожидаемое действие, связанное с запуском"
+        ],
+        "answer": 2,
+        "why": "Изменение настройки ещё не равно выполнению функции."
+      },
+      {
+        "prompt": "Повторение основы. Непустой heartbeat от вчера уже есть. Новая попытка успешна?",
+        "options": [
+          "Это ещё не доказано: нужна свежая проверка",
+          "Да, всегда",
+          "Да, если файл зелёный"
+        ],
+        "answer": 0,
+        "why": "Существование артефакта и наблюдение текущей попытки различаются."
+      }
+    ],
+    "english": {
+      "en": "How would you start designing a new service?",
+      "ru": "С чего начать проектирование нового сервиса?",
+      "answer": "I would clarify the main user operations, expected traffic, data size, latency, availability, and recovery needs. I would make assumptions explicit and confirm the scope. Then I would propose a simple design, walk through a request, and examine failure cases. I would add complexity only when a requirement or measured limitation justifies it.",
+      "translation": "Я уточнил бы пользовательские операции, ожидаемый traffic, размеры данных, latency, доступность и recovery. Зафиксировал бы допущения и границы. Затем предложил бы простую схему, проследил запрос и рассмотрел отказы. Добавлял бы сложность, когда её оправдывает требование или измеренное ограничение.",
+      "logic": "Компоненты следуют из задачи. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Which requirement changes the design most?",
+          "Какое требование сильнее всего меняет design?"
+        ],
+        [
+          "What is out of scope?",
+          "Что вне задачи?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "trade-off",
+        "ru": "компромисс между свойствами",
+        "example": "The trade-off is faster recovery versus higher cost."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html"
+    ]
+  }
+]

@@ -1,0 +1,2248 @@
+{
+  "schemaVersion": 1,
+  "documentStatus": "ninety_authored_lessons_with_distinct_runtime_and_model_practice",
+  "date": "2026-12-10",
+  "title": "DevOps: 90 занятий от основ к самостоятельным задачам и интервью",
+  "platformRecommendation": "one_platform_linked_learning_and_interview_tracks",
+  "durationPolicy": "90 учебных дней; сложные темы и повторные проверки могут продлить календарный срок",
+  "outcomeLimit": "Не эквивалент трём годам production-опыта, не гарантия Middle или offer",
+  "lessonTemplate": [
+    "retrieval",
+    "explanation",
+    "interactive_model",
+    "worked_example",
+    "hands_on",
+    "checked_feedback",
+    "independent_variant",
+    "interview_english",
+    "review_plan"
+  ],
+  "phases": [
+    {
+      "startDay": 1,
+      "endDay": 10,
+      "id": "linux",
+      "title": "Компьютер и Linux",
+      "sourceIds": [
+        "linux"
+      ]
+    },
+    {
+      "startDay": 11,
+      "endDay": 18,
+      "id": "network",
+      "title": "Сети и web-протоколы",
+      "sourceIds": [
+        "http",
+        "linux"
+      ]
+    },
+    {
+      "startDay": 19,
+      "endDay": 28,
+      "id": "automation",
+      "title": "Git, Bash и Python",
+      "sourceIds": [
+        "git",
+        "python",
+        "bash"
+      ]
+    },
+    {
+      "startDay": 29,
+      "endDay": 34,
+      "id": "application-data",
+      "title": "Приложение и данные",
+      "sourceIds": [
+        "postgres",
+        "http"
+      ]
+    },
+    {
+      "startDay": 35,
+      "endDay": 46,
+      "id": "aws",
+      "title": "AWS и cloud-архитектура",
+      "sourceIds": [
+        "aws",
+        "aws-reliability"
+      ]
+    },
+    {
+      "startDay": 47,
+      "endDay": 54,
+      "id": "docker",
+      "title": "Docker и Compose",
+      "sourceIds": [
+        "docker"
+      ]
+    },
+    {
+      "startDay": 55,
+      "endDay": 64,
+      "id": "iac",
+      "title": "Terraform и Ansible",
+      "sourceIds": [
+        "terraform",
+        "terraform-state",
+        "ansible"
+      ]
+    },
+    {
+      "startDay": 65,
+      "endDay": 72,
+      "id": "delivery",
+      "title": "CI/CD и GitHub Actions",
+      "sourceIds": [
+        "actions",
+        "dora"
+      ]
+    },
+    {
+      "startDay": 73,
+      "endDay": 84,
+      "id": "kubernetes",
+      "title": "Kubernetes, Helm и GitOps",
+      "sourceIds": [
+        "kubernetes",
+        "helm",
+        "argo"
+      ]
+    },
+    {
+      "startDay": 85,
+      "endDay": 90,
+      "id": "operations-interviews",
+      "title": "Надёжность, design и интервью",
+      "sourceIds": [
+        "sre",
+        "otel",
+        "aws-reliability",
+        "repo-interviews"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "linux",
+      "title": "Linux Foundation: LFCS domains",
+      "url": "https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/",
+      "status": "opened",
+      "note": "Ориентир практических компетенций; не готовый вводный учебник"
+    },
+    {
+      "id": "http",
+      "title": "MDN: HTTP overview",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "status": "opened",
+      "note": "Путь запроса и клиент-серверная модель"
+    },
+    {
+      "id": "git",
+      "title": "Pro Git",
+      "url": "https://git-scm.com/book/en/v2",
+      "status": "opened",
+      "note": "Чтение и авторское объяснение; не копировать в коммерческий курс целыми фрагментами"
+    },
+    {
+      "id": "python",
+      "title": "Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/",
+      "status": "opened",
+      "note": "Документ предполагает знакомство с программированием; новичку нужен авторский вводный мост"
+    },
+    {
+      "id": "bash",
+      "title": "GNU Bash manual",
+      "url": "https://www.gnu.org/software/bash/manual/bash.html",
+      "status": "not_accessible",
+      "note": "Ссылка-ориентир; содержимое не удалось открыть этой сессией"
+    },
+    {
+      "id": "postgres",
+      "title": "PostgreSQL tutorial",
+      "url": "https://www.postgresql.org/docs/current/tutorial.html",
+      "status": "opened",
+      "note": "SQL и базовые понятия; эксплуатацию дополнить relevant administration docs"
+    },
+    {
+      "id": "aws",
+      "title": "AWS Well-Architected",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html",
+      "status": "opened",
+      "note": "Критерии качества архитектуры, а не перечень всех AWS services"
+    },
+    {
+      "id": "aws-reliability",
+      "title": "AWS Reliability pillar",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "status": "opened",
+      "note": "Надёжность и восстановление через весь lifecycle"
+    },
+    {
+      "id": "docker",
+      "title": "Docker Learn",
+      "url": "https://docs.docker.com/learn/",
+      "status": "opened",
+      "note": "Контейнеры, данные, Compose и практика"
+    },
+    {
+      "id": "terraform",
+      "title": "Terraform tutorials",
+      "url": "https://developer.hashicorp.com/terraform/tutorials",
+      "status": "opened",
+      "note": "Выбирать главы под конкретный учебный outcome"
+    },
+    {
+      "id": "terraform-state",
+      "title": "Terraform state",
+      "url": "https://developer.hashicorp.com/terraform/language/state",
+      "status": "opened",
+      "note": "Учёт объектов и mapping configuration to infrastructure"
+    },
+    {
+      "id": "ansible",
+      "title": "Ansible getting started",
+      "url": "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html",
+      "status": "opened",
+      "note": "Control node, inventory, managed nodes и playbooks"
+    },
+    {
+      "id": "actions",
+      "title": "GitHub Actions concepts",
+      "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "status": "opened",
+      "note": "Events, jobs, runners, steps; безопасность дополняется отдельными docs"
+    },
+    {
+      "id": "dora",
+      "title": "DORA: continuous delivery",
+      "url": "https://dora.dev/capabilities/continuous-delivery/",
+      "status": "opened",
+      "note": "Быстрая feedback loop, проверяемость и снижение риска выпуска"
+    },
+    {
+      "id": "kubernetes",
+      "title": "Kubernetes concepts",
+      "url": "https://kubernetes.io/docs/concepts/",
+      "status": "opened",
+      "note": "Фиксировать версию учебного кластера и читать соответствующие docs"
+    },
+    {
+      "id": "helm",
+      "title": "Helm charts",
+      "url": "https://helm.sh/docs/topics/charts/",
+      "status": "opened",
+      "note": "Страница предупреждает о неполном обновлении для Helm 4; нужна проверка версии lab"
+    },
+    {
+      "id": "argo",
+      "title": "Argo CD",
+      "url": "https://argo-cd.readthedocs.io/en/stable/",
+      "status": "opened",
+      "note": "Declarative GitOps для Kubernetes"
+    },
+    {
+      "id": "otel",
+      "title": "OpenTelemetry observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+      "status": "opened",
+      "note": "Telemetry и связь с пользовательской надёжностью"
+    },
+    {
+      "id": "sre",
+      "title": "Google SRE Workbook",
+      "url": "https://sre.google/workbook/table-of-contents/",
+      "status": "opened",
+      "note": "SLO, monitoring, on-call, incidents, postmortems, canaries"
+    },
+    {
+      "id": "learning",
+      "title": "Dunlosky: Strengthening the Student Toolbox",
+      "url": "https://www.aft.org/ae/fall2013/dunlosky",
+      "status": "opened",
+      "note": "Practice testing и distributed practice; не исследование DevOps Quest"
+    },
+    {
+      "id": "retrieval",
+      "title": "Karpicke and Roediger: repeated retrieval",
+      "url": "https://learninglab.psych.purdue.edu/downloads/2007/2007_Karpicke_Roediger_JML.pdf",
+      "status": "opened",
+      "note": "Эксперименты на запоминании; не доказательство production-навыка"
+    },
+    {
+      "id": "motion",
+      "title": "W3C: Animation from Interactions",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
+      "status": "opened",
+      "note": "Управление несущественной анимацией и предпочтениями пользователя"
+    },
+    {
+      "id": "job-sample",
+      "title": "Vertafore: DevOps Engineer II",
+      "url": "https://recruit.hirebridge.com/v3/Jobs/JobDetails.aspx?cid=7743&jid=577499",
+      "status": "opened",
+      "note": "Один пример требований США, не репрезентативная выборка рынка"
+    },
+    {
+      "id": "repo-interviews",
+      "title": "Локальные вопросники и интервью",
+      "url": "sources/interview-recordings/reading-guide.md",
+      "status": "local_read",
+      "note": "В исходном one-repo, не внутри приложения; кандидатские ответы не являются эталоном"
+    }
+  ],
+  "lessons": [
+    {
+      "day": 1,
+      "id": "day-01",
+      "phase": "linux",
+      "title": "Операционная система и приложение",
+      "objective": "Различать компьютер, ОС, процесс, файл и сеть",
+      "practiceArtifact": "Составить карту своего компьютера и учебной Linux-среды",
+      "prerequisites": [],
+      "sourceIds": [
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "artifact_checks_verified_on_macos_docker_runtime_pending"
+    },
+    {
+      "day": 2,
+      "id": "day-02",
+      "phase": "linux",
+      "title": "Терминал и безопасная навигация",
+      "objective": "Объяснить текущую папку, относительный и абсолютный путь",
+      "practiceArtifact": "Найти учебный проект и выполнить безопасные операции с файлами",
+      "prerequisites": [
+        "day-01"
+      ],
+      "sourceIds": [
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "artifact_checks_verified_on_macos_docker_runtime_pending"
+    },
+    {
+      "day": 3,
+      "id": "day-03",
+      "phase": "linux",
+      "title": "Файлы, каталоги и конфигурация",
+      "objective": "Различать данные, конфигурацию, исполняемый файл и ссылку",
+      "practiceArtifact": "Найти конфигурацию сервиса в подготовленной Linux-среде",
+      "prerequisites": [
+        "day-02"
+      ],
+      "sourceIds": [
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "artifact_checks_verified_on_macos_docker_runtime_pending"
+    },
+    {
+      "day": 4,
+      "id": "day-04",
+      "phase": "linux",
+      "title": "Потоки, перенаправления и поиск",
+      "objective": "Объяснить stdin, stdout, stderr и pipe",
+      "practiceArtifact": "Выбрать ошибки из учебного лога, сохранив оригинал",
+      "prerequisites": [
+        "day-03"
+      ],
+      "sourceIds": [
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "artifact_checks_verified_on_macos_docker_runtime_pending"
+    },
+    {
+      "day": 5,
+      "id": "day-05",
+      "phase": "linux",
+      "title": "Права, пользователи и sudo",
+      "objective": "Определять необходимые права вместо выдачи широкого доступа",
+      "practiceArtifact": "Исправить отказ чтения файла с минимальным изменением прав",
+      "prerequisites": [
+        "day-04"
+      ],
+      "sourceIds": [
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "artifact_checks_verified_on_macos_docker_runtime_pending"
+    },
+    {
+      "day": 6,
+      "id": "day-06",
+      "phase": "linux",
+      "title": "Процессы, сигналы и exit code",
+      "objective": "Связать завершение команды с наблюдаемым результатом",
+      "practiceArtifact": "Найти процесс, завершить свою тестовую задачу и разобрать exit code",
+      "prerequisites": [
+        "day-05"
+      ],
+      "sourceIds": [
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "artifact_checks_verified_on_macos_docker_runtime_pending"
+    },
+    {
+      "day": 7,
+      "id": "day-07",
+      "phase": "linux",
+      "title": "Сервисы, запуск и журналы",
+      "objective": "Проверять состояние сервиса и его журнал в Linux VM",
+      "practiceArtifact": "Восстановить подготовленный сервис с ошибкой конфигурации",
+      "prerequisites": [
+        "day-06"
+      ],
+      "sourceIds": [
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "artifact_checks_verified_on_macos_docker_runtime_pending"
+    },
+    {
+      "day": 8,
+      "id": "day-08",
+      "phase": "linux",
+      "title": "CPU, память, диск и inode",
+      "objective": "Различать причины нехватки ресурсов",
+      "practiceArtifact": "Поставить диагноз по двум наборам метрик и подтвердить проверкой",
+      "prerequisites": [
+        "day-07"
+      ],
+      "sourceIds": [
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "artifact_checks_verified_on_macos_docker_runtime_pending"
+    },
+    {
+      "day": 9,
+      "id": "day-09",
+      "phase": "linux",
+      "title": "Пакеты, зависимости и окружение",
+      "objective": "Объяснить PATH, переменные среды и зависимость приложения",
+      "practiceArtifact": "Исправить учебный запуск с неверным окружением",
+      "prerequisites": [
+        "day-08"
+      ],
+      "sourceIds": [
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "artifact_checks_verified_on_macos_docker_runtime_pending"
+    },
+    {
+      "day": 10,
+      "id": "day-10",
+      "phase": "linux",
+      "title": "Практикум Linux и первое интервью",
+      "objective": "Самостоятельно соединить права, процессы и журналы",
+      "practiceArtifact": "Решить новый Linux-кейс и объяснить ход проверки",
+      "prerequisites": [
+        "day-09"
+      ],
+      "sourceIds": [
+        "linux"
+      ],
+      "checkpoint": true,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "artifact_checks_verified_on_macos_docker_runtime_pending"
+    },
+    {
+      "day": 11,
+      "id": "day-11",
+      "phase": "network",
+      "title": "Сокеты, TCP, UDP и порты",
+      "objective": "Различать адрес машины и адрес процесса",
+      "practiceArtifact": "Найти слушающий порт подготовленного сервиса",
+      "prerequisites": [
+        "day-10"
+      ],
+      "sourceIds": [
+        "http",
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "local_http_and_explicit_fixtures_verified_on_macos"
+    },
+    {
+      "day": 12,
+      "id": "day-12",
+      "phase": "network",
+      "title": "IP, подсети и маршруты",
+      "objective": "Объяснить CIDR, локальную сеть и выбор маршрута",
+      "practiceArtifact": "Прочитать небольшую таблицу маршрутов и нарисовать путь",
+      "prerequisites": [
+        "day-11"
+      ],
+      "sourceIds": [
+        "http",
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "local_http_and_explicit_fixtures_verified_on_macos"
+    },
+    {
+      "day": 13,
+      "id": "day-13",
+      "phase": "network",
+      "title": "DNS и разрешение имён",
+      "objective": "Разделять ошибку имени и ошибку соединения",
+      "practiceArtifact": "Сравнить запрос по имени и по известному адресу",
+      "prerequisites": [
+        "day-12"
+      ],
+      "sourceIds": [
+        "http",
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "local_http_and_explicit_fixtures_verified_on_macos"
+    },
+    {
+      "day": 14,
+      "id": "day-14",
+      "phase": "network",
+      "title": "HTTP: запрос, ответ и статус",
+      "objective": "Читать метод, URL, заголовки, тело и код ответа",
+      "practiceArtifact": "Исследовать учебный API и объяснить полученный ответ",
+      "prerequisites": [
+        "day-13"
+      ],
+      "sourceIds": [
+        "http",
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "local_http_and_explicit_fixtures_verified_on_macos"
+    },
+    {
+      "day": 15,
+      "id": "day-15",
+      "phase": "network",
+      "title": "HTTPS и TLS",
+      "objective": "Объяснить сертификат, имя узла и защищённый транспорт",
+      "practiceArtifact": "Найти различие между ошибкой TLS и ошибкой приложения",
+      "prerequisites": [
+        "day-14"
+      ],
+      "sourceIds": [
+        "http",
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "local_http_and_explicit_fixtures_verified_on_macos"
+    },
+    {
+      "day": 16,
+      "id": "day-16",
+      "phase": "network",
+      "title": "Reverse proxy и балансировка",
+      "objective": "Разделять прокси, балансировщик и приложение",
+      "practiceArtifact": "Проследить запрос через nginx к учебному приложению",
+      "prerequisites": [
+        "day-15"
+      ],
+      "sourceIds": [
+        "http",
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "local_http_and_explicit_fixtures_verified_on_macos"
+    },
+    {
+      "day": 17,
+      "id": "day-17",
+      "phase": "network",
+      "title": "SSH и сетевые ограничения",
+      "objective": "Различать аутентификацию, маршрут и фильтрацию трафика",
+      "practiceArtifact": "Диагностировать подготовленные ошибки SSH без открытия всех портов",
+      "prerequisites": [
+        "day-16"
+      ],
+      "sourceIds": [
+        "http",
+        "linux"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "local_http_and_explicit_fixtures_verified_on_macos"
+    },
+    {
+      "day": 18,
+      "id": "day-18",
+      "phase": "network",
+      "title": "Практикум пути запроса",
+      "objective": "Проверять гипотезы от клиента к сервису",
+      "practiceArtifact": "Восстановить доступность сайта и объяснить доказательства",
+      "prerequisites": [
+        "day-17"
+      ],
+      "sourceIds": [
+        "http",
+        "linux"
+      ],
+      "checkpoint": true,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "authored_and_integrated",
+      "contentPath": "src/week/content.json",
+      "labStatus": "local_http_and_explicit_fixtures_verified_on_macos"
+    },
+    {
+      "day": 19,
+      "id": "day-19",
+      "phase": "automation",
+      "title": "Git: рабочие файлы, index и commit",
+      "objective": "Объяснить изменение до и после фиксации",
+      "practiceArtifact": "Сделать небольшой commit и проверить diff",
+      "prerequisites": [
+        "day-18"
+      ],
+      "sourceIds": [
+        "git",
+        "python",
+        "bash"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 20,
+      "id": "day-20",
+      "phase": "automation",
+      "title": "Ветки, pull request и review",
+      "objective": "Объяснить совместную работу над изменением",
+      "practiceArtifact": "Подготовить учебный PR с целью и проверкой",
+      "prerequisites": [
+        "day-19"
+      ],
+      "sourceIds": [
+        "git",
+        "python",
+        "bash"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 21,
+      "id": "day-21",
+      "phase": "automation",
+      "title": "Конфликт, отмена и восстановление Git",
+      "objective": "Выбрать понятный способ отмены изменения",
+      "practiceArtifact": "Разрешить конфликт и отменить отдельное изменение без потери чужой работы",
+      "prerequisites": [
+        "day-20"
+      ],
+      "sourceIds": [
+        "git",
+        "python",
+        "bash"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 22,
+      "id": "day-22",
+      "phase": "automation",
+      "title": "Bash: переменные, кавычки и аргументы",
+      "objective": "Предсказывать передачу строк и параметров",
+      "practiceArtifact": "Исправить обработку пути с пробелами в учебном скрипте",
+      "prerequisites": [
+        "day-21"
+      ],
+      "sourceIds": [
+        "git",
+        "python",
+        "bash"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 23,
+      "id": "day-23",
+      "phase": "automation",
+      "title": "Bash: условия, циклы и ошибки",
+      "objective": "Связывать проверку условия с exit code",
+      "practiceArtifact": "Написать короткую проверку с понятным завершением при ошибке",
+      "prerequisites": [
+        "day-22"
+      ],
+      "sourceIds": [
+        "git",
+        "python",
+        "bash"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 24,
+      "id": "day-24",
+      "phase": "automation",
+      "title": "Bash: полезная автоматизация",
+      "objective": "Автоматизировать одну повторяемую проверку",
+      "practiceArtifact": "Создать отчёт по учебному журналу и проверить два входных файла",
+      "prerequisites": [
+        "day-23"
+      ],
+      "sourceIds": [
+        "git",
+        "python",
+        "bash"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 25,
+      "id": "day-25",
+      "phase": "automation",
+      "title": "Python: значения и структуры данных",
+      "objective": "Читать переменные, списки, словари и ветвления",
+      "practiceArtifact": "Преобразовать небольшой набор сведений о сервисах",
+      "prerequisites": [
+        "day-24"
+      ],
+      "sourceIds": [
+        "git",
+        "python",
+        "bash"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 26,
+      "id": "day-26",
+      "phase": "automation",
+      "title": "Python: функции, файлы и исключения",
+      "objective": "Разделять успешный результат и ошибку чтения",
+      "practiceArtifact": "Написать обработчик учебного файла с понятной ошибкой",
+      "prerequisites": [
+        "day-25"
+      ],
+      "sourceIds": [
+        "git",
+        "python",
+        "bash"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 27,
+      "id": "day-27",
+      "phase": "automation",
+      "title": "API и JSON в Python",
+      "objective": "Объяснить HTTP-запрос и разбор структурированного ответа",
+      "practiceArtifact": "Получить или разобрать подготовленный JSON и проверить поля",
+      "prerequisites": [
+        "day-26"
+      ],
+      "sourceIds": [
+        "git",
+        "python",
+        "bash"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 28,
+      "id": "day-28",
+      "phase": "automation",
+      "title": "Практикум автоматизации и тестов",
+      "objective": "Проверить скрипт на нормальном и ошибочном вводе",
+      "practiceArtifact": "Сдать небольшой CLI-инструмент с тестами и рассказом на английском",
+      "prerequisites": [
+        "day-27"
+      ],
+      "sourceIds": [
+        "git",
+        "python",
+        "bash"
+      ],
+      "checkpoint": true,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 29,
+      "id": "day-29",
+      "phase": "application-data",
+      "title": "Как устроен web-сервис",
+      "objective": "Связать код, процесс, порт, конфигурацию и зависимости",
+      "practiceArtifact": "Запустить подготовленный Flask-сервис и описать жизненный цикл запроса",
+      "prerequisites": [
+        "day-28"
+      ],
+      "sourceIds": [
+        "postgres",
+        "http"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 30,
+      "id": "day-30",
+      "phase": "application-data",
+      "title": "SQL и модель данных",
+      "objective": "Читать SELECT, фильтрацию, JOIN и схему таблиц",
+      "practiceArtifact": "Ответить на вопросы к небольшому учебному набору данных",
+      "prerequisites": [
+        "day-29"
+      ],
+      "sourceIds": [
+        "postgres",
+        "http"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 31,
+      "id": "day-31",
+      "phase": "application-data",
+      "title": "Транзакции, индексы и соединения",
+      "objective": "Объяснить целостность данных и причины задержек",
+      "practiceArtifact": "Сравнить поведение подготовленных запросов и ограничений",
+      "prerequisites": [
+        "day-30"
+      ],
+      "sourceIds": [
+        "postgres",
+        "http"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 32,
+      "id": "day-32",
+      "phase": "application-data",
+      "title": "Backup и restore PostgreSQL",
+      "objective": "Подтвердить восстановление данных, а не только наличие backup",
+      "practiceArtifact": "Восстановить учебную БД и проверить контрольные записи",
+      "prerequisites": [
+        "day-31"
+      ],
+      "sourceIds": [
+        "postgres",
+        "http"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 33,
+      "id": "day-33",
+      "phase": "application-data",
+      "title": "Миграции и зависимости приложения",
+      "objective": "Объяснить совместимость схемы, таймаут и повторный запрос",
+      "practiceArtifact": "Разобрать отказ приложения после учебного изменения схемы",
+      "prerequisites": [
+        "day-32"
+      ],
+      "sourceIds": [
+        "postgres",
+        "http"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 34,
+      "id": "day-34",
+      "phase": "application-data",
+      "title": "Практикум приложения и данных",
+      "objective": "Проверять пользовательскую операцию через несколько компонентов",
+      "practiceArtifact": "Восстановить учебный сервис и его доступ к данным",
+      "prerequisites": [
+        "day-33"
+      ],
+      "sourceIds": [
+        "postgres",
+        "http"
+      ],
+      "checkpoint": true,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 35,
+      "id": "day-35",
+      "phase": "aws",
+      "title": "AWS: account, Region, AZ и ответственность",
+      "objective": "Разделять область отказа, аккаунт и ответственность сторон",
+      "practiceArtifact": "Нарисовать минимальную архитектуру с обозначенными границами",
+      "prerequisites": [
+        "day-34"
+      ],
+      "sourceIds": [
+        "aws",
+        "aws-reliability"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 36,
+      "id": "day-36",
+      "phase": "aws",
+      "title": "IAM, роли, STS и временный доступ",
+      "objective": "Объяснить identity, policy, trust и временные credentials",
+      "practiceArtifact": "Разобрать два учебных запроса доступа и ограничить права",
+      "prerequisites": [
+        "day-35"
+      ],
+      "sourceIds": [
+        "aws",
+        "aws-reliability"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 37,
+      "id": "day-37",
+      "phase": "aws",
+      "title": "VPC, subnet и routing",
+      "objective": "Объяснить путь через маршруты и gateways",
+      "practiceArtifact": "Составить схему public/private подсетей с таблицами маршрутов",
+      "prerequisites": [
+        "day-36"
+      ],
+      "sourceIds": [
+        "aws",
+        "aws-reliability"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 38,
+      "id": "day-38",
+      "phase": "aws",
+      "title": "Security Groups и NACL",
+      "objective": "Различать фильтрацию на разных уровнях сети",
+      "practiceArtifact": "Найти ограничение, мешающее заданному соединению",
+      "prerequisites": [
+        "day-37"
+      ],
+      "sourceIds": [
+        "aws",
+        "aws-reliability"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 39,
+      "id": "day-39",
+      "phase": "aws",
+      "title": "EC2, AMI, instance role и SSM",
+      "objective": "Связать образ, машину, доступ оператора и доступ приложения",
+      "practiceArtifact": "Подготовить проверяемый план запуска учебной машины",
+      "prerequisites": [
+        "day-38"
+      ],
+      "sourceIds": [
+        "aws",
+        "aws-reliability"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 40,
+      "id": "day-40",
+      "phase": "aws",
+      "title": "ALB и target health",
+      "objective": "Разделять пользовательский запрос и health check",
+      "practiceArtifact": "Диагностировать учебные данные о нездоровом target",
+      "prerequisites": [
+        "day-39"
+      ],
+      "sourceIds": [
+        "aws",
+        "aws-reliability"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 41,
+      "id": "day-41",
+      "phase": "aws",
+      "title": "Auto Scaling и stateless-приложение",
+      "objective": "Объяснить масштабирование и внешнее хранение данных",
+      "practiceArtifact": "Выбрать сигнал масштабирования и проверить ограничения сценария",
+      "prerequisites": [
+        "day-40"
+      ],
+      "sourceIds": [
+        "aws",
+        "aws-reliability"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 42,
+      "id": "day-42",
+      "phase": "aws",
+      "title": "S3, CloudFront и путь загрузки файла",
+      "objective": "Разделять control path, data path и доступ к объектам",
+      "practiceArtifact": "Спроектировать выдачу доступа на загрузку и получение файла",
+      "prerequisites": [
+        "day-41"
+      ],
+      "sourceIds": [
+        "aws",
+        "aws-reliability"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 43,
+      "id": "day-43",
+      "phase": "aws",
+      "title": "RDS: доступность, backup и восстановление",
+      "objective": "Различать доступность, репликацию и восстановление данных",
+      "practiceArtifact": "Составить и проверить сценарий восстановления на учебных данных",
+      "prerequisites": [
+        "day-42"
+      ],
+      "sourceIds": [
+        "aws",
+        "aws-reliability"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 44,
+      "id": "day-44",
+      "phase": "aws",
+      "title": "Secrets, SSM и CloudWatch",
+      "objective": "Проверять конфигурацию и диагностические данные без утечки секретов",
+      "practiceArtifact": "Связать ошибку приложения с нужным журналом и способом доступа",
+      "prerequisites": [
+        "day-43"
+      ],
+      "sourceIds": [
+        "aws",
+        "aws-reliability"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 45,
+      "id": "day-45",
+      "phase": "aws",
+      "title": "Стоимость AWS и эксплуатационные ограничения",
+      "objective": "Объяснить драйверы стоимости и ограничения budget alerts",
+      "practiceArtifact": "Проверить учебный инвентарь на простаивающие платные ресурсы",
+      "prerequisites": [
+        "day-44"
+      ],
+      "sourceIds": [
+        "aws",
+        "aws-reliability"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 46,
+      "id": "day-46",
+      "phase": "aws",
+      "title": "Практикум AWS-архитектуры",
+      "objective": "Аргументировать минимальную архитектуру и её проверку",
+      "practiceArtifact": "Защитить схему Flask/PostgreSQL и план отказа одного компонента",
+      "prerequisites": [
+        "day-45"
+      ],
+      "sourceIds": [
+        "aws",
+        "aws-reliability"
+      ],
+      "checkpoint": true,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 47,
+      "id": "day-47",
+      "phase": "docker",
+      "title": "Image, container и виртуальная машина",
+      "objective": "Различать образ, запущенный процесс и изоляцию",
+      "practiceArtifact": "Проследить запуск подготовленного контейнера",
+      "prerequisites": [
+        "day-46"
+      ],
+      "sourceIds": [
+        "docker"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 48,
+      "id": "day-48",
+      "phase": "docker",
+      "title": "Dockerfile и воспроизводимая сборка",
+      "objective": "Объяснить build context, зависимости и слои",
+      "practiceArtifact": "Собрать учебный образ по зафиксированным входным файлам",
+      "prerequisites": [
+        "day-47"
+      ],
+      "sourceIds": [
+        "docker"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 49,
+      "id": "day-49",
+      "phase": "docker",
+      "title": "Build cache, multi-stage и registry",
+      "objective": "Различать ускорение сборки, размер образа, tag и digest",
+      "practiceArtifact": "Изменить одну зависимость и объяснить изменившиеся шаги сборки",
+      "prerequisites": [
+        "day-48"
+      ],
+      "sourceIds": [
+        "docker"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 50,
+      "id": "day-50",
+      "phase": "docker",
+      "title": "Сеть контейнеров и публикация портов",
+      "objective": "Разделять порт процесса, контейнера и хоста",
+      "practiceArtifact": "Исправить неисправный доступ к учебному контейнеру",
+      "prerequisites": [
+        "day-49"
+      ],
+      "sourceIds": [
+        "docker"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 51,
+      "id": "day-51",
+      "phase": "docker",
+      "title": "Volumes и жизненный цикл данных",
+      "objective": "Подтвердить сохранение данных отдельно от процесса",
+      "practiceArtifact": "Пересоздать учебный контейнер без потери подготовленных данных",
+      "prerequisites": [
+        "day-50"
+      ],
+      "sourceIds": [
+        "docker"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 52,
+      "id": "day-52",
+      "phase": "docker",
+      "title": "Docker Compose и зависимости",
+      "objective": "Объяснить запуск нескольких сервисов и готовность зависимостей",
+      "practiceArtifact": "Поднять Flask/PostgreSQL и проверить пользовательскую операцию",
+      "prerequisites": [
+        "day-51"
+      ],
+      "sourceIds": [
+        "docker"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 53,
+      "id": "day-53",
+      "phase": "docker",
+      "title": "Безопасность и ресурсы контейнера",
+      "objective": "Объяснить непривилегированный запуск, лимиты и проверку образа",
+      "practiceArtifact": "Устранить подготовленную проблему запуска без выдачи лишних прав",
+      "prerequisites": [
+        "day-52"
+      ],
+      "sourceIds": [
+        "docker"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 54,
+      "id": "day-54",
+      "phase": "docker",
+      "title": "Практикум Docker",
+      "objective": "Найти причину ошибки по конфигурации и наблюдениям",
+      "practiceArtifact": "Решить новый случай с сетью, данными или запуском контейнера",
+      "prerequisites": [
+        "day-53"
+      ],
+      "sourceIds": [
+        "docker"
+      ],
+      "checkpoint": true,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 55,
+      "id": "day-55",
+      "phase": "iac",
+      "title": "IaC и декларативная модель Terraform",
+      "objective": "Разделять configuration, plan, state и реальные ресурсы",
+      "practiceArtifact": "Сопоставить четыре представления небольшого учебного stack",
+      "prerequisites": [
+        "day-54"
+      ],
+      "sourceIds": [
+        "terraform",
+        "terraform-state",
+        "ansible"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 56,
+      "id": "day-56",
+      "phase": "iac",
+      "title": "HCL: ресурсы, inputs и outputs",
+      "objective": "Читать зависимости и параметры конфигурации",
+      "practiceArtifact": "Изменить учебный ресурс через явный input",
+      "prerequisites": [
+        "day-55"
+      ],
+      "sourceIds": [
+        "terraform",
+        "terraform-state",
+        "ansible"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 57,
+      "id": "day-57",
+      "phase": "iac",
+      "title": "Plan, apply и review изменений",
+      "objective": "Предсказывать риск изменения до применения",
+      "practiceArtifact": "Разобрать сохранённый учебный plan и обосновать решение",
+      "prerequisites": [
+        "day-56"
+      ],
+      "sourceIds": [
+        "terraform",
+        "terraform-state",
+        "ansible"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 58,
+      "id": "day-58",
+      "phase": "iac",
+      "title": "State, backend и locking",
+      "objective": "Объяснить связь ресурса со state и совместную работу",
+      "practiceArtifact": "Исследовать учебный state без секретов и сценарий блокировки",
+      "prerequisites": [
+        "day-57"
+      ],
+      "sourceIds": [
+        "terraform",
+        "terraform-state",
+        "ansible"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 59,
+      "id": "day-59",
+      "phase": "iac",
+      "title": "Модули и изоляция окружений",
+      "objective": "Разделять повторное использование и общие ресурсы",
+      "practiceArtifact": "Спроектировать inputs/outputs модуля и отдельные состояния окружений",
+      "prerequisites": [
+        "day-58"
+      ],
+      "sourceIds": [
+        "terraform",
+        "terraform-state",
+        "ansible"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 60,
+      "id": "day-60",
+      "phase": "iac",
+      "title": "Drift, import и изменения адресов",
+      "objective": "Различать изменение конфигурации и учёта ресурсов",
+      "practiceArtifact": "Выбрать безопасный порядок действий для трёх учебных ситуаций",
+      "prerequisites": [
+        "day-59"
+      ],
+      "sourceIds": [
+        "terraform",
+        "terraform-state",
+        "ansible"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 61,
+      "id": "day-61",
+      "phase": "iac",
+      "title": "Проверки Terraform и восстановление",
+      "objective": "Объяснить границы fmt, validate, tests и настоящего plan",
+      "practiceArtifact": "Разобрать неудачную проверку и план восстановления state",
+      "prerequisites": [
+        "day-60"
+      ],
+      "sourceIds": [
+        "terraform",
+        "terraform-state",
+        "ansible"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 62,
+      "id": "day-62",
+      "phase": "iac",
+      "title": "Ansible: inventory и playbook",
+      "objective": "Объяснить конфигурацию машины и идемпотентное действие",
+      "practiceArtifact": "Настроить учебный Linux-сервис повторяемым playbook",
+      "prerequisites": [
+        "day-61"
+      ],
+      "sourceIds": [
+        "terraform",
+        "terraform-state",
+        "ansible"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 63,
+      "id": "day-63",
+      "phase": "iac",
+      "title": "Ansible: roles, templates и secrets",
+      "objective": "Отделять повторяемую настройку от секретных значений",
+      "practiceArtifact": "Вынести учебную настройку в роль и проверить повторный запуск",
+      "prerequisites": [
+        "day-62"
+      ],
+      "sourceIds": [
+        "terraform",
+        "terraform-state",
+        "ansible"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 64,
+      "id": "day-64",
+      "phase": "iac",
+      "title": "Практикум инфраструктуры",
+      "objective": "Разделять создание ресурсов, настройку ОС и публикацию приложения",
+      "practiceArtifact": "Защитить структуру IaC-проекта, review и порядок очистки",
+      "prerequisites": [
+        "day-63"
+      ],
+      "sourceIds": [
+        "terraform",
+        "terraform-state",
+        "ansible"
+      ],
+      "checkpoint": true,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 65,
+      "id": "day-65",
+      "phase": "delivery",
+      "title": "CI, delivery и deployment",
+      "objective": "Различать проверки кода, готовность к выпуску и публикацию",
+      "practiceArtifact": "Разделить учебный процесс на build, infrastructure и release",
+      "prerequisites": [
+        "day-64"
+      ],
+      "sourceIds": [
+        "actions",
+        "dora"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 66,
+      "id": "day-66",
+      "phase": "delivery",
+      "title": "GitHub Actions: event, job, runner и step",
+      "objective": "Объяснить, кто выполняет шаг и что его запускает",
+      "practiceArtifact": "Прочитать workflow и найти причину пропущенного job",
+      "prerequisites": [
+        "day-65"
+      ],
+      "sourceIds": [
+        "actions",
+        "dora"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 67,
+      "id": "day-67",
+      "phase": "delivery",
+      "title": "Tests, cache, artifacts и supply chain",
+      "objective": "Разделять ускоряющий cache и передаваемый результат сборки",
+      "practiceArtifact": "Передать проверенный artifact между jobs и проверить происхождение",
+      "prerequisites": [
+        "day-66"
+      ],
+      "sourceIds": [
+        "actions",
+        "dora"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 68,
+      "id": "day-68",
+      "phase": "delivery",
+      "title": "OIDC и identities pipeline",
+      "objective": "Различать runner role, node role и workload identity",
+      "practiceArtifact": "Разобрать trust/permissions и отказ доступа в учебном pipeline",
+      "prerequisites": [
+        "day-67"
+      ],
+      "sourceIds": [
+        "actions",
+        "dora"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 69,
+      "id": "day-69",
+      "phase": "delivery",
+      "title": "Сборка, scan и публикация в ECR",
+      "objective": "Подтвердить идентичность проверенного и опубликованного образа",
+      "practiceArtifact": "Проследить commit и digest по учебным данным сборки",
+      "prerequisites": [
+        "day-68"
+      ],
+      "sourceIds": [
+        "actions",
+        "dora"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 70,
+      "id": "day-70",
+      "phase": "delivery",
+      "title": "Dev, Staging и Production",
+      "objective": "Объяснить продвижение одной версии и условия допуска",
+      "practiceArtifact": "Спроектировать проверяемую promotion policy для учебного проекта",
+      "prerequisites": [
+        "day-69"
+      ],
+      "sourceIds": [
+        "actions",
+        "dora"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 71,
+      "id": "day-71",
+      "phase": "delivery",
+      "title": "Deployment и rollback",
+      "objective": "Проверять новую версию и восстановление прежнего поведения",
+      "practiceArtifact": "Выполнить локальный учебный выпуск и его откат",
+      "prerequisites": [
+        "day-70"
+      ],
+      "sourceIds": [
+        "actions",
+        "dora"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 72,
+      "id": "day-72",
+      "phase": "delivery",
+      "title": "Практикум CI/CD",
+      "objective": "Найти границу между build, publish, deploy и runtime failure",
+      "practiceArtifact": "Диагностировать незнакомый pipeline-кейс и составить handoff",
+      "prerequisites": [
+        "day-71"
+      ],
+      "sourceIds": [
+        "actions",
+        "dora"
+      ],
+      "checkpoint": true,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 73,
+      "id": "day-73",
+      "phase": "kubernetes",
+      "title": "Kubernetes: компоненты и reconciliation",
+      "objective": "Разделять desired state, controller, scheduler и node",
+      "practiceArtifact": "Проследить создание workload на схеме и в учебном кластере",
+      "prerequisites": [
+        "day-72"
+      ],
+      "sourceIds": [
+        "kubernetes",
+        "helm",
+        "argo"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 74,
+      "id": "day-74",
+      "phase": "kubernetes",
+      "title": "Pod, Deployment и ReplicaSet",
+      "objective": "Объяснить владельца Pod и последствия его пересоздания",
+      "practiceArtifact": "Развернуть учебное приложение и проверить controlled rollout",
+      "prerequisites": [
+        "day-73"
+      ],
+      "sourceIds": [
+        "kubernetes",
+        "helm",
+        "argo"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 75,
+      "id": "day-75",
+      "phase": "kubernetes",
+      "title": "Service, DNS и EndpointSlices",
+      "objective": "Связать адрес сервиса с подходящими backend endpoints",
+      "practiceArtifact": "Исправить учебную ошибку выбора endpoints",
+      "prerequisites": [
+        "day-74"
+      ],
+      "sourceIds": [
+        "kubernetes",
+        "helm",
+        "argo"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 76,
+      "id": "day-76",
+      "phase": "kubernetes",
+      "title": "Readiness, liveness и startup",
+      "objective": "Выбрать проверку по её назначению",
+      "practiceArtifact": "Объяснить и исправить подготовленную ошибку probe",
+      "prerequisites": [
+        "day-75"
+      ],
+      "sourceIds": [
+        "kubernetes",
+        "helm",
+        "argo"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 77,
+      "id": "day-77",
+      "phase": "kubernetes",
+      "title": "Конфигурация, secrets, RBAC и workload identity",
+      "objective": "Разделять конфигурацию, Kubernetes authorization и AWS permissions",
+      "practiceArtifact": "Разобрать доступ учебного приложения и его минимальные права",
+      "prerequisites": [
+        "day-76"
+      ],
+      "sourceIds": [
+        "kubernetes",
+        "helm",
+        "argo"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 78,
+      "id": "day-78",
+      "phase": "kubernetes",
+      "title": "Requests, limits, Pending и OOM",
+      "objective": "Разделять размещение Pod, нехватку ресурсов и завершение процесса",
+      "practiceArtifact": "Проверить гипотезу по events и состоянию подготовленного workload",
+      "prerequisites": [
+        "day-77"
+      ],
+      "sourceIds": [
+        "kubernetes",
+        "helm",
+        "argo"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 79,
+      "id": "day-79",
+      "phase": "kubernetes",
+      "title": "PVC, PV и stateful workloads",
+      "objective": "Отделять жизненный цикл процесса от данных",
+      "practiceArtifact": "Проверить сохранность учебных данных при пересоздании workload",
+      "prerequisites": [
+        "day-78"
+      ],
+      "sourceIds": [
+        "kubernetes",
+        "helm",
+        "argo"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 80,
+      "id": "day-80",
+      "phase": "kubernetes",
+      "title": "Ingress и HTTP 503",
+      "objective": "Диагностировать путь запроса по одному проверяемому шагу",
+      "practiceArtifact": "Решить учебный 503-кейс с исправными Pods",
+      "prerequisites": [
+        "day-79"
+      ],
+      "sourceIds": [
+        "kubernetes",
+        "helm",
+        "argo"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 81,
+      "id": "day-81",
+      "phase": "kubernetes",
+      "title": "Масштабирование Pods и nodes",
+      "objective": "Различать HPA, ёмкость nodes и пределы зависимостей",
+      "practiceArtifact": "Объяснить, почему рост replicas не всегда даёт доступную ёмкость",
+      "prerequisites": [
+        "day-80"
+      ],
+      "sourceIds": [
+        "kubernetes",
+        "helm",
+        "argo"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 82,
+      "id": "day-82",
+      "phase": "kubernetes",
+      "title": "Helm и изменение конфигурации",
+      "objective": "Объяснить chart, values, render и release",
+      "practiceArtifact": "Проверить rendered manifests до учебного изменения",
+      "prerequisites": [
+        "day-81"
+      ],
+      "sourceIds": [
+        "kubernetes",
+        "helm",
+        "argo"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 83,
+      "id": "day-83",
+      "phase": "kubernetes",
+      "title": "Argo CD и GitOps",
+      "objective": "Разделять сборку image, выбор версии в Git и reconciliation",
+      "practiceArtifact": "Проследить commit до нужной версии workload и разобрать drift",
+      "prerequisites": [
+        "day-82"
+      ],
+      "sourceIds": [
+        "kubernetes",
+        "helm",
+        "argo"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 84,
+      "id": "day-84",
+      "phase": "kubernetes",
+      "title": "Практикум Kubernetes и GitOps",
+      "objective": "Подтвердить выпуск и диагностировать неполадку в целом",
+      "practiceArtifact": "Решить новый release/traffic-кейс и объяснить ход проверки",
+      "prerequisites": [
+        "day-83"
+      ],
+      "sourceIds": [
+        "kubernetes",
+        "helm",
+        "argo"
+      ],
+      "checkpoint": true,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 85,
+      "id": "day-85",
+      "phase": "operations-interviews",
+      "title": "Наблюдаемость, SLI/SLO и alerting",
+      "objective": "Связать logs, metrics и traces с пользовательской проблемой",
+      "practiceArtifact": "Построить небольшой учебный dashboard и обосновать полезный alert",
+      "prerequisites": [
+        "day-84"
+      ],
+      "sourceIds": [
+        "sre",
+        "otel",
+        "aws-reliability",
+        "repo-interviews"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 86,
+      "id": "day-86",
+      "phase": "operations-interviews",
+      "title": "Инцидент и postmortem",
+      "objective": "Разделять восстановление сервиса, поиск причины и профилактику",
+      "practiceArtifact": "Провести учебный инцидент с timeline, handoff и разбором",
+      "prerequisites": [
+        "day-85"
+      ],
+      "sourceIds": [
+        "sre",
+        "otel",
+        "aws-reliability",
+        "repo-interviews"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 87,
+      "id": "day-87",
+      "phase": "operations-interviews",
+      "title": "Recovery: инфраструктура, данные и RTO/RPO",
+      "objective": "Проверить восстановление пользовательской функции",
+      "practiceArtifact": "Пройти учебный recovery drill и сравнить результат с целями",
+      "prerequisites": [
+        "day-86"
+      ],
+      "sourceIds": [
+        "sre",
+        "otel",
+        "aws-reliability",
+        "repo-interviews"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 88,
+      "id": "day-88",
+      "phase": "operations-interviews",
+      "title": "System design и инженерные компромиссы",
+      "objective": "Уточнять требования и обосновывать стоимость, безопасность и масштабирование",
+      "practiceArtifact": "Спроектировать сервис загрузки файлов и ответить на изменённое условие",
+      "prerequisites": [
+        "day-87"
+      ],
+      "sourceIds": [
+        "sre",
+        "otel",
+        "aws-reliability",
+        "repo-interviews"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 89,
+      "id": "day-89",
+      "phase": "operations-interviews",
+      "title": "Три интервьюера и рассказ о проекте",
+      "objective": "Выбирать подробности для инженера, разработчика и руководителя",
+      "practiceArtifact": "Пройти три короткие секции с уточнениями и честными границами опыта",
+      "prerequisites": [
+        "day-88"
+      ],
+      "sourceIds": [
+        "sre",
+        "otel",
+        "aws-reliability",
+        "repo-interviews"
+      ],
+      "checkpoint": false,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    },
+    {
+      "day": 90,
+      "id": "day-90",
+      "phase": "operations-interviews",
+      "title": "Итоговая защита и незнакомая задача",
+      "objective": "Соединить самостоятельную практику и объяснение решения",
+      "practiceArtifact": "Защитить проект, решить новый кейс и сформировать дальнейший план",
+      "prerequisites": [
+        "day-89"
+      ],
+      "sourceIds": [
+        "sre",
+        "otel",
+        "aws-reliability",
+        "repo-interviews"
+      ],
+      "checkpoint": true,
+      "estimatedMinutes": {
+        "core": 105,
+        "extended": 150
+      },
+      "authoringStatus": "outline_only"
+    }
+  ],
+  "implementationNotes": "18 lessons: Linux 1-10, networking 11-18. Old 7/10-day progress migrates. Real local Node HTTP/proxy checks verified; route/DNS/TLS/SSH fixtures marked. Docker Linux image runtime remains pending."
+}

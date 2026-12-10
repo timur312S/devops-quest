@@ -1,0 +1,10 @@
+:root {
+  --ink: #18253d;
+  --muted: #7e7b90;
+  --page: #f8f9fd;
+  --border: #e8e6ef;
+  --lime: #ccf76c;
+  --purple-dark: #79619e;
+  --font: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  color-scheme: light;
+}

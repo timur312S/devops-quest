@@ -1,0 +1,1266 @@
+{
+  "stages": [
+    {
+      "title": "Основа с нуля",
+      "subtitle": "Терминал, Linux, сеть, Git и автоматизация"
+    },
+    {
+      "title": "Собираем облачный проект",
+      "subtitle": "AWS, данные, containers, Terraform и CI"
+    },
+    {
+      "title": "Управляем платформой",
+      "subtitle": "Kubernetes, трафик, capacity, storage и GitOps"
+    },
+    {
+      "title": "Рассуждаем как Middle",
+      "subtitle": "Надёжность, безопасность, инциденты и design"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "L001",
+      "title": "Терминал, файлы и рабочая папка",
+      "stage": 0,
+      "goal": "Не теряться в terminal и понимать, где выполняется команда.",
+      "explain": "Terminal передаёт команды оболочке, а оболочка запускает программы. Рабочая папка задаёт начало относительных путей. Сначала научись наблюдать: где я, какие файлы здесь, какой файл я читаю. Затем меняй только собственную учебную папку. Файл на диске, процесс и сервис — разные уровни. Понимание этих границ важнее скорости печати.",
+      "environment": "Terminal на Mac или Linux; корневая папка этого проекта. Папка labs создаётся для упражнений.",
+      "command": "mkdir -p labs/terminal\ncd labs/terminal\npwd\nprintf \"hello DevOps\\n\" > greeting.txt\nls -l\ncat greeting.txt",
+      "parameters": "mkdir -p создаёт недостающие папки. > записывает вывод в файл и перезапишет одноимённый файл: используй только свою учебную папку. ls -l показывает подробности.",
+      "expected": "pwd заканчивается на labs/terminal; ls показывает greeting.txt; cat выводит hello DevOps. Это подтверждает работу с файлом, не запуск сервиса.",
+      "task": "Создай второй учебный файл. Объясни его абсолютный и относительный путь, затем вернись в корень проекта.",
+      "solution": [
+        "Абсолютный путь начинается от /. Относительный зависит от pwd.",
+        "cd ../.. возвращает из labs/terminal в корень проекта; сначала проверь pwd.",
+        "До перенаправления вывода проверь имя файла, чтобы не затереть нужные данные."
+      ],
+      "questionIds": [
+        "B001",
+        "B002",
+        "B003"
+      ],
+      "terms": [
+        "directory",
+        "path",
+        "process",
+        "check",
+        "environment"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L002",
+      "title": "Linux: процессы, память и CPU",
+      "stage": 0,
+      "goal": "Отделять запущенную программу от файла и понимать ресурсы процесса.",
+      "explain": "Когда программа запускается, ОС создаёт процесс. Он получает память, файловые дескрипторы и права пользователя. CPU — работа процессора; память — пространство данных процесса. Load average не является процентом CPU: задачи могут ожидать другие ресурсы. Начинай с наблюдения конкретного процесса и периода времени, а не с немедленного restart.",
+      "environment": "Учебный Linux; команды только наблюдают. На Mac вывод ps существует, а Linux-specific /proc и systemd могут отсутствовать.",
+      "command": "ps -eo pid,ppid,user,comm\nuptime\nfree -h",
+      "parameters": "ps -e выбирает все процессы, -o задаёт колонки. free -h показывает память в удобных единицах. uptime включает load averages.",
+      "expected": "Видны PID, родительский PID, пользователь и имя программы. Значения памяти относятся к системе, а не доказывают состояние каждого container.",
+      "task": "Выбери свой процесс и объясни, какие два наблюдения нужны при жалобе «приложение медленное».",
+      "solution": [
+        "Сопоставь время жалобы с CPU/памятью/ожиданием I/O выбранного процесса.",
+        "Высокий load при низком CPU требует проверки ожидающих задач, а не автоматического увеличения CPU.",
+        "Системная свободная память не отменяет лимит cgroup container."
+      ],
+      "questionIds": [
+        "B004",
+        "Q009",
+        "Q010",
+        "Q011"
+      ],
+      "terms": [
+        "process",
+        "resource",
+        "capacity",
+        "latency",
+        "evidence"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L001"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L003",
+      "title": "Пользователи, права и окружение",
+      "stage": 0,
+      "goal": "Понимать, почему одна команда работает у тебя и не работает у сервиса.",
+      "explain": "Процесс выполняется с определённой identity ОС. Права файла проверяются по владельцу, группе и другим правилам доступа; для прохода по папкам нужны соответствующие права на пути. Окружение процесса формируется при запуске. Поэтому команда из твоего terminal не воспроизводит автоматически условия systemd или container. Не исправляй любой отказ через root или chmod 777.",
+      "environment": "Mac/Linux, собственная учебная папка. Секреты не использовать.",
+      "command": "id\nls -ld .\nDEMO_PORT=8080 sh -c 'printf \"%s\\n\" \"$DEMO_PORT\"'",
+      "parameters": "id показывает uid и группы. ls -ld выводит свойства самой папки. Значение DEMO_PORT передаётся только запускаемой команде sh.",
+      "expected": "Последняя команда выводит 8080. Это передача environment variable дочернему процессу, не изменение уже работающего сервиса.",
+      "task": "Назови три различия между своей shell и процессом приложения, которые могут объяснить Permission denied.",
+      "solution": [
+        "Пользователь/группы, права на все компоненты пути, переменные и рабочая папка.",
+        "Проверяй фактическое окружение запуска сервиса и требуемое минимальное разрешение.",
+        "Не выводи все environment variables в публичный лог: там могут быть credentials."
+      ],
+      "questionIds": [
+        "B006",
+        "Q014",
+        "Q015"
+      ],
+      "terms": [
+        "permission",
+        "identity",
+        "environment",
+        "configuration",
+        "secret"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L002"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L004",
+      "title": "Порты, сервисы и безопасное завершение",
+      "stage": 0,
+      "goal": "Проверять listener и различать active, reachable и healthy.",
+      "explain": "Service manager может успешно запустить процесс, который не слушает ожидаемый адрес или не готов обслуживать запросы. Сначала проверь listener: адрес, порт и протокол. Затем проверь HTTP-ответ и действие приложения. SIGTERM даёт программе возможность завершить работу корректно; SIGKILL не позволяет выполнить cleanup. Перезапуск — изменение системы, требующее причины и проверки.",
+      "environment": "Учебный Linux с systemd. Вместо devops-quest.service подставь реально существующий собственный unit; на Mac эти команды не запускают systemd.",
+      "command": "systemctl status devops-quest.service --no-pager\nss -lntp",
+      "parameters": "--no-pager печатает вывод без интерактивного просмотра. ss -l — listening, -n — номера, -t — TCP, -p — сведения о процессе при достаточных правах.",
+      "expected": "Сопоставь статус unit с реальным listener. Если unit не существует, это результат проверки имени, а не доказательство поломки приложения.",
+      "task": "Объясни, как сервис может быть active, но HTTP-проверка не проходит. Назови безопасную следующую проверку.",
+      "solution": [
+        "Процесс мог слушать другой port/interface, ещё инициализироваться или возвращать ошибку.",
+        "Проверь локальный endpoint и логи нужного процесса, не меняя сеть без наблюдений.",
+        "После restart проверяй не только PID, но и готовность/результат запроса."
+      ],
+      "questionIds": [
+        "B005",
+        "B009",
+        "Q013",
+        "Q015"
+      ],
+      "terms": [
+        "service",
+        "process",
+        "endpoint",
+        "request",
+        "verify"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L003"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L005",
+      "title": "Сеть: IP, subnet, route и DNS",
+      "stage": 0,
+      "goal": "Проследить, как имя становится сетевым назначением.",
+      "explain": "DNS возвращает записи имени, после чего клиент выбирает адрес и строит соединение по маршруту. Subnet, routing table и правила доступа выполняют разные функции. Публичный адрес не гарантирует открытый сервис. Неверный DNS-ответ, timeout и connection refused требуют разных проверок. Научись назвать границу, которую уже прошёл запрос.",
+      "environment": "Mac/Linux с установленным dig; публичный example.com, без AWS-изменений.",
+      "command": "dig example.com A\ndig example.com AAAA",
+      "parameters": "A запрашивает IPv4-записи, AAAA — IPv6. Вывод включает status, answer и TTL; записи могут различаться со временем и между resolver.",
+      "expected": "Успешный DNS-ответ подтверждает разрешение имени через выбранный resolver. HTTP и TLS ещё не проверены.",
+      "task": "Объясни, что проверить следующим, если DNS правильный, а браузер ждёт до timeout.",
+      "solution": [
+        "Проверь достижимость нужного transport endpoint и правила маршрута/фильтрации.",
+        "Не приравнивай отсутствие ICMP ping к недоступности HTTPS.",
+        "Для DNS-переключения учитывай кэши и TTL, а не обещай мгновенное обновление всем клиентам."
+      ],
+      "questionIds": [
+        "B007",
+        "B008",
+        "B009",
+        "Q018",
+        "Q019"
+      ],
+      "terms": [
+        "network",
+        "route",
+        "path",
+        "endpoint",
+        "timeout"
+      ],
+      "project": "",
+      "examples": [
+        {
+          "title": "CIDR на числовом примере",
+          "language": "text",
+          "explain": "IPv4 содержит 32 бита. Префикс /24 оставляет 8 бит для адресов: 2^8 = 256. /26 оставляет 6 бит: 64 адреса. Это полные размеры диапазонов, не обещание количества usable addresses AWS.",
+          "code": "10.0.0.0/24  : 10.0.0.0 – 10.0.0.255\n10.0.0.0/26  : 10.0.0.0 – 10.0.0.63\n10.0.0.64/26 : 10.0.0.64 – 10.0.0.127",
+          "expected": "Первые два /26 не пересекаются и входят в /24. Объясни, почему 10.0.0.32/26 не является началом следующего корректного /26. Reserved addresses облака проверяются отдельно."
+        }
+      ],
+      "prerequisites": [
+        "L004"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L006",
+      "title": "HTTP, TLS и путь запроса",
+      "stage": 0,
+      "goal": "Разделять DNS, соединение, TLS и ответ приложения.",
+      "explain": "Путь HTTPS включает несколько независимых проверок. Сертификат должен подходить имени и проходить проверку доверия/срока. HTTP-код отражает ответ конкретного компонента. 502, 503 и 504 могут приходить от proxy; источник и логи уточняют смысл. Даже HTTP 200 не подтверждает сохранение данных, если business operation не проверена.",
+      "environment": "Mac/Linux с curl. Публичный example.com; никаких ключей или приватных URL.",
+      "command": "curl --head --connect-timeout 3 --max-time 10 https://example.com",
+      "parameters": "--head запрашивает только headers методом HEAD. --connect-timeout ограничивает время подключения, --max-time — всю операцию. Не отключай TLS verification ради успешного ответа.",
+      "expected": "Виден HTTP-ответ либо конкретная ошибка соединения/TLS. Значения и сервер могут изменяться. Отдельно нужно проверить полезный пользовательский путь.",
+      "task": "Нарисуй словами путь запроса к Flask за nginx или ALB. Где завершается TLS, и где искать ошибку каждого перехода?",
+      "solution": [
+        "Уточни фактическую конфигурацию: TLS может завершаться на nginx, ALB или нескольких участках.",
+        "Проверь listener, forwarding, target health и ответ backend на ожидаемом port.",
+        "Не меняй application authorization на основании одного корректного сертификата."
+      ],
+      "questionIds": [
+        "B010",
+        "B011",
+        "Q017",
+        "Q020",
+        "Q021"
+      ],
+      "terms": [
+        "request",
+        "response",
+        "traffic",
+        "latency",
+        "verify"
+      ],
+      "project": "Опора: твои учебные Flask/nginx, TLS и ALB.",
+      "examples": [],
+      "prerequisites": [
+        "L005"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L007",
+      "title": "Git: история, ветки и review",
+      "stage": 0,
+      "goal": "Доставлять обозримое изменение и сохранять происхождение версии.",
+      "explain": "Git хранит историю исходников, а pull request делает изменение доступным для review. Commit не является развёртыванием. Умей показать diff, объяснить намерение изменения и связать commit с artifact. В общей истории revert часто удобнее reset, потому что добавляет обратное изменение без переписывания чужой истории.",
+      "environment": "Terminal внутри этого Git-проекта. Команды только читают историю.",
+      "command": "git status --short\ngit diff\ngit log --oneline -5\ngit rev-parse HEAD",
+      "parameters": "--short делает status компактным, --oneline — одну строку на commit, -5 ограничивает количество. HEAD обозначает выбранный commit.",
+      "expected": "Ты можешь назвать текущий commit и незакоммиченные изменения. Это не подтверждает версию опубликованного приложения.",
+      "task": "Подготовь небольшое изменение текста в отдельной ветке и сформулируй, что должен проверить reviewer. Не публикуй его автоматически.",
+      "solution": [
+        "Diff должен соответствовать одной понятной цели.",
+        "Запиши проверку поведения и ограничения; не добавляй secrets, state, node_modules.",
+        "Для отмены общего изменения объясни влияние revert на код и отдельно на данные/infra."
+      ],
+      "questionIds": [
+        "B013",
+        "B014",
+        "B015",
+        "Q025",
+        "Q026",
+        "Q027"
+      ],
+      "terms": [
+        "source code",
+        "branch",
+        "merge",
+        "ownership",
+        "evidence"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L006"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L008",
+      "title": "Bash: входы, ошибки и повторный запуск",
+      "stage": 0,
+      "goal": "Писать небольшой скрипт с явным контрактом и проверять его результат.",
+      "explain": "Shell-скрипт получает аргументы, environment и exit status дочерних команд. Нулевой status не гарантирует ожидаемый бизнес-результат. В pipeline важны статусы всех шагов; quoting защищает аргументы от нежелательного разбиения. Идемпотентность означает, что повторный запуск приводит к нужному состоянию без повторного вредного действия.",
+      "environment": "Bash в новой собственной учебной папке. Этот пример не меняет облако.",
+      "command": "bash -c 'set -o pipefail; false | cat; printf \"pipeline status: %s\\n\" \"$?\"'\nbash -n scripts/example.sh",
+      "parameters": "pipefail учитывает ненулевой status pipeline. bash -n проверяет синтаксис указанного файла без выполнения; сначала создай собственный example.sh либо пропусти вторую команду.",
+      "expected": "Первая команда печатает ненулевой pipeline status. Внешний bash завершится по последней printf: отдельно различай показанный статус pipeline и статус всего скрипта.",
+      "task": "Напиши безопасный скрипт, который создаёт собственную учебную папку при отсутствии и проверяет результат. Запусти дважды.",
+      "solution": [
+        "Явно определи входной путь и допустимое действие.",
+        "Используй quoting и проверку exit status там, где результат влияет на следующий шаг.",
+        "set -e не заменяет понимание всех контекстов ошибок Bash."
+      ],
+      "questionIds": [
+        "Q029",
+        "Q030",
+        "Q032"
+      ],
+      "terms": [
+        "check",
+        "otherwise",
+        "unless",
+        "prevent",
+        "consistent"
+      ],
+      "project": "",
+      "examples": [
+        {
+          "title": "Bash: переменная, условие и цикл",
+          "language": "bash",
+          "explain": "Запускай Bash в корне проекта. Строковая переменная хранит значение; test проверяет условие; for повторяет действие. Это учебная проверка локальных файлов, без AWS.",
+          "code": "bash <<'BASH'\nproject=\"devops-quest\"\nprintf 'Project: %s\\n' \"$project\"\nif test -f package.json; then\n  printf 'package.json exists\\n'\nelse\n  printf 'Run this in the project directory\\n'\nfi\nfor folder in src infra tests; do\n  printf 'Check folder: %s\\n' \"$folder\"\ndone\nBASH",
+          "expected": "Печатаются имя проекта, результат проверки файла и три имени папок. Цикл показывает имена; он ещё не проверяет их существование. Добавь test -d и объясни разницу."
+        }
+      ],
+      "prerequisites": [
+        "L007"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L009",
+      "title": "Python для автоматизации",
+      "stage": 0,
+      "goal": "Понимать данные, условия, функции и контракт вызова внешней команды.",
+      "explain": "Для DevOps Python полезен для проверки входов, работы с JSON и API, формирования отчётов. Сначала научись читать небольшой скрипт: какие значения приходят, что возвращает функция, какая ошибка возможна. Для внешних команд предпочитай список аргументов, timeout и проверку status. Не соединяй пользовательский ввод со строкой shell-команды.",
+      "environment": "Mac/Linux с Python 3; папка проекта. Пример только читает Git HEAD.",
+      "command": "python3 -c 'import subprocess; r = subprocess.run([\"git\", \"rev-parse\", \"HEAD\"], check=True, capture_output=True, text=True, timeout=5); print(r.stdout.strip())'",
+      "parameters": "check=True вызывает исключение при неуспехе, capture_output=True собирает вывод, text=True возвращает строки, timeout ограничивает ожидание.",
+      "expected": "Выводится commit либо явная ошибка. В папке без Git ожидается ошибка вместо выдуманного результата.",
+      "task": "Добавь обработку ситуации, когда Git отсутствует или репозиторий не найден. Не прячь все ошибки под успешным status.",
+      "solution": [
+        "Различай FileNotFoundError, CalledProcessError и TimeoutExpired.",
+        "Сохрани полезное сообщение и ненулевой status при невозможности выполнить задачу.",
+        "Тестируй не только счастливый путь, но и неправильный ввод."
+      ],
+      "questionIds": [
+        "Q031",
+        "Q032",
+        "Q030"
+      ],
+      "terms": [
+        "handle",
+        "failure",
+        "available",
+        "support",
+        "verify"
+      ],
+      "project": "",
+      "examples": [
+        {
+          "title": "Python: значения, список, словарь, функция и цикл",
+          "language": "python",
+          "explain": "Учебный Python 3. Это подготовленные данные, не реальные measurements. Сначала проследи типы: строка, boolean, list и dict. Затем — вызов функции, if и for.",
+          "code": "services = [\n    {\"name\": \"web\", \"ready\": True},\n    {\"name\": \"worker\", \"ready\": False},\n]\n\ndef status_label(service):\n    if service[\"ready\"]:\n        return \"ready\"\n    return \"not ready\"\n\nfor service in services:\n    print(service[\"name\"], status_label(service))",
+          "expected": "Сохрани пример в собственный файл labs/services.py и выполни python3 labs/services.py. Ожидается web ready и worker not ready. Измени одно значение и заранее предскажи вывод. Это не настоящая health check."
+        }
+      ],
+      "prerequisites": [
+        "L008"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L010",
+      "title": "AWS: аккаунт, регион и identity",
+      "stage": 1,
+      "goal": "Проверять, куда и от чьего имени пойдёт действие.",
+      "explain": "Перед cloud-командой проверь account, region и caller identity. Region задаёт место региональных ресурсов, но IAM и CloudFront имеют особую область действия. Identity, trust, permission и сетевой доступ не взаимозаменяемы. Не полагайся только на знакомое имя profile. Credentials нельзя размещать в frontend, Git и учебных скриншотах.",
+      "environment": "Terminal с AWS CLI и собственным разрешённым профилем. Только чтение identity.",
+      "command": "aws sts get-caller-identity\naws configure get region",
+      "parameters": "STS показывает identity текущих credentials; configure get region читает выбранную настройку. Environment и явные flags могут влиять на итоговый region.",
+      "expected": "Сопоставь account с намерением. Отсутствие region в config не означает, что любой дальнейший вызов безопасно выберет нужный регион.",
+      "task": "Объясни, откуда AWS CLI получает identity. Назови, что проверишь перед Terraform apply.",
+      "solution": [
+        "Укажи профиль/цепочку credentials, account и целевой region.",
+        "В Terraform используй account guard и раздельный backend key.",
+        "Не публикуй credentials; account ID сам по себе не выдаёт доступ."
+      ],
+      "questionIds": [
+        "B019",
+        "B023",
+        "Q073",
+        "Q074"
+      ],
+      "terms": [
+        "identity",
+        "credential",
+        "permission",
+        "environment",
+        "scope"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L009"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L011",
+      "title": "VPC: subnets, routes и security groups",
+      "stage": 1,
+      "goal": "Проверять полный путь связности, а не одно правило firewall.",
+      "explain": "VPC задаёт адресное пространство; subnet принадлежит AZ; route table выбирает следующий переход. Internet Gateway, NAT и private endpoints решают разные задачи. Security group stateful, а NACL и другие фильтры имеют собственную семантику. Для каждой связи назови направление, destination, порт и исполнителя.",
+      "environment": "AWS Console или read-only CLI в собственном учебном аккаунте. Describe-команды читают metadata.",
+      "command": "aws ec2 describe-vpcs --query 'Vpcs[].{Id:VpcId,Cidr:CidrBlock}' --output table\naws ec2 describe-subnets --query 'Subnets[].{Id:SubnetId,AZ:AvailabilityZone,Vpc:VpcId}' --output table",
+      "parameters": "--query выбирает нужные поля JMESPath, --output table удобен для просмотра. Убедись в account/region перед чтением.",
+      "expected": "Сопоставь VPC и subnets. Их наличие не доказывает готовый маршрут к registry или БД.",
+      "task": "Для private workload опиши доступ к ECR/S3 и к интернету. Какие переходы будут разными?",
+      "solution": [
+        "Проверь требуемые endpoints/egress для конкретного service и execution model.",
+        "Security group не создаёт route, NAT не выдаёт IAM permission.",
+        "Не добавляй NAT только ради схемы: оцени необходимость и постоянную стоимость."
+      ],
+      "questionIds": [
+        "B021",
+        "B022",
+        "Q023",
+        "Q035"
+      ],
+      "terms": [
+        "network",
+        "route",
+        "constraint",
+        "alternative",
+        "cost"
+      ],
+      "project": "Опора: твой Terraform-проект VPC, subnets, route tables и security groups.",
+      "examples": [],
+      "prerequisites": [
+        "L010"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L012",
+      "title": "EC2, Flask, nginx, ALB и ASG",
+      "stage": 1,
+      "goal": "Разделять выполнение приложения, reverse proxy, балансировку и capacity.",
+      "explain": "EC2 предоставляет compute, Flask исполняет application logic, nginx может принимать/проксировать HTTP, ALB распределяет трафик между targets, ASG управляет количеством instances. Эти компоненты не подменяют друг друга. Система с двумя instances остаётся зависимой от общей БД, сети и конфигурации. Health check должен соответствовать смыслу готовности.",
+      "environment": "Собственная учебная среда. Сначала read-only: не создавай EC2/ALB ради упражнения без плана стоимости.",
+      "command": "aws ec2 describe-instances --query 'Reservations[].Instances[].{Id:InstanceId,State:State.Name,AZ:Placement.AvailabilityZone}' --output table",
+      "parameters": "DescribeInstances читает metadata instances; query исключает лишние поля. Это не HTTP-проверка.",
+      "expected": "Виден state compute. Состояние running не подтверждает listener, TLS, target health или business response.",
+      "task": "Нарисуй путь браузер → вход → Flask → RDS и отдельный путь изменения Git → build → deployment. Подпиши роль каждого участника.",
+      "solution": [
+        "Объясни, кто завершает TLS и куда направляется следующий HTTP-запрос.",
+        "Раздели ASG desired capacity и реальную готовность targets.",
+        "Подтверди путь запросом через тот вход, которым пользуется клиент."
+      ],
+      "questionIds": [
+        "Q022",
+        "Q033",
+        "Q034",
+        "Q040"
+      ],
+      "terms": [
+        "application",
+        "service",
+        "availability",
+        "scale",
+        "capacity"
+      ],
+      "project": "Опора: твои учебные EC2/Flask, nginx+TLS, ALB и ASG.",
+      "examples": [],
+      "prerequisites": [
+        "L011"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L013",
+      "title": "RDS, S3 и данные приложения",
+      "stage": 1,
+      "goal": "Выбирать storage по семантике и отличать replication от backup.",
+      "explain": "RDS предоставляет managed database, S3 — object storage. Local container filesystem, persistent volume и object key имеют разные свойства. Multi-AZ, read replica и backup решают разные проблемы: доступность, чтение и восстановление. Приложению нужны корректные credentials, сеть, schema и проверка данных.",
+      "environment": "Собственный AWS account, только metadata. Не выводи DB secrets.",
+      "command": "aws rds describe-db-instances --query 'DBInstances[].{Id:DBInstanceIdentifier,Status:DBInstanceStatus,MultiAZ:MultiAZ}' --output table",
+      "parameters": "--query показывает только идентификатор, статус и Multi-AZ. Доступ к RDS API не равен входу в PostgreSQL.",
+      "expected": "Ты видишь control-plane status. Правильность schema, данные и восстановление требуют других проверок.",
+      "task": "Объясни, где хранить пользовательский файл и где metadata о нём. Что восстанавливает Terraform, а что — backup?",
+      "solution": [
+        "S3 object и DB row могут иметь разные операции восстановления и permissions.",
+        "Terraform создаёт infrastructure, но не воссоздаёт утраченные пользовательские данные.",
+        "Restore проверяется в изолированной среде вместе с приложением."
+      ],
+      "questionIds": [
+        "B024",
+        "Q037",
+        "Q038",
+        "Q090"
+      ],
+      "terms": [
+        "storage",
+        "backup",
+        "restore",
+        "dependency",
+        "consistent"
+      ],
+      "project": "Опора: твой Flask/Postgres и работа с RDS, Secrets и S3.",
+      "examples": [],
+      "prerequisites": [
+        "L012"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L014",
+      "title": "Dockerfile, image и runtime",
+      "stage": 1,
+      "goal": "Собрать image и объяснить, что происходит при запуске.",
+      "explain": "Dockerfile описывает сборку. Image содержит слои и metadata; container запускает процессы с runtime-конфигурацией. Multi-stage build отделяет build tools от runtime. .dockerignore уменьшает context и исключает лишние файлы, но не отзывает секрет, попавший раньше в image. Версия image и архитектура должны подходить execution environment.",
+      "environment": "Mac/Linux с работающим Docker. Корень этого проекта. Создаётся локальный image, без AWS-ресурсов.",
+      "command": "docker build --tag devops-quest:local .\ndocker image inspect devops-quest:local",
+      "parameters": "--tag назначает локальное имя image; точка задаёт build context. inspect читает metadata, а не запускает приложение.",
+      "expected": "Сборка создаёт image либо объяснимую ошибку. Следующий отдельный шаг — запуск и HTTP-проверка.",
+      "task": "Объясни оба stages Dockerfile проекта, runtime user и то, почему исходный код с секретами нельзя передавать в build context.",
+      "solution": [
+        "Build stage устанавливает зависимости и собирает frontend; runtime содержит dist и сервер.",
+        "Runtime использует непривилегированного пользователя.",
+        "Нужно отдельно проверить container health и реально отдаваемую версию."
+      ],
+      "questionIds": [
+        "B025",
+        "B026",
+        "B027",
+        "Q050",
+        "Q053"
+      ],
+      "terms": [
+        "build",
+        "image",
+        "container",
+        "artifact",
+        "registry"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L013"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L015",
+      "title": "Docker Compose и lifecycle приложения",
+      "stage": 1,
+      "goal": "Запустить воспроизводимую локальную среду и проверить её границы.",
+      "explain": "Compose описывает services, networks, volumes и параметры запуска. Состояние started не гарантирует readiness. Port mapping связывает host port и container port. Для данных volume отделяет lifecycle данных от container, но не заменяет backup. В этом проекте один service: frontend со static server; БД пока не нужна для browser-local progress.",
+      "environment": "Корень проекта, работающий Docker Desktop. Порт 8080 должен быть свободен.",
+      "command": "docker compose up --build -d\ndocker compose ps\ncurl --fail http://127.0.0.1:8080/healthz\ndocker compose logs --tail 30",
+      "parameters": "up --build пересобирает image, -d запускает в фоне; --tail ограничивает логи. Compose публикует port только на loopback.",
+      "expected": "Health endpoint сообщает ok, приложение открывается на 127.0.0.1:8080. Progress хранится в browser origin, не в container.",
+      "task": "Останови только этот Compose-проект командой docker compose down и объясни, какие данные сохранятся и почему.",
+      "solution": [
+        "Container удаляется, а browser-local progress остаётся, пока браузер хранит данные того же origin.",
+        "Переход между localhost и 127.0.0.1 или смена порта создаёт другой origin.",
+        "В будущем PostgreSQL volume и backup потребуют отдельного lifecycle."
+      ],
+      "questionIds": [
+        "Q055",
+        "B026",
+        "Q054"
+      ],
+      "terms": [
+        "environment",
+        "container",
+        "storage",
+        "configuration",
+        "recover"
+      ],
+      "project": "Опора: твой PX-108 с Compose, Flask и PostgreSQL.",
+      "examples": [],
+      "prerequisites": [
+        "L014"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L016",
+      "title": "Terraform: configuration, plan и apply",
+      "stage": 1,
+      "goal": "Проверять proposed change до изменения AWS.",
+      "explain": "Terraform строит зависимости configuration, читает state и провайдеры, затем предлагает plan. Apply выполняет конкретные API-действия и может завершиться частично. Создание bucket и CDN — инфраструктура; загрузка frontend bundle — выпуск приложения. Эти потоки имеют разные права и проверки.",
+      "environment": "Корень проекта, установлен Terraform. fmt безопасно проверяет оформление; validate/test требуют запуска provider plugin, но не должны создавать AWS-ресурсы при этих командах.",
+      "command": "terraform fmt -check -recursive infra\nterraform -chdir=infra/modules/static-site init -backend=false\nterraform -chdir=infra/modules/static-site validate\nterraform -chdir=infra/modules/static-site test",
+      "parameters": "-chdir выбирает Terraform root. -backend=false пропускает инициализацию remote state. test использует mock provider из tests, а не реальные ресурсы.",
+      "expected": "Должны пройти format/schema checks и четыре security assertions. Если сессия запрещает provider socket, запусти в обычном Terminal/CI; это ограничение проверки, а не успешный тест.",
+      "task": "Найди в коде, как обеспечены private S3 origin и HTTPS. Объясни, что ещё нужно для доступного приложения.",
+      "solution": [
+        "OAC подписывает запросы, bucket policy ограничена distribution ARN, viewer перенаправляется на HTTPS.",
+        "Нужны build, upload assets, index last и проверка реального endpoint.",
+        "Не запускай apply без правильного account, backend, plan и понимания стоимости."
+      ],
+      "questionIds": [
+        "B031",
+        "B032",
+        "Q042",
+        "Q045"
+      ],
+      "terms": [
+        "infrastructure",
+        "resource",
+        "scope",
+        "verify",
+        "impact"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L015"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L017",
+      "title": "Terraform state, locking и ownership",
+      "stage": 1,
+      "goal": "Защищать совместное изменение и понимать границы state.",
+      "explain": "State связывает Terraform addresses и реальные объекты. Locking сериализует writers одного state, но не защищает объект, которым управляют два разных state. Отдельные environment требуют ясного ownership и backend keys. State и saved plan могут содержать чувствительные значения; их нельзя публиковать в Git.",
+      "environment": "Редактор и Terraform configuration проекта. Чтение примера backend, без создания state bucket.",
+      "command": "cat infra/environments/dev/backend.hcl.example\ncat infra/bootstrap/main.tf",
+      "parameters": "cat только читает файлы. use_lockfile=true включает поддерживаемое S3 locking в выбранном Terraform. Bootstrap имеет свой local state до отдельного решения о его хранении.",
+      "expected": "Назови bucket, key, region, encryption и locking. Обрати внимание, что placeholder не является готовой backend-конфигурацией.",
+      "task": "Объясни восстановление после удаления state и после удаления данных. Почему ответы будут разными?",
+      "solution": [
+        "State восстанавливают из контролируемой копии/versions или supported import по процедуре.",
+        "DB/S3 data требуют своих backups/versions и проверки приложения.",
+        "Не используй force-unlock, пока не доказано отсутствие активного writer."
+      ],
+      "questionIds": [
+        "B033",
+        "Q041",
+        "Q043",
+        "Q044",
+        "Q048"
+      ],
+      "terms": [
+        "state",
+        "ownership",
+        "backup",
+        "permission",
+        "constraint"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L016"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L018",
+      "title": "CI: события, runner и artifacts",
+      "stage": 1,
+      "goal": "Связать изменение source с проверенным результатом сборки.",
+      "explain": "Workflow запускается event; runner исполняет steps. Pipeline должен проверять meaningful properties: types, tests, build, dependency audit и container smoke. Source commit, artifact digest и configuration version — разные идентификаторы. Успех одной стадии не подтверждает следующую. Недоверенный PR не должен получать cloud credentials.",
+      "environment": "Корень проекта, Node.js 24 LTS или совместимая поддерживаемая версия. Команды работают локально и не публикуют приложение.",
+      "command": "npm ci\nnpm run check\nnpm audit --audit-level=high",
+      "parameters": "ci использует lockfile. check запускает tests и production build. audit сравнивает зависимости с advisory database и не исправляет их автоматически.",
+      "expected": "В dist появляются index, assets, illustrations и version.json. Тесты подтверждают заданные свойства; сборку ещё нужно доставить.",
+      "task": "Проследи Checks workflow: какие jobs независимы, где нужен Docker, где используется mock Terraform provider?",
+      "solution": [
+        "App checks не требуют AWS credentials.",
+        "Container smoke запускается отдельно и проверяет health/version.",
+        "Infrastructure tests не являются настоящим AWS apply или production validation."
+      ],
+      "questionIds": [
+        "B016",
+        "B017",
+        "Q065",
+        "Q066",
+        "Q067"
+      ],
+      "terms": [
+        "source code",
+        "artifact",
+        "build",
+        "check",
+        "failure"
+      ],
+      "project": "",
+      "examples": [
+        {
+          "title": "JSON и YAML: одинаковые данные",
+          "language": "text",
+          "explain": "JSON использует скобки и кавычки; YAML — в том числе отступы. Число и строка различаются. YAML parsing не подтверждает, что поля разрешены API или имеют правильный смысл.",
+          "code": "JSON: {\"replicas\": 2, \"image\": \"catalog:v1\"}\n\nYAML:\nreplicas: 2\nimage: catalog:v1",
+          "expected": "В обоих примерах replicas — число, image — строка. В Kubernetes object нужны поддерживаемые apiVersion, kind и структура fields, а не просто корректный YAML."
+        }
+      ],
+      "prerequisites": [
+        "L017"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L019",
+      "title": "OIDC: кто получает право на AWS-действие",
+      "stage": 1,
+      "goal": "Различать token, trust, временную сессию и разрешения.",
+      "explain": "GitHub выпускает OIDC token с claims. AWS STS проверяет issuer, audience и доверие роли к ожидаемому subject. Успех этого шага создаёт временную AWS session; policy определяет её действия. Runner, node и приложение — разные identities. Формат sub зависит от repository settings и текущих правил GitHub: не копируй чужую trust policy вслепую.",
+      "environment": "Редактор workflow и Terraform IAM role. Только чтение. Реальная настройка trust выполняется после выбора repository/environment.",
+      "command": "cat .github/workflows/deploy.yml\ncat infra/environments/dev/terraform.tfvars.example",
+      "parameters": "id-token: write позволяет workflow запросить token, а не выдаёт S3 permissions. В этом проекте deploy role выключена, пока не заданы оба OIDC inputs.",
+      "expected": "Ты можешь объяснить три проверки: выпуск token, возможность принять роль и разрешение целевого действия.",
+      "task": "Разбери AccessDenied при успешном получении token. Как различить отказ AssumeRole и отказ PutObject?",
+      "solution": [
+        "Сначала установи, создана ли AWS session и какова caller identity.",
+        "Затем проверь действие, resource и применимые deny в policies.",
+        "Trust ограничивается точным subject и aud; AWS keys не хранятся в frontend или Git."
+      ],
+      "questionIds": [
+        "Q073",
+        "Q074",
+        "Q075",
+        "Q076"
+      ],
+      "terms": [
+        "token",
+        "claim",
+        "identity",
+        "permission",
+        "credential"
+      ],
+      "project": "Опора: твой PX-109 с GitHub Actions, OIDC и ECR.",
+      "examples": [],
+      "prerequisites": [
+        "L018"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L020",
+      "title": "Kubernetes: control plane и запуск Pod",
+      "stage": 2,
+      "goal": "Проследить действие от API-объекта до процесса на node.",
+      "explain": "API server принимает desired state, controllers управляют зависимыми объектами, scheduler выбирает размещение, kubelet и runtime на node запускают containers. Pod может существовать до назначения или до успешного pull. Managed control plane EKS не отменяет необходимость понимать nodes, networking, IAM и приложения.",
+      "environment": "Собственный учебный cluster и разрешённый kubeconfig. Только чтение; сначала проверь context.",
+      "command": "kubectl config current-context\nkubectl get nodes\nkubectl get pods -A -o wide",
+      "parameters": "-A выбирает все доступные namespaces, -o wide добавляет размещение и адреса. Вывод зависит от RBAC.",
+      "expected": "Сопоставь Pod с node и namespace. Ready node не доказывает readiness каждого приложения.",
+      "task": "Объясни, что происходит после изменения replicas у Deployment. Кто создаёт Pod и кто выбирает node?",
+      "solution": [
+        "Deployment/ReplicaSet controllers управляют количеством Pod objects.",
+        "Scheduler выбирает node, kubelet/runtime исполняют assigned Pod.",
+        "Для пользователя проверь rollout, ready endpoints и реальный запрос."
+      ],
+      "questionIds": [
+        "B028",
+        "B029",
+        "Q057",
+        "Q060"
+      ],
+      "terms": [
+        "resource",
+        "container",
+        "capacity",
+        "identity",
+        "verify"
+      ],
+      "project": "Опора: твой PX-107 с EKS. Курс не создаёт новый EKS автоматически.",
+      "examples": [],
+      "prerequisites": [
+        "L019"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L021",
+      "title": "Service, EndpointSlices и входящий HTTP",
+      "stage": 2,
+      "goal": "Разделять выбор backends и физический путь трафика.",
+      "explain": "Service labels выбирают Pods, EndpointSlices описывают endpoints и conditions. Ingress/Gateway задают правила, реализуемые конкретным controller и dataplane. Трафик не проходит через Deployment object. Port-forward может обходить внешний путь, поэтому его успех не доказывает работу route, Service или load balancer.",
+      "environment": "Собственный учебный namespace с Service. Имена примера замени существующими.",
+      "command": "kubectl get service -n demo\nkubectl get endpointslices -n demo\nkubectl get pods -n demo --show-labels",
+      "parameters": "--show-labels печатает labels для сопоставления selectors. Доступность controller-specific routes проверяется отдельно.",
+      "expected": "Можешь сопоставить Service selector, Pod labels, endpoint addresses/conditions и targetPort. Не делай вывод по одному имени ресурса.",
+      "task": "Running Pods, внешний 503 и работающий port-forward: назови разделяющие проверки по порядку.",
+      "solution": [
+        "Установи, кто возвращает 503.",
+        "Проверь route/backend link, Service selector, endpoints, readiness и application listener.",
+        "Если endpoints есть, исследуй сетевой путь и controller-specific health, не объявляй Service сломанным автоматически."
+      ],
+      "questionIds": [
+        "B030",
+        "Q058",
+        "Q021",
+        "Q022"
+      ],
+      "terms": [
+        "traffic",
+        "endpoint",
+        "route",
+        "response",
+        "narrow down"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L020"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L022",
+      "title": "Startup, readiness, liveness и rollout",
+      "stage": 2,
+      "goal": "Задать проверку так, чтобы она не усиливала отказ.",
+      "explain": "Startup даёт приложению инициализироваться до других probes. Readiness управляет готовностью к работе; liveness предназначена для состояний, где restart полезен. Общая недоступная БД не всегда является хорошим liveness condition. Во время rollout учитывай maxSurge/maxUnavailable, capacity и совместимость версий.",
+      "environment": "Редактор и собственный cluster. Команды только наблюдают Deployment/Pod events.",
+      "command": "kubectl rollout status deployment/catalog-api -n demo --timeout=60s\nkubectl describe pod -n demo POD_NAME",
+      "parameters": "--timeout ограничивает ожидание rollout. POD_NAME — placeholder: замени существующим именем. describe показывает probes, conditions и events.",
+      "expected": "Успешный rollout — один сигнал. Отдельно проверь /version через пользовательский путь и важную operation.",
+      "task": "Разбери конфигурацию probes в Практике. Объясни, что изменится при проверке общей БД в /live.",
+      "solution": [
+        "Startup failure после допустимого порога приводит к restart по restart policy.",
+        "Readiness failure сама по себе не перезапускает container.",
+        "Liveness всех replicas, зависящая от общей БД, может вызвать массовые бессмысленные restarts."
+      ],
+      "questionIds": [
+        "B034",
+        "Q059",
+        "Q064",
+        "Q070"
+      ],
+      "terms": [
+        "threshold",
+        "failure",
+        "reliable",
+        "rollout",
+        "impact"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L021"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L023",
+      "title": "Requests, limits, HPA и nodes",
+      "stage": 2,
+      "goal": "Отделять scheduling, runtime limits и два вида масштабирования.",
+      "explain": "Scheduler ориентируется на requests и ограничения размещения. Memory limit может привести к OOM, CPU limit — к throttling. HPA меняет desired replicas по настроенным метрикам; node autoscaler управляет вычислительной capacity отдельно. Свободная сумма CPU на многих nodes не означает, что крупный Pod поместится хотя бы на одном.",
+      "environment": "Собственный учебный cluster; metrics API может отсутствовать. Только чтение.",
+      "command": "kubectl get hpa -A\nkubectl top nodes\nkubectl get pods -A -o wide",
+      "parameters": "top требует доступного metrics API; его ошибка не доказывает отсутствие нагрузки. get hpa показывает configuration/status autoscaling.",
+      "expected": "Можешь назвать demand, requested resources, placement restrictions и доступную per-node capacity.",
+      "task": "Реши кейс K03. Затем объясни, почему увеличение replicas может ухудшить общий DB bottleneck.",
+      "solution": [
+        "2500m request не помещается в отдельные остатки по 1800m, даже если сумма больше.",
+        "HPA и node autoscaling имеют разные входы и задержки.",
+        "До scaling проверь shared limits и реальное узкое место."
+      ],
+      "questionIds": [
+        "Q060",
+        "Q061",
+        "Q011",
+        "Q100"
+      ],
+      "terms": [
+        "scale",
+        "capacity",
+        "bottleneck",
+        "throughput",
+        "constraint"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L022"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L024",
+      "title": "Persistent storage и StatefulSet",
+      "stage": 2,
+      "goal": "Понимать, что сохраняется при замене Pod.",
+      "explain": "Ephemeral filesystem не предназначена для надёжного хранения пользовательских данных. PVC запрашивает storage, PV представляет выделенный ресурс, CSI участвует в provisioning/attach/mount. StatefulSet даёт устойчивые identities и порядок, но не делает БД автоматически отказоустойчивой. Storage topology и zone влияют на scheduling и recovery.",
+      "environment": "Собственный cluster; только чтение существующих объектов.",
+      "command": "kubectl get storageclass\nkubectl get pvc -A\nkubectl get pv",
+      "parameters": "StorageClass задаёт правила выделения, PVC — запрос в namespace, PV — cluster-scoped ресурс. Reclaim policy и backup проверяются отдельно.",
+      "expected": "Свяжи PVC с PV/StorageClass и наблюдай Bound/Pending. Не меняй reclaim policy ради прохождения упражнения.",
+      "task": "Объясни, какие данные останутся после удаления Pod и какие условия нужны для повторного подключения.",
+      "solution": [
+        "Сохранность зависит от реального storage lifecycle, mount и политики удаления.",
+        "StatefulSet не является backup.",
+        "Attach/mount failure и scheduling failure диагностируются разными наблюдениями."
+      ],
+      "questionIds": [
+        "Q055",
+        "Q062",
+        "Q096"
+      ],
+      "terms": [
+        "storage",
+        "dependency",
+        "restore",
+        "availability",
+        "ownership"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L023"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L025",
+      "title": "Helm, Argo CD и продвижение версии",
+      "stage": 2,
+      "goal": "Связать render, desired state и работающий artifact.",
+      "explain": "Helm templates и values создают manifests. Argo CD сравнивает выбранный Git source с live state и синхронизирует. Registry хранит image, а runtime извлекает его отдельно. Dev → Staging → Production лучше продвигать одним проверенным artifact с разной configuration. Synced/Healthy не заменяют проверку бизнес-операции и правильного route.",
+      "environment": "Проект с установленным Helm и собственным chart. Пример path — placeholder; без доступа к cluster можно анализировать render локально.",
+      "command": "helm template demo ./path-to-your-chart --values ./path-to-your-values.yaml",
+      "parameters": "template рендерит manifests локально. --values выбирает явный файл значений. Сам по себе этот вызов ничего не развёртывает.",
+      "expected": "Проверь image reference, namespace, selectors, probes и resources в render. Доступность image и API schema отдельно требуют проверки.",
+      "task": "Проследи commit → CI → image → registry → config Git → Argo CD → runtime. Для каждого перехода назови исполнителя и evidence.",
+      "solution": [
+        "Build record связывает source и digest; config выбирает digest для environment.",
+        "Sync подтверждает применённый desired state, runtime image ID и запрос подтверждают выполнение.",
+        "Rollback приложения проверяется на совместимость данных; Argo CD и Argo Rollouts — разные controllers."
+      ],
+      "questionIds": [
+        "Q065",
+        "Q068",
+        "Q069",
+        "Q071",
+        "Q072"
+      ],
+      "terms": [
+        "artifact",
+        "configuration",
+        "deploy",
+        "rollout",
+        "rollback"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L024"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L026",
+      "title": "Observability: сигналы, SLI и SLO",
+      "stage": 3,
+      "goal": "Наблюдать пользовательский результат и связывать сигналы с вопросом.",
+      "explain": "Metrics дают числовые наблюдения, logs — события, traces связывают операции. Начни с пользовательского симптома: ошибки, задержка, недоступная операция. SLI — измеряемый показатель, SLO — цель на определённом окне. Alert должен вести к полезному действию. Средняя latency и средний CPU могут скрыть важные отклонения.",
+      "environment": "Локально собранное приложение на порту 8080; запросы к своему серверу.",
+      "command": "curl --fail http://127.0.0.1:8080/healthz\ncurl --fail http://127.0.0.1:8080/version.json",
+      "parameters": "--fail возвращает ненулевой status при HTTP-ошибке. healthz проверяет static server, version.json показывает build metadata.",
+      "expected": "Это минимальные сигналы. Они не доказывают работу формы занятия, сохранение progress или озвучивания: их проверь отдельно.",
+      "task": "Определи один пользовательский SLI для этого приложения и назови, каких данных сейчас нет для его измерения.",
+      "solution": [
+        "Например, успешное открытие/завершение занятия требует фронтенд-наблюдения с понятным определением ошибки.",
+        "Не выдавай отсутствие жалоб за измеренную доступность.",
+        "В этой версии request logs и стандартные CDN metrics — основа; production telemetry требует отдельного решения о privacy и стоимости."
+      ],
+      "questionIds": [
+        "B035",
+        "Q081",
+        "Q082",
+        "Q083",
+        "Q084",
+        "Q085"
+      ],
+      "terms": [
+        "latency",
+        "alert",
+        "evidence",
+        "reliable",
+        "impact"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L025"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L027",
+      "title": "Инцидент: гипотеза, mitigation и разбор",
+      "stage": 3,
+      "goal": "Снижать воздействие, проверяя гипотезы по наблюдениям.",
+      "explain": "В начале инцидента уточни влияние, scope и последние изменения. Сохрани полезные наблюдения и выбери безопасную разделяющую проверку. Mitigation уменьшает воздействие, а root cause требует доказательств. Rollback не универсален, особенно после несовместимой миграции. В postmortem важны условия, решения и проверяемые улучшения.",
+      "environment": "Учебный разбор, без изменения production. Используй подготовленные кейсы K01, K05 и K11.",
+      "command": "git log --oneline -5\ngit diff HEAD~1 HEAD",
+      "parameters": "Эти команды показывают source changes, а не доказывают причинность. В новом repository без предыдущего commit вторая команда ожидаемо не выполнится.",
+      "expected": "Ты можешь сформулировать гипотезу, но ещё должен сравнить её с runtime/traffic observations.",
+      "task": "На кейсе с ростом p95 назови первую проверку, безопасную mitigation и данные, которые заставят отказаться от гипотезы.",
+      "solution": [
+        "Сравни версии, slow request paths и зависимости, а не только средний CPU.",
+        "Зафиксируй условие остановки/возврата изменения.",
+        "Коммуницируй подтверждённые факты и неопределённость; не сочиняй root cause."
+      ],
+      "questionIds": [
+        "Q086",
+        "Q087",
+        "Q088",
+        "Q072"
+      ],
+      "terms": [
+        "incident",
+        "symptom",
+        "hypothesis",
+        "mitigate",
+        "root cause"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L026"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L028",
+      "title": "Безопасность: IAM, RBAC, NetworkPolicy и secrets",
+      "stage": 3,
+      "goal": "Разделять identities и защищать конкретные границы доступа.",
+      "explain": "IAM управляет AWS-действиями; RBAC — Kubernetes API; NetworkPolicy — поддерживаемыми network flows. Ни один слой автоматически не заменяет остальные. Base64 в Kubernetes Secret не означает encryption. Проверяй минимальные необходимые права, secret distribution и rotation. При утечке сначала ограничивают доступ и отзывают credential по процедуре.",
+      "environment": "Собственный учебный cluster; команды только проверяют текущую Kubernetes identity.",
+      "command": "kubectl config current-context\nkubectl auth can-i get pods -n demo\nkubectl auth can-i create deployments -n demo",
+      "parameters": "can-i проверяет разрешение API-действия в выбранном context/namespace. Это не тест network policy и не AWS IAM simulator.",
+      "expected": "Понимаешь, какое конкретное API-действие разрешено. Доступ приложения к S3 проверяется отдельно его AWS identity.",
+      "task": "Для runner, EC2 node и Pod-приложения составь таблицу: действие, identity, permission, проверка отказа.",
+      "solution": [
+        "Runner публикует artifact, runtime получает image, application выполняет свои AWS-действия.",
+        "Проверяй применимые policy layers и deny, не копируй admin permissions всем участникам.",
+        "План rotation включает обновление потребителей и подтверждение отзыва старого credential."
+      ],
+      "questionIds": [
+        "Q063",
+        "Q073",
+        "Q077",
+        "Q078",
+        "Q079",
+        "Q080"
+      ],
+      "terms": [
+        "identity",
+        "permission",
+        "secret",
+        "token",
+        "prevent"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L027"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L029",
+      "title": "Recovery: инфраструктура, данные и рабочий сервис",
+      "stage": 3,
+      "goal": "Спроектировать восстановление с измеримыми RPO/RTO.",
+      "explain": "Recovery состоит из infrastructure, data и проверки сервиса. Terraform state не содержит пользовательскую БД. Replication может перенести логическую ошибку и не заменяет backup. RPO описывает допустимую потерю данных, RTO — допустимое время восстановления. Утверждать выполнение цели можно только по согласованному измерению и restore test.",
+      "environment": "Учебное планирование; без restore поверх действующей БД. Используй изолированную среду и собственные backups только после отдельной проверки ресурсов/стоимости.",
+      "command": "git rev-parse HEAD\ncat infra/environments/dev/backend.hcl.example",
+      "parameters": "Эти чтения показывают версию source и предполагаемый backend. Они не восстанавливают ни state, ни данные.",
+      "expected": "Умеешь разделить необходимые inputs: code/config/state, DB/object backups, permissions/keys и business checks.",
+      "task": "Составь restore runbook для Flask + RDS + S3. Укажи порядок, зависимости, RPO/RTO и подтверждение пользовательской операции.",
+      "solution": [
+        "Сначала восстанови требуемые инфраструктуру и доступ, затем данные с корректной точкой восстановления.",
+        "Проверь schema/version compatibility и ссылки между объектами и DB rows.",
+        "Заверши проверкой реального запроса и данными о времени/потере, не одним Ready."
+      ],
+      "questionIds": [
+        "B036",
+        "Q089",
+        "Q090",
+        "Q091",
+        "Q092",
+        "Q093",
+        "Q096"
+      ],
+      "terms": [
+        "backup",
+        "restore",
+        "recover",
+        "requirement",
+        "verify"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L028"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    },
+    {
+      "id": "L030",
+      "title": "System design, стоимость и защита проекта",
+      "stage": 3,
+      "goal": "Аргументировать решение уровня Middle и честно объяснять собственный вклад.",
+      "explain": "Начни design с требований и ограничений: пользователи, операции, объём, latency, recovery и бюджет. Выбирай минимально достаточную архитектуру, затем добавляй сложность по требованию. Разделяй control path и data path. Для интервью подготовь проблему, личную задачу, действия, проверку результата и вывод. Названия инструментов и чужие production-истории не заменяют доказательств.",
+      "environment": "Локальный проект, architecture/runbook documents. Не нужен новый EKS ради финальной демонстрации.",
+      "command": "npm run check\ncat docs/architecture.md\ncat docs/aws-runbook.md",
+      "parameters": "check запускает выбранные тесты и build. Документы объясняют фактическую архитектуру и границы проверки.",
+      "expected": "Можешь показать working app, source, tests и infrastructure code и отдельно назвать, что реально развёрнуто/проверено.",
+      "task": "Защити DevOps Quest за 10 минут: путь HTTP, build/deploy, identities, state, безопасность, rollback, стоимость и дальнейшее развитие.",
+      "solution": [
+        "Для статического MVP выбран S3/CloudFront; Docker служит отдельным локальным способом запуска.",
+        "Browser-local progress не синхронизируется между устройствами; API/auth добавляются при реальной потребности.",
+        "Уровень Middle подтверждается самостоятельными решениями и разбором новых условий, а не количеством открытых страниц."
+      ],
+      "questionIds": [
+        "Q001",
+        "Q003",
+        "Q039",
+        "Q097",
+        "Q098",
+        "Q099",
+        "Q100",
+        "Q103",
+        "Q104"
+      ],
+      "terms": [
+        "trade-off",
+        "constraint",
+        "ownership",
+        "evidence",
+        "impact"
+      ],
+      "project": "Финальная опора: этот проект и твои реальные учебные AWS/Compose/EKS/CI работы. Не приписывай им выдуманные SLA, стаж и production-результаты.",
+      "examples": [],
+      "prerequisites": [
+        "L029"
+      ],
+      "checks": [
+        "Объяснить механизм без чтения образца.",
+        "Назвать вход, исполнителя, результат и способ проверки.",
+        "Разобрать одно уточнение на английском и честно обозначить границы своего опыта."
+      ]
+    }
+  ]
+}

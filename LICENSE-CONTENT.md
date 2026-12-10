@@ -1,0 +1,27 @@
+# Learning content and illustrations
+
+The original learning texts, question/answer datasets, vocabulary and diagrams
+created for DevOps Quest in `src/**/*.json`, `public/illustrations`, and the
+project's generated mascot asset are made available by Timur Mukhtorov under
+Creative Commons Attribution 4.0 International (CC BY 4.0), to the extent the
+licensor holds applicable rights.
+
+License: https://creativecommons.org/licenses/by/4.0/
+Legal code: https://creativecommons.org/licenses/by/4.0/legalcode.en
+
+Suggested attribution: "DevOps Quest — Timur Mukhtorov and contributors;
+https://github.com/timur312S/devops-quest; CC BY 4.0."
+Indicate changes when adapting the learning materials.
+
+Application code, scripts and infrastructure configuration use the MIT license
+in LICENSE. Dependencies retain their own licenses; see
+public/THIRD_PARTY_NOTICES.txt. Source documents, third-party documentation,
+linked resources, trademarks and fonts are not relicensed by this notice.
+Local book editions in output/ and publishing/ are outside this public content
+grant and are not included in the initial public repository snapshot.
+
+AI models assisted preparation of code, text and assets. No exclusive rights
+are asserted over facts or elements not protected by applicable law. No
+university endorsement, production experience, certification or employment
+outcome is implied. Source interview transcripts and the original closed
+repository are not redistributed.

@@ -1,0 +1,80 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  week-lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build isolated Linux practice
+        run: docker build --tag quest-week:ci practice/week-one
+      - name: Check ten artifact tasks inside the image
+        run: >-
+          docker run --rm --init --network none --read-only --cap-drop ALL
+          --security-opt no-new-privileges --pids-limit 64 --memory 128m --cpus 1
+          --tmpfs /work:rw,nosuid,nodev,size=16m,mode=1777
+          --entrypoint bash quest-week:ci /opt/quest/smoke.sh
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run check
+      - run: npm audit --audit-level=high
+  infrastructure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive infra
+      - run: terraform -chdir=infra/modules/static-site init -backend=false -input=false -lockfile=readonly
+      - run: terraform -chdir=infra/modules/static-site validate
+      - run: terraform -chdir=infra/modules/static-site test
+      - run: terraform -chdir=infra/bootstrap init -backend=false -input=false -lockfile=readonly
+      - run: terraform -chdir=infra/bootstrap validate
+      - run: terraform -chdir=infra/environments/dev init -backend=false -input=false -lockfile=readonly
+      - run: terraform -chdir=infra/environments/dev validate
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build container
+        run: docker build --build-arg "APP_GIT_SHA=$GITHUB_SHA" --tag devops-quest:ci .
+      - name: Run with restricted privileges
+        run: docker run -d --name quest-check --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 256m -p 127.0.0.1:8080:8080 devops-quest:ci
+      - name: Check health and application
+        run: |
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/healthz
+          curl --fail http://127.0.0.1:8080/version.json
+      - name: Stop owned test container
+        if: always()
+        run: |
+          docker logs quest-check
+          docker rm -f quest-check

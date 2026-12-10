@@ -1,0 +1,1471 @@
+[
+  {
+    "day": 65,
+    "title": "CI, delivery и deployment",
+    "lead": "Различать проверки кода, готовность к выпуску и публикацию. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Различать проверки кода, готовность к выпуску и публикацию",
+    "prerequisite": "Предыдущие дни программы, особенно день 64. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "CI и deployment",
+        "body": [
+          "CI проверяет интеграцию изменений; deployment выбирает и запускает версию в окружении.",
+          "Build создаёт artifact; continuous delivery делает проверенный выпуск доступным для продвижения; deployment меняет runtime. Workflow может выполнять все этапы, но одно успешное job не доказывает остальные. Infrastructure plan не является сборкой образа, registry push не является применением Deployment."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Событие выбирает workflow; runner проверяет source и создаёт image. Publication сохраняет image/digest. Изменение config выбирает artifact для среды. CD применяет желаемое состояние; runtime выполняет rollout. Внешняя проверка подтверждает полезный результат.",
+          "Helm chart — набор шаблонов Kubernetes и связанных metadata; values — входная конфигурация. Rendered manifest — результат подстановки. При GitOps источник желаемого состояния находится в Git, но автоматическая синхронизация, self-heal и удаление ресурсов зависят от настроек и прав."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Не называй публикацию deployment без подтверждённого изменения runtime.",
+          "Цепочка build artifact → publish identity → release selection → runtime verification. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "CI и deployment",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 65: логика диагностики, не физическая топология. Не называй публикацию deployment без подтверждённого изменения runtime. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"buildPassed\": true, \"registryPushPassed\": true, \"runtimeChanged\": false, \"claim\": \"deployed\"}. Не называй публикацию deployment без подтверждённого изменения runtime. Проверять в реальной системе: Цепочка build artifact → publish identity → release selection → runtime verification.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 65",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 65 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 65 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Цепочка build artifact → publish identity → release selection → runtime verification. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 65 в редакторе ниже или создай его CLI-командой. Цель: Различать проверки кода, готовность к выпуску и публикацию. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Успешен Terraform apply, но frontend bundle старый. Где граница?",
+    "solution": "В локальной модели необходимые изменения: {\"claim\": \"published_only\"}. Не называй публикацию deployment без подтверждённого изменения runtime. Новое условие: Создание hosting infrastructure не заменяет загрузку/выбор новой версии приложения.",
+    "errors": [
+      "Считать push событием, которое само обновляет все Pods. Уточните конкретный CD-механизм.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Не называй публикацию deployment без подтверждённого изменения runtime."
+        ],
+        "answer": 2,
+        "why": "Build создаёт artifact; continuous delivery делает проверенный выпуск доступным для продвижения; deployment меняет runtime. Workflow может выполнять все этапы, но одно успешное job не доказывает остальные. Infrastructure plan не является сборкой образа, registry push не является применением Deployment."
+      },
+      {
+        "prompt": "Какое значение поля claim соответствует условию этого сценария?",
+        "options": [
+          "\"published_only\"",
+          "\"deployed\"",
+          "\"оставить без проверки\""
+        ],
+        "answer": 0,
+        "why": "Не называй публикацию deployment без подтверждённого изменения runtime."
+      },
+      {
+        "prompt": "Успешен Terraform apply, но frontend bundle старый. Где граница?",
+        "options": [
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Создание hosting infrastructure не заменяет загрузку/выбор новой версии приложения.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие."
+        ],
+        "answer": 1,
+        "why": "Создание hosting infrastructure не заменяет загрузку/выбор новой версии приложения."
+      },
+      {
+        "prompt": "Повторение основы. Какое право соответствует условию «только владельцу rw»?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 ограничивает обычные mode bits владельцем с rw."
+      },
+      {
+        "prompt": "Повторение основы. Как честно назвать этот опыт?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "Учебный lab не даёт чужого стажа или production-показателей."
+      }
+    ],
+    "english": {
+      "en": "How would you explain the path from commit to production?",
+      "ru": "Как объяснить путь от commit до production?",
+      "answer": "A commit triggers the relevant workflow, where a runner checks the source and builds an artifact. The pipeline publishes the image and records its identity. A configuration change selects that artifact for an environment. The deployment system applies the desired state, and the runtime starts it. I would verify each transition and finish with a real application check, not just a green workflow.",
+      "translation": "Commit запускает нужный workflow; runner проверяет source и создаёт artifact. Pipeline публикует image и записывает его identity. Изменение configuration выбирает artifact для среды. Система deployment применяет desired state, runtime запускает его. Я проверил бы каждый переход и завершил реальной проверкой приложения, а не только зелёным workflow.",
+      "logic": "Названа цепочка действий и подтверждений. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "What does the CI job hand off?",
+          "Что CI передаёт дальше?"
+        ],
+        [
+          "Who changes desired state?",
+          "Кто меняет desired state?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "source code",
+        "ru": "исходный код",
+        "example": "A commit identifies a source code version."
+      },
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "build",
+        "ru": "сборка; собирать",
+        "example": "The build creates a deployable artifact."
+      },
+      {
+        "en": "check",
+        "ru": "проверить",
+        "example": "Check whether the Pod has a node assigned."
+      },
+      {
+        "en": "failure",
+        "ru": "сбой, отказ",
+        "example": "A dependency failure can affect several services."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 66,
+    "title": "GitHub Actions: event, job, runner и step",
+    "lead": "Объяснить, кто выполняет шаг и что его запускает. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Объяснить, кто выполняет шаг и что его запускает",
+    "prerequisite": "Предыдущие дни программы, особенно день 65. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "runner",
+        "body": [
+          "Runner — машина/среда, исполняющая steps job после подходящего event и условий.",
+          "Event выбирает workflow; if/paths/branch conditions могут пропустить job. Steps одного job выполняются по порядку с его окружением; разные jobs требуют dependencies/artifacts для связи. Shell на runner, reusable action и remote runtime не следует смешивать. Permissions workflow ограничиваются нужными действиями."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Проверьте event, branch/path filters, расположение workflow, permissions и условия jobs. Job в очереди runner — другой симптом, чем отсутствие run. Не ищите Docker error, если job ещё не исполнялась.",
+          "Continuous Integration (CI), непрерывная интеграция, проверяет совместимость изменений через автоматизированные сборки и тесты. Continuous Delivery означает готовность доставить проверенное изменение с предусмотренным решением о выпуске; Continuous Deployment — автоматическое продвижение в production согласно процессу. Названия практик не заменяют описания конкретных gates."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Пропуск по условию не является доказательством поломки runner.",
+          "Event/условия/dependencies и фактические logs нужного job. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "runner",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 66: логика диагностики, не физическая топология. Пропуск по условию не является доказательством поломки runner. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"event\": \"pull_request\", \"allowedEvent\": \"push\", \"jobRan\": false, \"diagnosis\": \"runner_broken\"}. Пропуск по условию не является доказательством поломки runner. Проверять в реальной системе: Event/условия/dependencies и фактические logs нужного job.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 66",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 66 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 66 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Event/условия/dependencies и фактические logs нужного job. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 66 в редакторе ниже или создай его CLI-командой. Цель: Объяснить, кто выполняет шаг и что его запускает. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Файл создан в job A, job B его не видит. Почему?",
+    "solution": "В локальной модели необходимые изменения: {\"diagnosis\": \"event_condition_mismatch\"}. Пропуск по условию не является доказательством поломки runner. Новое условие: Разные jobs не обязаны делить filesystem; передай artifact или другой явный контракт.",
+    "errors": [
+      "Исправлять Dockerfile при отсутствии workflow run. Такой файл ещё не исполнялся.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Пропуск по условию не является доказательством поломки runner.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора."
+        ],
+        "answer": 0,
+        "why": "Event выбирает workflow; if/paths/branch conditions могут пропустить job. Steps одного job выполняются по порядку с его окружением; разные jobs требуют dependencies/artifacts для связи. Shell на runner, reusable action и remote runtime не следует смешивать. Permissions workflow ограничиваются нужными действиями."
+      },
+      {
+        "prompt": "Какое значение поля diagnosis соответствует условию этого сценария?",
+        "options": [
+          "\"оставить без проверки\"",
+          "\"event_condition_mismatch\"",
+          "\"runner_broken\""
+        ],
+        "answer": 1,
+        "why": "Пропуск по условию не является доказательством поломки runner."
+      },
+      {
+        "prompt": "Файл создан в job A, job B его не видит. Почему?",
+        "options": [
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Разные jobs не обязаны делить filesystem; передай artifact или другой явный контракт."
+        ],
+        "answer": 2,
+        "why": "Разные jobs не обязаны делить filesystem; передай artifact или другой явный контракт."
+      },
+      {
+        "prompt": "Повторение основы. Что является проверкой функции worker?",
+        "options": [
+          "Только сохранённый config",
+          "Только успешный chmod",
+          "Новое ожидаемое действие, связанное с запуском"
+        ],
+        "answer": 2,
+        "why": "Изменение настройки ещё не равно выполнению функции."
+      },
+      {
+        "prompt": "Повторение основы. Непустой heartbeat от вчера уже есть. Новая попытка успешна?",
+        "options": [
+          "Это ещё не доказано: нужна свежая проверка",
+          "Да, всегда",
+          "Да, если файл зелёный"
+        ],
+        "answer": 0,
+        "why": "Существование артефакта и наблюдение текущей попытки различаются."
+      }
+    ],
+    "english": {
+      "en": "A workflow did not run. What would you check?",
+      "ru": "Workflow не запустился. Что проверить?",
+      "answer": "I would first check whether the expected event produced a workflow run. Then I would inspect branch and path filters, workflow conditions, and permissions. If a run exists but the job is queued, I would check runner labels, availability, and capacity. I would separate a trigger problem from a job execution failure before looking at build commands.",
+      "translation": "Сначала я проверил бы, создало ли ожидаемое событие workflow run. Затем branch/path filters, условия workflow и permissions. Если run есть, но job ждёт, проверил бы runner labels, доступность и capacity. Разделил бы trigger и выполнение job до изучения build-команд.",
+      "logic": "Первое наблюдение отделяет разные стадии отказа. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Did the event match the branch filter?",
+          "Совпало ли событие с branch filter?"
+        ],
+        [
+          "Is the job skipped or queued?",
+          "Job skipped или queued?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "source code",
+        "ru": "исходный код",
+        "example": "A commit identifies a source code version."
+      },
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "build",
+        "ru": "сборка; собирать",
+        "example": "The build creates a deployable artifact."
+      },
+      {
+        "en": "check",
+        "ru": "проверить",
+        "example": "Check whether the Pod has a node assigned."
+      },
+      {
+        "en": "failure",
+        "ru": "сбой, отказ",
+        "example": "A dependency failure can affect several services."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 67,
+    "title": "Tests, cache, artifacts и supply chain",
+    "lead": "Разделять ускоряющий cache и передаваемый результат сборки. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Разделять ускоряющий cache и передаваемый результат сборки",
+    "prerequisite": "Предыдущие дни программы, особенно день 66. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "cache и artifact",
+        "body": [
+          "Cache ускоряет повторное использование, artifact передаёт конкретный результат работы.",
+          "Cache key и dependency lock влияют на корректность повторной сборки. Нельзя выбирать release только из непроверенного cache. Artifact должен иметь происхождение, контроль идентичности и повторную проверку нужного контракта. Actions/dependencies также часть supply chain; pinned references упрощают review."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Gate — условие перехода к следующей стадии. Unit test, проверка конфигурации, scan, интеграционная проверка и approval дают разные свидетельства. Approval без доступного diff/результатов не превращается в содержательную проверку.",
+          "Runner — среда, исполняющая job workflow. Registry принимает image, configuration repository выбирает desired version, Argo CD синхронизирует описания ресурсов с cluster, а runtime скачивает и запускает образ. Это отдельные identities и этапы."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Доставляй проверенный результат, а не случайное ускоряющее содержимое.",
+          "Связь artifact с commit/build и контроль содержимого перед publish. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "cache и artifact",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 67: логика диагностики, не физическая топология. Доставляй проверенный результат, а не случайное ускоряющее содержимое. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"releaseInput\": \"unverified_cache\", \"testedArtifact\": \"build-42\", \"provenanceChecked\": false}. Доставляй проверенный результат, а не случайное ускоряющее содержимое. Проверять в реальной системе: Связь artifact с commit/build и контроль содержимого перед publish.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 67",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 67 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 67 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Связь artifact с commit/build и контроль содержимого перед publish. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 67 в редакторе ниже или создай его CLI-командой. Цель: Разделять ускоряющий cache и передаваемый результат сборки. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Cache hit есть, tests не запускались. Что подтверждено?",
+    "solution": "В локальной модели необходимые изменения: {\"releaseInput\": \"build-42\", \"provenanceChecked\": true}. Доставляй проверенный результат, а не случайное ускоряющее содержимое. Новое условие: Только получение cache согласно условиям; проверка текущего изменения не доказана.",
+    "errors": [
+      "Добавлять approval только ради галочки. Reviewer должен понимать, какой риск и artifact он одобряет.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Доставляй проверенный результат, а не случайное ускоряющее содержимое.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки."
+        ],
+        "answer": 1,
+        "why": "Cache key и dependency lock влияют на корректность повторной сборки. Нельзя выбирать release только из непроверенного cache. Artifact должен иметь происхождение, контроль идентичности и повторную проверку нужного контракта. Actions/dependencies также часть supply chain; pinned references упрощают review."
+      },
+      {
+        "prompt": "Какое значение поля releaseInput соответствует условию этого сценария?",
+        "options": [
+          "\"unverified_cache\"",
+          "\"оставить без проверки\"",
+          "\"build-42\""
+        ],
+        "answer": 2,
+        "why": "Доставляй проверенный результат, а не случайное ускоряющее содержимое."
+      },
+      {
+        "prompt": "Cache hit есть, tests не запускались. Что подтверждено?",
+        "options": [
+          "Только получение cache согласно условиям; проверка текущего изменения не доказана.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия."
+        ],
+        "answer": 0,
+        "why": "Только получение cache согласно условиям; проверка текущего изменения не доказана."
+      },
+      {
+        "prompt": "Повторение основы. Как честно назвать этот опыт?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "Учебный lab не даёт чужого стажа или production-показателей."
+      },
+      {
+        "prompt": "Повторение основы. После chmod появилась новая ошибка invalid interval. Что это значит?",
+        "options": [
+          "Первая правка не могла иметь смысла",
+          "Обнаружено следующее условие отказа",
+          "Нужно немедленно поставить 777"
+        ],
+        "answer": 1,
+        "why": "Последовательное устранение условий может раскрывать следующий отказ."
+      }
+    ],
+    "english": {
+      "en": "What checks would you require before a release?",
+      "ru": "Какие проверки нужны до выпуска?",
+      "answer": "I would choose checks based on the change and its failure risks. They may include unit and integration tests, configuration validation, artifact checks, and a controlled environment test. Reviewers should see the exact change and evidence. I would also define post-release checks and stop conditions, because pre-release success cannot cover every production dependency.",
+      "translation": "Я выбрал бы проверки по изменению и рискам отказа: unit/integration tests, validation configuration, artifact checks и испытание в контролируемой среде. Reviewers должны видеть точное изменение и подтверждения. Также определил бы post-release checks и условия остановки: успешные предварительные тесты не охватывают каждую production-зависимость.",
+      "logic": "Каждый gate связан с классом риска. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Which check catches a bad Service selector?",
+          "Что ловит неверный Service selector?"
+        ],
+        [
+          "Can two releases race?",
+          "Могут два релиза конфликтовать?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "source code",
+        "ru": "исходный код",
+        "example": "A commit identifies a source code version."
+      },
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "build",
+        "ru": "сборка; собирать",
+        "example": "The build creates a deployable artifact."
+      },
+      {
+        "en": "check",
+        "ru": "проверить",
+        "example": "Check whether the Pod has a node assigned."
+      },
+      {
+        "en": "failure",
+        "ru": "сбой, отказ",
+        "example": "A dependency failure can affect several services."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 68,
+    "title": "OIDC и identities pipeline",
+    "lead": "Различать runner role, node role и workload identity. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Различать runner role, node role и workload identity",
+    "prerequisite": "Предыдущие дни программы, особенно день 67. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "OIDC trust",
+        "body": [
+          "OIDC token сообщает identity claims; STS role session выдаётся только при подходящем trust.",
+          "GitHub runner получает identity token; AWS проверяет issuer/audience/subject и условия trust, затем role permissions ограничивают actions/resources. Node pull и app S3 call обычно используют другие identities. Успех push не проверяет их доступ. Никогда не исправляй узкий отказ публикацией постоянного AWS key в workflow."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "OpenID Connect (OIDC) позволяет workflow получить identity token. AWS Security Token Service (STS) проверяет доверие и выдаёт временные credentials роли. Trust policy ограничивает допустимые claims, а permissions policy роли — действия после получения credentials.",
+          "Secret — чувствительное значение, дающее доступ или защищающее данные. Хранение, доставка, использование, логирование и ротация составляют один lifecycle. Base64 — способ кодирования, а не шифрование. Encryption at rest — шифрование хранения — не предотвращает чтение разрешённой identity."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Ограничи допустимую identity и последующие действия; trust и permissions решают разные вопросы.",
+          "Матрица runner/node/workload actions и фактические claims без credential dump. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "OIDC trust",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 68: логика диагностики, не физическая топология. Ограничи допустимую identity и последующие действия; trust и permissions решают разные вопросы. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"aud\": \"wrong\", \"requiredAud\": \"sts.amazonaws.com\", \"subjectScope\": \"any_repository\", \"rolePolicy\": \"admin\"}. Ограничи допустимую identity и последующие действия; trust и permissions решают разные вопросы. Проверять в реальной системе: Матрица runner/node/workload actions и фактические claims без credential dump.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 68",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 68 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 68 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Матрица runner/node/workload actions и фактические claims без credential dump. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 68 в редакторе ниже или создай его CLI-командой. Цель: Различать runner role, node role и workload identity. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Role assumed, ECR push успешен, Pod не может pull. Проверен ли node/runtime доступ?",
+    "solution": "В локальной модели необходимые изменения: {\"aud\": \"sts.amazonaws.com\", \"subjectScope\": \"specific_repo_environment\", \"rolePolicy\": \"required_actions_only\"}. Ограничи допустимую identity и последующие действия; trust и permissions решают разные вопросы. Новое условие: Нет: исследуй конкретный runtime principal, сеть и repository permissions отдельно от runner.",
+    "errors": [
+      "Разрешить assume role любому repository без проверки subject. Утрачивается граница доверенного запуска.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Ограничи допустимую identity и последующие действия; trust и permissions решают разные вопросы."
+        ],
+        "answer": 2,
+        "why": "GitHub runner получает identity token; AWS проверяет issuer/audience/subject и условия trust, затем role permissions ограничивают actions/resources. Node pull и app S3 call обычно используют другие identities. Успех push не проверяет их доступ. Никогда не исправляй узкий отказ публикацией постоянного AWS key в workflow."
+      },
+      {
+        "prompt": "Какое значение поля aud соответствует условию этого сценария?",
+        "options": [
+          "\"sts.amazonaws.com\"",
+          "\"wrong\"",
+          "\"оставить без проверки\""
+        ],
+        "answer": 0,
+        "why": "Ограничи допустимую identity и последующие действия; trust и permissions решают разные вопросы."
+      },
+      {
+        "prompt": "Role assumed, ECR push успешен, Pod не может pull. Проверен ли node/runtime доступ?",
+        "options": [
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Нет: исследуй конкретный runtime principal, сеть и repository permissions отдельно от runner.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие."
+        ],
+        "answer": 1,
+        "why": "Нет: исследуй конкретный runtime principal, сеть и repository permissions отдельно от runner."
+      },
+      {
+        "prompt": "Повторение основы. Непустой heartbeat от вчера уже есть. Новая попытка успешна?",
+        "options": [
+          "Это ещё не доказано: нужна свежая проверка",
+          "Да, всегда",
+          "Да, если файл зелёный"
+        ],
+        "answer": 0,
+        "why": "Существование артефакта и наблюдение текущей попытки различаются."
+      },
+      {
+        "prompt": "Повторение основы. Какое право соответствует условию «только владельцу rw»?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 ограничивает обычные mode bits владельцем с rw."
+      }
+    ],
+    "english": {
+      "en": "How does GitHub Actions access AWS without long-lived access keys?",
+      "ru": "Как GitHub Actions получает AWS-доступ без постоянных access keys?",
+      "answer": "The workflow can request an OIDC identity token and exchange it through AWS STS for temporary role credentials. The role trust policy should restrict which repository, branch, or environment may assume it, using the relevant claims. The role permissions then define allowed AWS actions. The workflow’s id-token permission only enables token issuance; it does not grant AWS administrator access.",
+      "translation": "Workflow может запросить OIDC identity token и обменять его через AWS STS на временные credentials роли. Trust policy должна ограничивать repository, branch или environment через нужные claims. Permissions роли задают разрешённые AWS-действия. Workflow permission id-token лишь разрешает выдачу токена и не предоставляет AWS administrator access.",
+      "logic": "Разделены право получить token, доверие и последующая authorization. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "What do aud and sub check?",
+          "Что проверяют aud и sub?"
+        ],
+        [
+          "Does environment use the same subject format as a branch?",
+          "Одинаков ли subject для environment и branch?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "token",
+        "ru": "токен",
+        "example": "The token has a limited lifetime."
+      },
+      {
+        "en": "claim",
+        "ru": "утверждение в токене",
+        "example": "The trust policy checks a token claim."
+      },
+      {
+        "en": "identity",
+        "ru": "кто выполняет действие",
+        "example": "First, identify the caller identity."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "credential",
+        "ru": "данные для подтверждения identity",
+        "example": "Use a temporary credential where possible."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+      "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html",
+      "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html",
+      "https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html",
+      "https://kubernetes.io/docs/concepts/configuration/secret/",
+      "https://docs.aws.amazon.com/eks/latest/userguide/access-policy-permissions.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/create-node-role.html",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 69,
+    "title": "Сборка, scan и публикация в ECR",
+    "lead": "Подтвердить идентичность проверенного и опубликованного образа. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Подтвердить идентичность проверенного и опубликованного образа",
+    "prerequisite": "Предыдущие дни программы, особенно день 68. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "ECR publication",
+        "body": [
+          "ECR registry хранит образы; push публикует artifact, не развёртывает приложение.",
+          "Убедись, что scan/tests относятся к тому же digest, который публикуется и выбирается release. Tag может измениться. Сроки scan и содержание отчёта важны; «скан был зелёный когда-то» не доказывает свойства нового образа. Не путай identity push с identity pull."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Registry хранит artifact. Успех push подтверждает действия публикующей identity и доступ к нужному repository в этот момент. Он не меняет Deployment, не доказывает права node на pull и не проверяет работоспособность приложения.",
+          "Amazon Web Services (AWS) предоставляет управляемые сервисы с разными границами ответственности. Virtual Private Cloud (VPC) задаёт логически выделенную сеть. Availability Zone (AZ) — зона доступности внутри региона. Размещение по AZ уменьшает некоторые общие риски, но не создаёт автоматически отказоустойчивое приложение."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Одинаковое обозначение digest в модели связывает проверку и доставку; это не настоящий registry ID.",
+          "Commit → build record → scan result → published/selected digest. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "ECR publication",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 69: логика диагностики, не физическая топология. Одинаковое обозначение digest в модели связывает проверку и доставку; это не настоящий registry ID. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"scanned\": \"sha256:training-a\", \"pushed\": \"sha256:training-b\", \"selected\": \"latest\"}. Одинаковое обозначение digest в модели связывает проверку и доставку; это не настоящий registry ID. Проверять в реальной системе: Commit → build record → scan result → published/selected digest.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 69",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 69 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 69 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Commit → build record → scan result → published/selected digest. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 69 в редакторе ниже или создай его CLI-командой. Цель: Подтвердить идентичность проверенного и опубликованного образа. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Push прошёл, но Deployment image всё ещё прежний. Что выполнено?",
+    "solution": "В локальной модели необходимые изменения: {\"pushed\": \"sha256:training-a\", \"selected\": \"sha256:training-a\"}. Одинаковое обозначение digest в модели связывает проверку и доставку; это не настоящий registry ID. Новое условие: Только публикация artifact; нужно проверить выбор CD-конфигурации и runtime.",
+    "errors": [
+      "«Push прошёл, значит релиз доставлен». Назовите следующий исполнитель и его вход.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Одинаковое обозначение digest в модели связывает проверку и доставку; это не настоящий registry ID.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора."
+        ],
+        "answer": 0,
+        "why": "Убедись, что scan/tests относятся к тому же digest, который публикуется и выбирается release. Tag может измениться. Сроки scan и содержание отчёта важны; «скан был зелёный когда-то» не доказывает свойства нового образа. Не путай identity push с identity pull."
+      },
+      {
+        "prompt": "Какое значение поля pushed соответствует условию этого сценария?",
+        "options": [
+          "\"оставить без проверки\"",
+          "\"sha256:training-a\"",
+          "\"sha256:training-b\""
+        ],
+        "answer": 1,
+        "why": "Одинаковое обозначение digest в модели связывает проверку и доставку; это не настоящий registry ID."
+      },
+      {
+        "prompt": "Push прошёл, но Deployment image всё ещё прежний. Что выполнено?",
+        "options": [
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Только публикация artifact; нужно проверить выбор CD-конфигурации и runtime."
+        ],
+        "answer": 2,
+        "why": "Только публикация artifact; нужно проверить выбор CD-конфигурации и runtime."
+      },
+      {
+        "prompt": "Повторение основы. После chmod появилась новая ошибка invalid interval. Что это значит?",
+        "options": [
+          "Первая правка не могла иметь смысла",
+          "Обнаружено следующее условие отказа",
+          "Нужно немедленно поставить 777"
+        ],
+        "answer": 1,
+        "why": "Последовательное устранение условий может раскрывать следующий отказ."
+      },
+      {
+        "prompt": "Повторение основы. Что является проверкой функции worker?",
+        "options": [
+          "Только сохранённый config",
+          "Только успешный chmod",
+          "Новое ожидаемое действие, связанное с запуском"
+        ],
+        "answer": 2,
+        "why": "Изменение настройки ещё не равно выполнению функции."
+      }
+    ],
+    "english": {
+      "en": "What does successfully pushing an image to ECR prove?",
+      "ru": "Что доказывает успешный push образа в ECR?",
+      "answer": "It proves that the publishing process could upload that artifact to the target repository. It does not prove that the deployment configuration changed or that the runtime can pull the image. I would record the digest, update the desired version through the delivery process, and verify the rollout and application behavior separately.",
+      "translation": "Это подтверждает, что процесс публикации смог загрузить артефакт в целевой repository. Это не доказывает смену deployment-конфигурации или возможность runtime скачать образ. Я сохранил бы digest, изменил желаемую версию через процесс доставки и отдельно проверил rollout и поведение приложения.",
+      "logic": "Три независимых результата не смешиваются. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Who pulls the image?",
+          "Кто скачивает image?"
+        ],
+        [
+          "What should be recorded?",
+          "Что записать после публикации?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "token",
+        "ru": "токен",
+        "example": "The token has a limited lifetime."
+      },
+      {
+        "en": "claim",
+        "ru": "утверждение в токене",
+        "example": "The trust policy checks a token claim."
+      },
+      {
+        "en": "identity",
+        "ru": "кто выполняет действие",
+        "example": "First, identify the caller identity."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "credential",
+        "ru": "данные для подтверждения identity",
+        "example": "Use a temporary credential where possible."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 70,
+    "title": "Dev, Staging и Production",
+    "lead": "Объяснить продвижение одной версии и условия допуска. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Объяснить продвижение одной версии и условия допуска",
+    "prerequisite": "Предыдущие дни программы, особенно день 69. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "promotion",
+        "body": [
+          "Promotion продвигает выбранный artifact между окружениями с нужными условиями допуска.",
+          "Dev, Staging и Production могут различаться runtime config и данными, но проверенный image желательно сохранять по identity. Пересборка в Production создаёт новый artifact, требующий своей цепочки проверки. Approval — контролируемая точка решения, а не автоматическое доказательство качества."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Promotion — продвижение уже выбранного artifact. Различия окружений обычно выносят в runtime configuration. Если пересборка оправдана, это новый artifact с новой цепочкой проверок, а не автоматически тот же проверенный релиз.",
+          "Runner — среда, исполняющая job workflow. Registry принимает image, configuration repository выбирает desired version, Argo CD синхронизирует описания ресурсов с cluster, а runtime скачивает и запускает образ. Это отдельные identities и этапы."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Продвигай именно проверенный artifact, отделяя окружение от содержимого image.",
+          "Gate policy, выбранный digest и сквозная проверка после promotion. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "promotion",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 70: логика диагностики, не физическая топология. Продвигай именно проверенный artifact, отделяя окружение от содержимого image. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"stagingDigest\": \"sha256:training-a\", \"productionAction\": \"rebuild_latest\", \"prodDigest\": \"unknown\"}. Продвигай именно проверенный artifact, отделяя окружение от содержимого image. Проверять в реальной системе: Gate policy, выбранный digest и сквозная проверка после promotion.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 70",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 70 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 70 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Gate policy, выбранный digest и сквозная проверка после promotion. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 70 в редакторе ниже или создай его CLI-командой. Цель: Объяснить продвижение одной версии и условия допуска. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "В Production иная secret version. Нужно ли менять image ради этого?",
+    "solution": "В локальной модели необходимые изменения: {\"productionAction\": \"promote_same_digest\", \"prodDigest\": \"sha256:training-a\"}. Продвигай именно проверенный artifact, отделяя окружение от содержимого image. Новое условие: Обычно runtime configuration отделяют; проверить совместимость и секретный доступ в конкретной среде.",
+    "errors": [
+      "Вшивать production secret в пересобираемый image. Отделите secret delivery от содержимого artifact.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Продвигай именно проверенный artifact, отделяя окружение от содержимого image.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки."
+        ],
+        "answer": 1,
+        "why": "Dev, Staging и Production могут различаться runtime config и данными, но проверенный image желательно сохранять по identity. Пересборка в Production создаёт новый artifact, требующий своей цепочки проверки. Approval — контролируемая точка решения, а не автоматическое доказательство качества."
+      },
+      {
+        "prompt": "Какое значение поля productionAction соответствует условию этого сценария?",
+        "options": [
+          "\"rebuild_latest\"",
+          "\"оставить без проверки\"",
+          "\"promote_same_digest\""
+        ],
+        "answer": 2,
+        "why": "Продвигай именно проверенный artifact, отделяя окружение от содержимого image."
+      },
+      {
+        "prompt": "В Production иная secret version. Нужно ли менять image ради этого?",
+        "options": [
+          "Обычно runtime configuration отделяют; проверить совместимость и секретный доступ в конкретной среде.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия."
+        ],
+        "answer": 0,
+        "why": "Обычно runtime configuration отделяют; проверить совместимость и секретный доступ в конкретной среде."
+      },
+      {
+        "prompt": "Повторение основы. Какое право соответствует условию «только владельцу rw»?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 ограничивает обычные mode bits владельцем с rw."
+      },
+      {
+        "prompt": "Повторение основы. Как честно назвать этот опыт?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "Учебный lab не даёт чужого стажа или production-показателей."
+      }
+    ],
+    "english": {
+      "en": "Would you rebuild the image for staging and production?",
+      "ru": "Нужно ли пересобирать image для staging и production?",
+      "answer": "I would normally promote the same tested artifact and change environment-specific configuration separately. Rebuilding can introduce different dependencies or base images, even from the same source commit. I would record the artifact identity and verify the configuration for each environment. If a rebuild is required, I would treat it as a new artifact and repeat the relevant checks.",
+      "translation": "Обычно я продвигал бы один проверенный artifact, меняя configuration среды отдельно. Пересборка может принести другие dependencies или base images даже из одного commit. Я записал бы identity artifact и проверил configuration каждой среды. Если пересборка нужна, считал бы результат новым artifact и повторил подходящие проверки.",
+      "logic": "Проверенное содержимое сохраняется без обещания одинакового окружения. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "What changes between environments?",
+          "Что меняется между средами?"
+        ],
+        [
+          "Does the same image guarantee the same behavior?",
+          "Гарантирует ли один image одинаковое поведение?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "configuration",
+        "ru": "конфигурация, настройки",
+        "example": "The configuration selects the image version."
+      },
+      {
+        "en": "deploy",
+        "ru": "развернуть",
+        "example": "Deploy the reviewed version to the test environment."
+      },
+      {
+        "en": "rollout",
+        "ru": "процесс выпуска версии",
+        "example": "Watch errors during the rollout."
+      },
+      {
+        "en": "rollback",
+        "ru": "возврат к предыдущей версии",
+        "example": "Check data compatibility before a rollback."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 71,
+    "title": "Deployment и rollback",
+    "lead": "Проверять новую версию и восстановление прежнего поведения. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Проверять новую версию и восстановление прежнего поведения",
+    "prerequisite": "Предыдущие дни программы, особенно день 70. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "rollback",
+        "body": [
+          "Rollback возвращает выбранное прежнее поведение приложения, если контракт данных позволяет.",
+          "Нужны конкретная предыдущая версия, критерий остановки и проверка после возврата. Подмена tag без фиксации digest затрудняет повторение. Schema changes и внешние side effects могут не отменяться возвратом image. Сначала проверить совместимость rollback и данные, а не обещать «одна кнопка решает всё»."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Rollback выбирает прежнее приложение, но не отменяет уже выполненные изменения данных. Expand-and-contract — постепенное изменение контракта: сначала совместимое расширение, затем перенос использования и только позже удаление старого.",
+          "Helm chart — набор шаблонов Kubernetes и связанных metadata; values — входная конфигурация. Rendered manifest — результат подстановки. При GitOps источник желаемого состояния находится в Git, но автоматическая синхронизация, self-heal и удаление ресурсов зависят от настроек и прав."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Несовместимая схема — отдельный риск; простой возврат image может ухудшить состояние.",
+          "Фактическая старая версия и ожидаемая операция с совместимыми данными. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "rollback",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 71: логика диагностики, не физическая топология. Несовместимая схема — отдельный риск; простой возврат image может ухудшить состояние. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"oldVersion\": \"v1\", \"schemaCompatible\": false, \"decision\": \"rollback_without_review\"}. Несовместимая схема — отдельный риск; простой возврат image может ухудшить состояние. Проверять в реальной системе: Фактическая старая версия и ожидаемая операция с совместимыми данными.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 71",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 71 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 71 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Фактическая старая версия и ожидаемая операция с совместимыми данными. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 71 в редакторе ниже или создай его CLI-командой. Цель: Проверять новую версию и восстановление прежнего поведения. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "После rollback health зелёный, но записи читаются неверно. Достаточно ли health?",
+    "solution": "В локальной модели необходимые изменения: {\"decision\": \"reconcile_schema_and_plan_recovery\"}. Несовместимая схема — отдельный риск; простой возврат image может ухудшить состояние. Новое условие: Нет: проверить пользовательскую функцию и данные, затем оценить компенсацию/restore по процедуре.",
+    "errors": [
+      "«Старый image всегда безопасен». Сначала проверьте контракт с текущими данными.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Несовместимая схема — отдельный риск; простой возврат image может ухудшить состояние."
+        ],
+        "answer": 2,
+        "why": "Нужны конкретная предыдущая версия, критерий остановки и проверка после возврата. Подмена tag без фиксации digest затрудняет повторение. Schema changes и внешние side effects могут не отменяться возвратом image. Сначала проверить совместимость rollback и данные, а не обещать «одна кнопка решает всё»."
+      },
+      {
+        "prompt": "Какое значение поля decision соответствует условию этого сценария?",
+        "options": [
+          "\"reconcile_schema_and_plan_recovery\"",
+          "\"rollback_without_review\"",
+          "\"оставить без проверки\""
+        ],
+        "answer": 0,
+        "why": "Несовместимая схема — отдельный риск; простой возврат image может ухудшить состояние."
+      },
+      {
+        "prompt": "После rollback health зелёный, но записи читаются неверно. Достаточно ли health?",
+        "options": [
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Нет: проверить пользовательскую функцию и данные, затем оценить компенсацию/restore по процедуре.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие."
+        ],
+        "answer": 1,
+        "why": "Нет: проверить пользовательскую функцию и данные, затем оценить компенсацию/restore по процедуре."
+      },
+      {
+        "prompt": "Повторение основы. Что является проверкой функции worker?",
+        "options": [
+          "Только сохранённый config",
+          "Только успешный chmod",
+          "Новое ожидаемое действие, связанное с запуском"
+        ],
+        "answer": 2,
+        "why": "Изменение настройки ещё не равно выполнению функции."
+      },
+      {
+        "prompt": "Повторение основы. Непустой heartbeat от вчера уже есть. Новая попытка успешна?",
+        "options": [
+          "Это ещё не доказано: нужна свежая проверка",
+          "Да, всегда",
+          "Да, если файл зелёный"
+        ],
+        "answer": 0,
+        "why": "Существование артефакта и наблюдение текущей попытки различаются."
+      }
+    ],
+    "english": {
+      "en": "When is rolling back the application unsafe?",
+      "ru": "Когда rollback приложения может быть небезопасен?",
+      "answer": "Rollback can be unsafe when the old application is incompatible with the current schema or when the release already caused irreversible external effects. I would check data compatibility before selecting the previous image. For migrations, I would prefer staged, backward-compatible changes where possible. The recovery plan may require a forward fix or a separate data procedure instead of a simple image rollback.",
+      "translation": "Rollback небезопасен, когда прежнее приложение несовместимо с текущей схемой или релиз уже вызвал необратимые внешние эффекты. Перед выбором старого image я проверил бы совместимость данных. Для миграций предпочёл бы постепенные обратно совместимые изменения, где возможно. Восстановление может требовать forward fix или отдельной data-процедуры вместо простого возврата image.",
+      "logic": "Возврат кода не выдаётся за транзакционный rollback всей системы. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "What would expand-and-contract change?",
+          "Что даёт expand-and-contract?"
+        ],
+        [
+          "Would restoring a database lose new writes?",
+          "Может restore базы потерять новые записи?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "configuration",
+        "ru": "конфигурация, настройки",
+        "example": "The configuration selects the image version."
+      },
+      {
+        "en": "deploy",
+        "ru": "развернуть",
+        "example": "Deploy the reviewed version to the test environment."
+      },
+      {
+        "en": "rollout",
+        "ru": "процесс выпуска версии",
+        "example": "Watch errors during the rollout."
+      },
+      {
+        "en": "rollback",
+        "ru": "возврат к предыдущей версии",
+        "example": "Check data compatibility before a rollback."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 72,
+    "title": "Практикум CI/CD",
+    "lead": "Найти границу между build, publish, deploy и runtime failure. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Найти границу между build, publish, deploy и runtime failure",
+    "prerequisite": "Предыдущие дни программы, особенно день 71. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "handoff",
+        "body": [
+          "Handoff передаёт контекст, доказательства и следующий проверяемый шаг другому инженеру.",
+          "Раздели build failure, publish failure, CD selection, rollout и runtime. Сохрани commit/digest, время, affected environment и последний успешный этап. Не включай секреты в журнал передачи. Гипотеза должна иметь наблюдение, которое способно её опровергнуть."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Сначала подтвердите ожидаемый artifact. Затем последовательно config selection, CD source/sync, rollout и фактический image ID. Кэш клиента или routing возможны, но только после подтверждения того, что новая версия действительно запущена.",
+          "Continuous Integration (CI), непрерывная интеграция, проверяет совместимость изменений через автоматизированные сборки и тесты. Continuous Delivery означает готовность доставить проверенное изменение с предусмотренным решением о выпуске; Continuous Deployment — автоматическое продвижение в production согласно процессу. Названия практик не заменяют описания конкретных gates."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "После успешной публикации проверяй выбор и доставку версии, а не начинай со случайной пересборки.",
+          "Краткий handoff с фактами, гипотезой и безопасным следующим шагом. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "handoff",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 72: логика диагностики, не физическая топология. После успешной публикации проверяй выбор и доставку версии, а не начинай со случайной пересборки. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"build\": \"passed\", \"publish\": \"passed\", \"desiredDigest\": \"a\", \"runningDigest\": \"old\", \"investigation\": \"recompile\"}. После успешной публикации проверяй выбор и доставку версии, а не начинай со случайной пересборки. Проверять в реальной системе: Краткий handoff с фактами, гипотезой и безопасным следующим шагом.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 72",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 72 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 72 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Краткий handoff с фактами, гипотезой и безопасным следующим шагом. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 72 в редакторе ниже или создай его CLI-командой. Цель: Найти границу между build, publish, deploy и runtime failure. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Нужный digest уже запущен, ошибка только у части клиентов. Где искать дальше?",
+    "solution": "В локальной модели необходимые изменения: {\"investigation\": \"inspect_cd_selection_and_rollout\"}. После успешной публикации проверяй выбор и доставку версии, а не начинай со случайной пересборки. Новое условие: После подтверждения artifact исследовать routing, cache, rollout распределение и конкретный клиентский путь.",
+    "errors": [
+      "Обновить браузер и объявить cache виновным без сравнения runtime image.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "После успешной публикации проверяй выбор и доставку версии, а не начинай со случайной пересборки.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора."
+        ],
+        "answer": 0,
+        "why": "Раздели build failure, publish failure, CD selection, rollout и runtime. Сохрани commit/digest, время, affected environment и последний успешный этап. Не включай секреты в журнал передачи. Гипотеза должна иметь наблюдение, которое способно её опровергнуть."
+      },
+      {
+        "prompt": "Какое значение поля investigation соответствует условию этого сценария?",
+        "options": [
+          "\"оставить без проверки\"",
+          "\"inspect_cd_selection_and_rollout\"",
+          "\"recompile\""
+        ],
+        "answer": 1,
+        "why": "После успешной публикации проверяй выбор и доставку версии, а не начинай со случайной пересборки."
+      },
+      {
+        "prompt": "Нужный digest уже запущен, ошибка только у части клиентов. Где искать дальше?",
+        "options": [
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "После подтверждения artifact исследовать routing, cache, rollout распределение и конкретный клиентский путь."
+        ],
+        "answer": 2,
+        "why": "После подтверждения artifact исследовать routing, cache, rollout распределение и конкретный клиентский путь."
+      },
+      {
+        "prompt": "Повторение основы. Как честно назвать этот опыт?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "Учебный lab не даёт чужого стажа или production-показателей."
+      },
+      {
+        "prompt": "Повторение основы. После chmod появилась новая ошибка invalid interval. Что это значит?",
+        "options": [
+          "Первая правка не могла иметь смысла",
+          "Обнаружено следующее условие отказа",
+          "Нужно немедленно поставить 777"
+        ],
+        "answer": 1,
+        "why": "Последовательное устранение условий может раскрывать следующий отказ."
+      }
+    ],
+    "english": {
+      "en": "The build passed, but users still see the old version. What next?",
+      "ru": "Build успешен, но пользователи видят старую версию. Что дальше?",
+      "answer": "I would identify the artifact the build published and compare it with the version selected for the environment. If the configuration is correct, I would check the CD source and sync result, then rollout status and the running image. Once the new version is confirmed there, I would inspect routing and caching. I would not assume that a successful build included deployment.",
+      "translation": "Я определил бы artifact сборки и сравнил с версией, выбранной для среды. Если configuration верна, проверил бы CD source/sync, rollout и running image. Когда запуск новой версии подтверждён, изучил бы routing и caching. Не предполагал бы, что успешный build включал deployment.",
+      "logic": "Проверки идут по причинному пути и не начинаются со случайного restart. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "What if Git already has the right digest?",
+          "Что если в Git правильный digest?"
+        ],
+        [
+          "What if only some users see it?",
+          "Что если различие только у части пользователей?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "source code",
+        "ru": "исходный код",
+        "example": "A commit identifies a source code version."
+      },
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "build",
+        "ru": "сборка; собирать",
+        "example": "The build creates a deployable artifact."
+      },
+      {
+        "en": "check",
+        "ru": "проверить",
+        "example": "Check whether the Pod has a node assigned."
+      },
+      {
+        "en": "failure",
+        "ru": "сбой, отказ",
+        "example": "A dependency failure can affect several services."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  }
+]

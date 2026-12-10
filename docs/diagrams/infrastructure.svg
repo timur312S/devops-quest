@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="940" viewBox="0 0 1080 940" role="img" aria-labelledby="title desc">
+  <title id="title">DevOps Quest — local runtime and optional AWS hosting</title>
+  <desc id="desc">Local browser requests the Node server, which reads dist. In the optional AWS design, browser requests CloudFront and CloudFront reads private S3 with OAC. Terraform manages site infrastructure and reads or writes a separate state bucket. GitHub runner uses an OIDC deployment role to publish files. Progress stays in the browser.</desc>
+  <defs>
+    <marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#247d7e"/></marker>
+    <marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#233d62"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#203550}
+      .title{font-size:30px;font-weight:700}.section{font-size:17px;font-weight:700;letter-spacing:1px}
+      .node{fill:#fff;stroke:#94a8bb;stroke-width:1.6}.label{font-size:20px;font-weight:700}
+      .sub{font-size:16px;fill:#4e6278}.note{font-size:15px;fill:#4e6278}
+      .flow{fill:none;stroke:#247d7e;stroke-width:2.5;marker-end:url(#data)}
+      .manage{fill:none;stroke:#233d62;stroke-width:2;stroke-dasharray:7 5;marker-end:url(#control)}
+    </style>
+  </defs>
+  <rect width="1080" height="940" fill="#fafbfd"/>
+  <text class="title" x="32" y="48">DevOps Quest · infrastructure</text>
+  <text class="sub" x="32" y="77">Two hosting options. One static application. No cloud deployment performed.</text>
+
+  <rect x="32" y="100" width="1016" height="190" rx="15" fill="#edf3f9" stroke="#d0dbe6"/>
+  <text class="section" x="56" y="134">01 / LOCAL MACHINE</text>
+  <rect class="node" x="60" y="160" width="250" height="72" rx="9"/>
+  <text class="label" x="80" y="188">Browser</text><text class="sub" x="80" y="213">React runs here</text>
+  <rect class="node" x="416" y="160" width="250" height="72" rx="9"/>
+  <text class="label" x="436" y="188">Node HTTP server</text><text class="sub" x="436" y="213">Directly or in Docker</text>
+  <rect class="node" x="772" y="160" width="250" height="72" rx="9"/>
+  <text class="label" x="792" y="188">dist/ files</text><text class="sub" x="792" y="213">HTML · CSS · JS · assets</text>
+  <path class="flow" d="M310 196H416"/><text class="note" x="327" y="180">HTTP GET</text>
+  <path class="flow" d="M666 196H772"/><text class="note" x="689" y="180">file read</text>
+  <text class="note" x="60" y="263">127.0.0.1:8080 · progress: browser localStorage · portable backup: JSON export</text>
+
+  <rect x="32" y="312" width="1016" height="505" rx="15" fill="#eef7f5" stroke="#bcd8d5"/>
+  <text class="section" x="56" y="347">02 / OPTIONAL AWS HOSTING + MANAGEMENT</text>
+  <rect class="node" x="60" y="380" width="250" height="74" rx="9"/>
+  <text class="label" x="80" y="409">Browser</text><text class="sub" x="80" y="435">Public site URL</text>
+  <rect class="node" x="416" y="380" width="250" height="74" rx="9"/>
+  <text class="label" x="436" y="409">CloudFront</text><text class="sub" x="436" y="435">HTTPS · cache · headers</text>
+  <rect class="node" x="772" y="380" width="250" height="74" rx="9"/>
+  <text class="label" x="792" y="409">Private site S3</text><text class="sub" x="792" y="435">REST origin · site files</text>
+  <path class="flow" d="M310 416H416"/><text class="note" x="332" y="399">HTTPS</text>
+  <path class="flow" d="M666 416H772"/><text class="note" x="679" y="399">OAC / GET</text>
+
+  <path class="manage" d="M185 590V506H541V454"/>
+  <path class="manage" d="M541 506H897V454"/>
+  <text class="note" x="66" y="490">Terraform creates / updates site resources</text>
+
+  <rect class="node" x="60" y="590" width="250" height="74" rx="9"/>
+  <text class="label" x="80" y="619">Terraform CLI</text><text class="sub" x="80" y="645">Reviewed plan → apply</text>
+  <rect class="node" x="416" y="590" width="250" height="74" rx="9"/>
+  <text class="label" x="436" y="619">GitHub runner</text><text class="sub" x="436" y="645">OIDC → publish-only role</text>
+  <path class="flow" d="M666 626H1005V454"/>
+  <text class="note" x="709" y="610">Upload assets → index last</text>
+  <path class="manage" d="M541 590V550H630V454"/>
+  <text class="note" x="651" y="553">Invalidate CDN paths</text>
+
+  <rect class="node" x="60" y="730" width="250" height="60" rx="9"/>
+  <text class="label" x="80" y="756">Separate state S3</text><text class="note" x="80" y="778">Versioning · native lock</text>
+  <path class="manage" d="M185 664V730"/>
+  <text class="note" x="202" y="704">read / write state + lock</text>
+  <text class="sub" x="416" y="724">No EC2 · EKS · RDS · NAT</text>
+  <text class="note" x="416" y="751">No AWS credentials in the browser.</text>
+  <text class="note" x="416" y="778">Local and AWS origins keep separate learning progress.</text>
+
+  <path class="flow" d="M38 852H98"/><text class="note" x="112" y="857">Request / file transfer (responses omitted)</text>
+  <path class="manage" d="M595 852H655"/><text class="note" x="669" y="857">Management / configuration</text>
+  <text class="note" x="32" y="892">Figure I.1 · Simplified: DNS, cache misses and internal API calls are omitted.</text>
+  <text class="note" x="32" y="917">State bucket is provisioned separately by bootstrap. A private S3 origin does not add user authentication.</text>
+</svg>

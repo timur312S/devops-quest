@@ -1,0 +1,155 @@
+[
+  {
+    "key": "01_three_results",
+    "chapter": 1,
+    "number": "1.1",
+    "title": "Infrastructure, build и deployment",
+    "shown": "Три процесса с разными входами и результатами.",
+    "how": "Читайте строки отдельно; затем назовите проверку результата каждой.",
+    "error": "Созданные resources и опубликованный image ещё не подтверждают работу приложения."
+  },
+  {
+    "key": "02_resources",
+    "chapter": 2,
+    "number": "2.1",
+    "title": "Ресурс node и лимит container",
+    "shown": "Свободная память node и ограничение отдельного cgroup — разные области измерения.",
+    "how": "Сначала найдите общий ресурс, затем сравните limits экземпляров.",
+    "error": "Свободная RAM host не опровергает локальный OOM container."
+  },
+  {
+    "key": "04_request_path",
+    "chapter": 3,
+    "number": "3.1",
+    "title": "DNS, HTTP data path и configuration",
+    "shown": "Пример ALB с IP targets; DNS-ответ и настройка входа выделены отдельно.",
+    "how": "Сплошные стрелки показывают запросы; пунктир уточняется легендой.",
+    "error": "DNS не пересылает HTTP-запрос, а Service не обязательно отдельный физический proxy."
+  },
+  {
+    "key": "06_terraform",
+    "chapter": 6,
+    "number": "6.1",
+    "title": "Configuration, state, plan и реальные ресурсы",
+    "shown": "Разные входы планирования и отдельное применение изменения.",
+    "how": "State связывает адрес с объектом; plan ещё не меняет resource.",
+    "error": "Сохранённое представление управления не является database backup."
+  },
+  {
+    "key": "07_images",
+    "chapter": 7,
+    "number": "7.1",
+    "title": "Один image и несколько containers",
+    "shown": "Artifact используется несколькими экземплярами с отдельным runtime state.",
+    "how": "Сравните image identity, экземпляры и вынесенные данные.",
+    "error": "Writable layer контейнера не изменяет исходный image и не заменяет persistent storage."
+  },
+  {
+    "key": "09_cluster",
+    "chapter": 8,
+    "number": "8.1",
+    "title": "Управление и исполнение Kubernetes",
+    "shown": "API, scheduler и исполняющие nodes выполняют разные действия.",
+    "how": "Проследите запрос управления, затем назначение и запуск.",
+    "error": "Успех API не подтверждает запуск или readiness приложения."
+  },
+  {
+    "key": "10_selection",
+    "chapter": 8,
+    "number": "8.2",
+    "title": "Управление replicas и выбор backend",
+    "shown": "Deployment/ReplicaSet и Service относятся к Pods по разным правилам.",
+    "how": "Верхняя ветвь — поддержание экземпляров, нижняя — выбор сетевых endpoints.",
+    "error": "Service не создаёт Pods, а совпадение имён не заменяет selector."
+  },
+  {
+    "key": "10_probes",
+    "chapter": 8,
+    "number": "8.3",
+    "title": "Startup, readiness и liveness",
+    "shown": "Условие проверки связано с конкретной реакцией.",
+    "how": "Сравните вопрос probe и действие справа.",
+    "error": "Readiness failure сама по себе не перезапускает container."
+  },
+  {
+    "key": "17_scaling",
+    "chapter": 8,
+    "number": "8.4",
+    "title": "Replicas и node capacity",
+    "shown": "HPA меняет workload replicas, node autoscaler — подходящую capacity.",
+    "how": "Проследите метрику до новых Pods и проверьте возможность размещения.",
+    "error": "Суммарно свободная CPU не гарантирует, что один Pod поместится на node."
+  },
+  {
+    "key": "12_gitops",
+    "chapter": 9,
+    "number": "9.1",
+    "title": "Delivery path и свидетельства выполнения",
+    "shown": "Слева действия, справа проверяемые результаты переходов.",
+    "how": "Для каждой строки назовите исполнителя, вход и evidence.",
+    "error": "Runtime получает image; Argo CD применяет API-описания из своего source."
+  },
+  {
+    "key": "13_promotion",
+    "chapter": 9,
+    "number": "9.2",
+    "title": "Один artifact в разных окружениях",
+    "shown": "Продвижение сохраняет проверенное содержимое, configuration среды меняется отдельно.",
+    "how": "Проверьте выбор digest и условия следующего перехода.",
+    "error": "Пересборка с плавающими входами может создать другой artifact."
+  },
+  {
+    "key": "08_identities",
+    "chapter": 10,
+    "number": "10.1",
+    "title": "Runner, runtime и application identity",
+    "shown": "Publish, pull и вызов data API могут требовать разных permissions.",
+    "how": "Сопоставьте caller, действие и ресурс каждой строки.",
+    "error": "Успешный CI push не доказывает права node на pull или приложения на S3."
+  },
+  {
+    "key": "11_observability",
+    "chapter": 11,
+    "number": "11.1",
+    "title": "Сигнал, вопрос и предел доказательства",
+    "shown": "Metrics, logs и traces помогают отвечать на разные диагностические вопросы.",
+    "how": "Начните с вопроса; справа найдите ограничение выбранного сигнала.",
+    "error": "Наличие инструмента или отсутствие записи не гарантирует полное знание о запросе."
+  },
+  {
+    "key": "16_restore",
+    "chapter": 12,
+    "number": "12.1",
+    "title": "Три результата recovery",
+    "shown": "Ресурсы, данные и работоспособность приложения восстанавливаются отдельно.",
+    "how": "Сопоставьте вход, процедуру и подтверждение каждой строки.",
+    "error": "Успешный apply не возвращает автоматически содержимое базы."
+  },
+  {
+    "key": "18_upload",
+    "chapter": 13,
+    "number": "13.1",
+    "title": "Разрешение upload и передача файла",
+    "shown": "Control path проходит через API, байты файла идут напрямую в storage.",
+    "how": "Порядок запросов подписан; message сообщает identity объекта.",
+    "error": "Очередь не предназначена для передачи гигабайт вместо object storage."
+  },
+  {
+    "key": "14_pending",
+    "chapter": 14,
+    "number": "14.1",
+    "title": "Pending: выбрать правильный этап",
+    "shown": "Проверка PodScheduled разделяет scheduling и подготовку на node.",
+    "how": "После условия следуйте ветви, соответствующей Events.",
+    "error": "Application logs не диагностируют процесс, который ещё не был запущен."
+  },
+  {
+    "key": "14_503",
+    "chapter": 14,
+    "number": "14.2",
+    "title": "HTTP 503: сузить область поиска",
+    "shown": "После определения источника ответа проверяются route и backends.",
+    "how": "Ветви различают selection, readiness и следующий участок сети.",
+    "error": "Port-forward не доказывает исправность внешнего пути."
+  }
+]

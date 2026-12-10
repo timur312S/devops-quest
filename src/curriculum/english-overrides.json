@@ -1,0 +1,172 @@
+{
+  "19": {
+    "en": "What is the difference between the working tree, the index, and a commit?",
+    "ru": "Чем отличаются рабочие файлы, index и commit?",
+    "answer": "The working tree contains my current files. The index contains the snapshot selected for the next commit. A commit records that snapshot in history. I would inspect the staged diff before committing.",
+    "translation": "Рабочее дерево содержит текущие файлы. Index содержит снимок, выбранный для следующего commit. Commit сохраняет его в истории. Перед фиксацией я проверил бы staged diff.",
+    "logic": "Есть прямое определение, наблюдаемое действие и проверка. Пример не присваивает читателю чужой опыт.",
+    "follow": [
+      [
+        "What if you edit a file after git add?",
+        "Что будет, если изменить файл после git add?"
+      ],
+      [
+        "Does a commit deploy the application?",
+        "Развёртывает ли commit приложение?"
+      ]
+    ]
+  },
+  "20": {
+    "en": "What makes a pull request easy to review?",
+    "ru": "Что делает pull request удобным для review?",
+    "answer": "A clear pull request explains the problem, the change, and how it was checked. I would keep the scope small and describe any risk. Passing checks help, but they do not replace review.",
+    "translation": "Понятный PR объясняет проблему, изменение и его проверку. Я бы ограничил объём и описал риск. Успешные checks помогают, но не заменяют review.",
+    "logic": "Есть прямое определение, наблюдаемое действие и проверка. Пример не присваивает читателю чужой опыт.",
+    "follow": [
+      [
+        "Does merging mean deployment is complete?",
+        "Означает ли merge завершённый deployment?"
+      ],
+      [
+        "What would you include in validation notes?",
+        "Что включить в описание проверки?"
+      ]
+    ]
+  },
+  "22": {
+    "en": "Why should you quote a path variable in Bash?",
+    "ru": "Зачем заключать переменную с путём в кавычки в Bash?",
+    "answer": "Quotes keep the path as one argument, including spaces. Without them, Bash may split the value or expand wildcard characters. I would test a normal path and a path with spaces.",
+    "translation": "Кавычки сохраняют путь одним аргументом, включая пробелы. Без них Bash может разделить значение или раскрыть wildcard. Я проверил бы обычный путь и путь с пробелами.",
+    "logic": "Есть прямое определение, наблюдаемое действие и проверка. Пример не присваивает читателю чужой опыт.",
+    "follow": [
+      [
+        "What does \"$@\" preserve?",
+        "Что сохраняет \"$@\"?"
+      ],
+      [
+        "Do quotes make every file operation safe?",
+        "Делают ли кавычки любую файловую операцию безопасной?"
+      ]
+    ]
+  },
+  "25": {
+    "en": "How would you process a list of service records in Python?",
+    "ru": "Как обработать список записей сервисов в Python?",
+    "answer": "I would validate that the input is a list and each item has the required fields. Then I would check the types and count the ready services. I would not silently turn invalid input into a successful result.",
+    "translation": "Я проверил бы, что вход — список, а каждый элемент содержит нужные поля. Затем проверил бы типы и посчитал готовые сервисы. Неверный вход не должен тихо превращаться в успешный результат.",
+    "logic": "Есть прямое определение, наблюдаемое действие и проверка. Пример не присваивает читателю чужой опыт.",
+    "follow": [
+      [
+        "How is a dictionary different from a list?",
+        "Чем словарь отличается от списка?"
+      ],
+      [
+        "What would you do with a missing field?",
+        "Что делать с отсутствующим полем?"
+      ]
+    ]
+  },
+  "26": {
+    "en": "How would you handle a missing input file in a Python script?",
+    "ru": "Как обработать отсутствие входного файла в Python-скрипте?",
+    "answer": "I would catch the expected file error, print a clear message to stderr, and return a non-zero exit code. I would handle a format error separately. The script should not report success when it could not read the input.",
+    "translation": "Я обработал бы ожидаемую файловую ошибку, вывел понятное сообщение в stderr и вернул ненулевой статус. Ошибку формата обработал бы отдельно. Скрипт не должен сообщать успех, если не прочитал вход.",
+    "logic": "Есть прямое определение, наблюдаемое действие и проверка. Пример не присваивает читателю чужой опыт.",
+    "follow": [
+      [
+        "Why use with when opening a file?",
+        "Зачем использовать with при открытии файла?"
+      ],
+      [
+        "Is invalid JSON the same as a missing file?",
+        "Повреждённый JSON и отсутствие файла — одно и то же?"
+      ]
+    ]
+  },
+  "27": {
+    "en": "Does valid JSON mean the API response is correct?",
+    "ru": "Означает ли корректный JSON правильный ответ API?",
+    "answer": "No. I would check the HTTP status, parse the JSON, and validate the fields and types. A valid JSON document can still have the wrong structure. I would also set a request timeout.",
+    "translation": "Нет. Я проверил бы HTTP-статус, разобрал JSON и проверил поля и типы. Правильный по синтаксису JSON всё равно может иметь неверную структуру. Также задал бы timeout запроса.",
+    "logic": "Есть прямое определение, наблюдаемое действие и проверка. Пример не присваивает читателю чужой опыт.",
+    "follow": [
+      [
+        "What if the server returns HTML with status 200?",
+        "Что если сервер вернул HTML со статусом 200?"
+      ],
+      [
+        "Why is a timeout part of the contract?",
+        "Почему timeout — часть контракта?"
+      ]
+    ]
+  },
+  "30": {
+    "en": "How would you join orders with their owners in SQL?",
+    "ru": "Как связать заказы с владельцами в SQL?",
+    "answer": "I would join orders to users using the user ID. Then I would select the required fields and check a small known data set. Without the correct join condition, the query may return unrelated row combinations.",
+    "translation": "Я связал бы orders и users по user ID. Затем выбрал бы нужные поля и проверил небольшой известный набор. Без правильного условия JOIN запрос может вернуть несвязанные комбинации строк.",
+    "logic": "Есть прямое определение, наблюдаемое действие и проверка. Пример не присваивает читателю чужой опыт.",
+    "follow": [
+      [
+        "When would you use a left join?",
+        "Когда использовать LEFT JOIN?"
+      ],
+      [
+        "Why check values as well as row counts?",
+        "Почему нужно проверять значения, а не только число строк?"
+      ]
+    ]
+  },
+  "31": {
+    "en": "Why would you use a database transaction?",
+    "ru": "Зачем использовать транзакцию БД?",
+    "answer": "A transaction groups related changes under the database guarantees. I would commit when the operation succeeds and roll back an unfinished change when appropriate. I would check the business invariant, not only whether the query ran.",
+    "translation": "Транзакция объединяет связанные изменения согласно гарантиям БД. При успехе я фиксировал бы изменения, а при необходимости откатывал незавершённые. Проверял бы бизнес-инвариант, а не только запуск запроса.",
+    "logic": "Есть прямое определение, наблюдаемое действие и проверка. Пример не присваивает читателю чужой опыт.",
+    "follow": [
+      [
+        "Does an index improve every query?",
+        "Ускоряет ли индекс любой запрос?"
+      ],
+      [
+        "What can limit database throughput?",
+        "Что может ограничить throughput БД?"
+      ]
+    ]
+  },
+  "62": {
+    "en": "What does idempotence mean in an Ansible task?",
+    "ru": "Что означает идемпотентность задачи Ansible?",
+    "answer": "The task should bring the system to the desired state without adding duplicate changes on each run. I would prefer a suitable module over an unconditional shell command. I would also verify the service after configuration.",
+    "translation": "Задача должна приводить систему к желаемому состоянию без повторного добавления изменений при каждом запуске. Я предпочёл бы подходящий module безусловной shell-команде. После настройки проверил бы сервис.",
+    "logic": "Есть прямое определение, наблюдаемое действие и проверка. Пример не присваивает читателю чужой опыт.",
+    "follow": [
+      [
+        "What does the inventory select?",
+        "Что выбирает inventory?"
+      ],
+      [
+        "Does an unchanged second run prove the app works?",
+        "Доказывает ли отсутствие изменений при втором запуске работу приложения?"
+      ]
+    ]
+  },
+  "63": {
+    "en": "When should an Ansible handler restart a service?",
+    "ru": "Когда Ansible handler должен перезапускать сервис?",
+    "answer": "A handler can react to a relevant configuration change. I would avoid restarting the service on every run without a reason. I would protect secret files and verify that the new configuration is actually in use.",
+    "translation": "Handler может реагировать на относящееся к сервису изменение конфигурации. Я избегал бы рестарта при каждом запуске без причины. Защитил бы secret-файлы и проверил, что новая конфигурация применяется.",
+    "logic": "Есть прямое определение, наблюдаемое действие и проверка. Пример не присваивает читателю чужой опыт.",
+    "follow": [
+      [
+        "Does no_log secure the file on disk?",
+        "Защищает ли no_log файл на диске?"
+      ],
+      [
+        "What belongs in a reusable role?",
+        "Что входит в повторно используемую роль?"
+      ]
+    ]
+  }
+}

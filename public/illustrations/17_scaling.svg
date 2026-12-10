@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430"><rect width="100%" height="100%" fill="white"/>
+<polyline points="298,67 340,67" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,71.3496553411123 L340,67 L330.9955289764732,62.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,67 662,67" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,71.3496553411123 L662,67 L652.9955289764732,62.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="802,125 802,210 158,210 158,300" fill="none" stroke="#233546" stroke-width="2" /><path d="M153.6503446588877,290.9955289764732 L158,300 L162.3496553411123,290.9955289764732" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="298,357 340,357" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,361.3496553411123 L340,357 L330.9955289764732,352.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,357 662,357" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,361.3496553411123 L662,357 L652.9955289764732,352.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<rect x="18.0" y="10.0" width="280.0" height="115.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="60.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Нагрузка / метрика</text>
+<text x="158.0" y="90.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Потребность приложения</text>
+<rect x="340.0" y="10.0" width="280.0" height="115.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="480.0" y="60.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">HPA</text>
+<text x="480.0" y="90.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Меняет replicas</text>
+<rect x="662.0" y="10.0" width="280.0" height="115.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="802.0" y="60.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Новые Pods</text>
+<text x="802.0" y="90.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Может не хватить места</text>
+<rect x="18.0" y="300.0" width="280.0" height="115.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="158.0" y="350.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Pending</text>
+<text x="158.0" y="380.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Requests и constraints</text>
+<rect x="340.0" y="300.0" width="280.0" height="115.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="480.0" y="350.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Node autoscaler</text>
+<text x="480.0" y="380.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Например, Karpenter</text>
+<rect x="662.0" y="300.0" width="280.0" height="115.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="802.0" y="350.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Подходящие nodes</text>
+<text x="802.0" y="380.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Capacity и AWS limits</text>
+</svg>

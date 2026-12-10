@@ -1,0 +1,866 @@
+[
+  {
+    "day": 19,
+    "title": "index: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"workingVersion\": \"v2\", \"indexVersion\": \"v1\", \"requestedVersion\": \"v2\"} — Для фиксации v2 нужно обновить выбранный снимок index и проверить diff до commit.",
+      "{\"indexVersion\": \"v2\"} — git diff --cached и commit show содержат нужное изменение. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 20,
+    "title": "pull request: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"branch\": \"main\", \"changePurpose\": \"\", \"validation\": \"not_run\", \"reviewRequired\": true} — Работай в отдельной ветке и приложи цель с наблюдаемой проверкой вместо большого неописанного изменения.",
+      "{\"branch\": \"feature/health-check\", \"changePurpose\": \"add health endpoint\", \"validation\": \"local_tests_passed\"} — Описание PR связывает изменение, риск и выполненные проверки. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 21,
+    "title": "revert: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"publishedHistory\": true, \"undoMethod\": \"reset_hard\", \"conflictMarkers\": true, \"tests\": \"not_run\"} — Для общей истории сохраняй трассируемую отмену; разрешение конфликта подтверждается содержимым и тестом.",
+      "{\"undoMethod\": \"revert_commit\", \"conflictMarkers\": false, \"tests\": \"passed\"} — Новый revert commit и тест итогового файла, а не только исчезновение markers. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 22,
+    "title": "quoting: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"inputPath\": \"my project/app.log\", \"argumentCount\": 2, \"quoted\": false} — Сохрани путь с пробелом одним аргументом, затем проверь и обычный путь, и путь с пробелом.",
+      "{\"argumentCount\": 1, \"quoted\": true} — Тест получает один неизменённый аргумент при пробелах и спецсимволах. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 23,
+    "title": "exit code: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"inputReadable\": false, \"reportedExit\": 0, \"stderr\": \"\", \"loopBound\": null} — Не выдавай успешный результат при непрочитанном входе; сделай ошибку видимой и ограничь повтор.",
+      "{\"reportedExit\": 2, \"stderr\": \"input unavailable\", \"loopBound\": 3} — Нормальный вход завершается 0, ошибка — ненулевым кодом с понятной диагностикой. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 24,
+    "title": "идемпотентность: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"sourceChanged\": true, \"reportMode\": \"append\", \"repeatedRows\": 4} — Повторный запуск отчёта должен давать те же строки без изменения входа.",
+      "{\"sourceChanged\": false, \"reportMode\": \"replace_after_success\", \"repeatedRows\": 0} — Два запуска дают одинаковый отчёт, исходный журнал неизменён. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 25,
+    "title": "dictionary: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"replicas\": \"3\", \"ready\": [true, false, true], \"readyCount\": 3} — Нормализуй ожидаемый числовой тип и посчитай фактические ready значения, не длину списка.",
+      "{\"replicas\": 3, \"readyCount\": 2} — Нормальный набор и неверные типы имеют разные проверяемые результаты. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 26,
+    "title": "exception: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"fileExists\": false, \"exit\": 0, \"errorMessage\": \"\", \"encoding\": \"platform-default\"} — Ошибка чтения — отдельный результат, а не успешный отчёт с потерянными данными.",
+      "{\"exit\": 2, \"errorMessage\": \"input file not found\", \"encoding\": \"utf-8\"} — Проверки отсутствующего, повреждённого и корректного файла проходят отдельно. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 27,
+    "title": "JSON: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"httpStatus\": 200, \"body\": {\"status\": \"ok\", \"count\": \"two\"}, \"validated\": false} — Валидируй типы после JSON parse: синтаксически правильный документ может нарушать контракт.",
+      "{\"body.count\": 2, \"validated\": true} — Контроль status, parse и обязательных полей с ограничением времени. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 28,
+    "title": "CLI contract: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"tests\": [\"happy_path\"], \"requiresPrompt\": true, \"exitOnInvalid\": 0} — Автоматический вызов требует предсказуемого завершения и отрицательных тестов, а не только счастливого пути.",
+      "{\"tests\": [\"happy_path\", \"missing\", \"invalid\", \"repeat\"], \"requiresPrompt\": false, \"exitOnInvalid\": 2} — Изолированный CLI smoke подтверждает stdout, stderr и codes для нескольких входов. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 29,
+    "title": "web worker: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"processRunning\": true, \"healthStatus\": 200, \"userWriteStatus\": 500, \"dbReady\": false} — Проверяй пользовательскую запись, которая требует БД, отдельно от простого health endpoint.",
+      "{\"dbReady\": true, \"userWriteStatus\": 201} — Ожидаемая операция записи и последующее чтение, а не один PID. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 30,
+    "title": "SQL JOIN: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"joinCondition\": \"none\", \"expectedRows\": 2, \"actualRows\": 6} — Связывай заказ с владельцем по ключу, а не декартовым произведением.",
+      "{\"joinCondition\": \"orders.user_id = users.id\", \"actualRows\": 2} — Проверены значения владельцев и количество строк на небольшом наборе. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 31,
+    "title": "транзакция: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"debitCommitted\": true, \"creditCommitted\": false, \"atomic\": false} — Связанные изменения должны иметь согласованный итог; отдельно проверяй инвариант суммарного баланса.",
+      "{\"creditCommitted\": true, \"atomic\": true} — Проверка инварианта после commit/rollback и измерение на одном наборе данных. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 32,
+    "title": "restore test: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"backupExists\": true, \"restorePerformed\": false, \"controlRowsVerified\": false} — Наличие backup не подтверждает чтение копии и пригодность восстановленных данных.",
+      "{\"restorePerformed\": true, \"controlRowsVerified\": true} — Отдельная восстановленная БД с проверенными контрольными записями. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 33,
+    "title": "expand-and-contract: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"oldAppUsesColumn\": true, \"dropOldColumn\": true, \"backfillVerified\": false} — Сохрани совместимость до отключения старых потребителей и подтверждения переноса данных.",
+      "{\"dropOldColumn\": false, \"backfillVerified\": true} — Старая и новая версия проходят контролируемые операции на совместимой схеме. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 34,
+    "title": "пользовательская функция: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"apiHealth\": 200, \"dbConnection\": true, \"writeReadVerified\": false, \"secretPrinted\": true} — Подтверди полезную операцию без утечки данных и секретов, а не только технический heartbeat.",
+      "{\"writeReadVerified\": true, \"secretPrinted\": false} — Контрольная операция с уникальным ID, чтение результата и безопасная повторная попытка. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 35,
+    "title": "Region и AZ: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"apiAZs\": [\"a\", \"b\"], \"databaseAZs\": [\"a\"], \"claim\": \"all_az_failures_covered\"} — Два API не закрывают отказ единственной зоны общей БД.",
+      "{\"claim\": \"database_is_single_az_dependency\"} — Схема границ account/Region/AZ и список оставшихся single points of failure. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 36,
+    "title": "IAM role: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"principal\": \"workflow\", \"trustAllowed\": false, \"permission\": \"s3:GetObject\", \"attemptedFix\": \"AdministratorAccess\"} — Если assume-role отклонён на доверии, расширение permissions полученной роли не решает этот этап.",
+      "{\"attemptedFix\": \"restrict_and_correct_trust\"} — Отдельные решения по trust и по операции, без долгоживущего ключа в коде. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 37,
+    "title": "public subnet: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"subnetRoute\": \"nat\", \"needsInboundInternet\": true, \"publicIP\": true} — NAT исходящих соединений не публикует произвольный входящий сервис. В модели также предполагаются разрешённые SG и listener.",
+      "{\"subnetRoute\": \"internet_gateway\"} — Отдельная схема direct inbound, outbound и service endpoint paths. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 38,
+    "title": "Security Group: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"clientPort\": 45000, \"serverPort\": 5432, \"naclReturnAllowed\": false, \"fix\": \"allow_all_ports_world\"} — У stateless NACL обратный путь — отдельное условие, но изменение ограничивается нужными источниками и диапазоном.",
+      "{\"naclReturnAllowed\": true, \"fix\": \"allow_required_return_range\"} — Разбор конкретного flow туда/обратно и минимального правила. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 39,
+    "title": "instance role: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"operatorCanUseSSM\": true, \"appCanReadS3\": false, \"fixIdentity\": \"operator\"} — Действие приложения должно оцениваться для его фактической identity, а не роли оператора.",
+      "{\"fixIdentity\": \"instance_workload_role\"} — Матрица operator/instance/application actions и наблюдений каждого этапа. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 40,
+    "title": "target health: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"processPort\": 5000, \"checkPort\": 8000, \"checkPath\": \"/healthz\", \"listenerPort\": 443} — В модели probe направлен не в слушающий порт приложения; исправляется конкретный health-путь.",
+      "{\"checkPort\": 5000} — Events target group плюс ожидаемый ответ по реальному listener path. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 41,
+    "title": "stateless: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"apiInstances\": 4, \"dbConnectionsMax\": 100, \"connectionsPerInstance\": 40, \"plan\": \"scale_api_to_8\"} — Уже возможны 160 соединений при лимите 100; новые API могут усилить дефицит.",
+      "{\"plan\": \"bound_pool_and_measure_database\"} — Проверка полезного throughput/latency и общей зависимости до/после изменения. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 42,
+    "title": "presigned operation: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"uploadBytesThroughAPI\": true, \"urlScope\": \"all_bucket\", \"postUploadVerified\": false} — Сократи data path API и ограничь capability; факт выдачи URL не доказывает корректность загруженного объекта.",
+      "{\"uploadBytesThroughAPI\": false, \"urlScope\": \"one_object_operation\", \"postUploadVerified\": true} — Схема control/data paths, ограничение действия и проверка объекта после upload. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 43,
+    "title": "replica и backup: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"logicalDeleteReplicated\": true, \"recoveryMethod\": \"failover_only\", \"restoredRowsVerified\": false} — Failover на уже испорченную копию не возвращает удалённые данные.",
+      "{\"recoveryMethod\": \"restore_before_delete_and_reconcile\", \"restoredRowsVerified\": true} — Восстановленная отдельная копия и проверка контрольных/поздних записей. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 44,
+    "title": "secret lifecycle: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"keyLeaked\": true, \"fix\": \"delete_latest_line\", \"credentialRevoked\": false} — Нужно устранить действующий доступ и канал утечки, сохранив подходящие audit evidence.",
+      "{\"fix\": \"revoke_rotate_and_investigate\", \"credentialRevoked\": true} — Подтверждение ротации действием приложения, а не публикацией secret value. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 45,
+    "title": "cost driver: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"instanceStopped\": true, \"volumesGiB\": 200, \"natExists\": true, \"claim\": \"cost_zero\"} — Оставшиеся storage/network resources могут продолжать начисления; инвентарь проверяется отдельно.",
+      "{\"claim\": \"remaining_storage_and_network_cost\"} — Учебная таблица оставшихся ресурсов, владельца и обоснования сохранения/очистки. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 46,
+    "title": "architecture review: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"requirement\": \"survive_one_az\", \"apiAZs\": [\"a\", \"b\"], \"dbAZs\": [\"a\"], \"restoreTested\": false} — В модели весь критический путь должен соответствовать цели, а restore проверяется отдельно от multi-AZ.",
+      "{\"dbAZs\": [\"a\", \"b\"], \"restoreTested\": true} — Защита схемы: требование → компонент → ограничение → проверка. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 47,
+    "title": "image и container: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"imageExists\": true, \"containerRunning\": false, \"claim\": \"app_serving\"} — Наличие артефакта не доказывает запуск процесса и функцию приложения.",
+      "{\"claim\": \"only_artifact_exists\"} — Отдельные наблюдения image ID, runtime и endpoint. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 48,
+    "title": "build context: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"contextContainsCredentials\": true, \"dependencyLock\": false, \"copyScope\": \"everything\"} — Ограничи вход сборки и версии; удаление секрета поздним RUN не стирает его из предыдущих слоёв.",
+      "{\"contextContainsCredentials\": false, \"dependencyLock\": true, \"copyScope\": \"required_files_only\"} — Проверка context, слоёв и отсутствия известных secret-паттернов без публикации значений. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 49,
+    "title": "digest: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"testedDigest\": \"sha256:training-a\", \"deployReference\": \"latest\", \"deployedDigest\": \"sha256:training-b\"} — Сохрани идентичность проверенного artifact; это учебные обозначения digest, не реальные registry IDs.",
+      "{\"deployReference\": \"sha256:training-a\", \"deployedDigest\": \"sha256:training-a\"} — Commit/build/test/publish/runtime связаны одной проверяемой identity артефакта. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 50,
+    "title": "port publishing: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"appPort\": 5000, \"publishedTarget\": 8000, \"appBind\": \"127.0.0.1\"} — Совпадение target port и доступный интерфейс контейнера — отдельные необходимые условия модели.",
+      "{\"publishedTarget\": 5000, \"appBind\": \"0.0.0.0\"} — Новый запрос из правильного network context и ожидаемый ответ. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 51,
+    "title": "volume: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"dataLocation\": \"writable_layer\", \"recreatePlanned\": true, \"backupExists\": false} — Отдели durable data от заменяемого runtime и проверь независимую копию.",
+      "{\"dataLocation\": \"named_volume\", \"backupExists\": true} — Контрольные данные после recreate и отдельного восстановления. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 52,
+    "title": "dependency readiness: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"databaseStarted\": true, \"databaseReady\": false, \"apiAssumesReady\": true} — API не должен считать порядок запуска доказательством DB readiness; условие фактической готовности остаётся наблюдаемым.",
+      "{\"apiAssumesReady\": false} — Операция Flask/PostgreSQL после готовности схемы, не только два Running процесса. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 53,
+    "title": "least privilege runtime: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"readOnlyRoot\": true, \"needsWrite\": \"/tmp/cache\", \"writableMounts\": [], \"fix\": \"privileged\"} — Разреши конкретную нужную запись вместо привилегированного запуска.",
+      "{\"writableMounts\": [\"/tmp/cache\"], \"fix\": \"dedicated_writable_mount\"} — Тест нужной функции под ограничениями и отдельная проверка ресурсов. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 54,
+    "title": "diagnostic boundary: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"processRunning\": true, \"portCorrect\": false, \"persistentData\": false, \"solution\": \"rebuild_only\"} — Различай сеть и lifecycle данных; новая сборка не исправляет автоматически оба условия.",
+      "{\"portCorrect\": true, \"persistentData\": true, \"solution\": \"fix_network_and_data_lifecycle\"} — Новый вариант с сохранёнными данными и доступным endpoint при заданных ограничениях. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 55,
+    "title": "declarative configuration: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"configurationCount\": 1, \"stateTrackedIds\": [], \"remoteIds\": [\"training-1\"], \"decision\": \"create_duplicate\"} — Существующий remote object без mapping требует выяснения владельца, а не слепого повторного создания.",
+      "{\"decision\": \"investigate_and_reconcile_ownership\"} — Сопоставление configuration address, proposed action, state ID и remote object. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 56,
+    "title": "HCL input: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"replicasInput\": \"three\", \"expectedType\": \"number\", \"outputContainsSecret\": true} — Соблюдай тип входа и ограничивай вывод; sensitive-пометка скрывает часть display, но не гарантирует отсутствия секрета в state.",
+      "{\"replicasInput\": 3, \"outputContainsSecret\": false} — Параметризованный вход и понятные outputs без secret dump. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 57,
+    "title": "saved plan: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"planAction\": \"replace_database\", \"reviewDecision\": \"approve_automatically\", \"backupVerified\": false} — Замена stateful-ресурса требует осмысленного review и проверки данных; подтверждённая копия не даёт автоматического approve.",
+      "{\"reviewDecision\": \"block_until_recovery_review\", \"backupVerified\": true} — Review адресов/action и соответствие применяемого plan одобренному артефакту. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 58,
+    "title": "backend locking: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"lockOwnerActive\": true, \"decision\": \"force_unlock\", \"sameRemoteInTwoStates\": true} — Не снимай живой lock и обеспечь единственного владельца remote object.",
+      "{\"decision\": \"wait_and_investigate\", \"sameRemoteInTwoStates\": false} — Подтверждены backend/key, живой владелец run и граница ownership. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 59,
+    "title": "module boundary: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"devStateKey\": \"shared.tfstate\", \"prodStateKey\": \"shared.tfstate\", \"sharedResourceOwners\": 2} — Раздели независимые окружения и явно назначь владельца общей части.",
+      "{\"devStateKey\": \"dev.tfstate\", \"prodStateKey\": \"prod.tfstate\", \"sharedResourceOwners\": 1} — Схема roots/backends/roles и контракт общей инфраструктуры. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 60,
+    "title": "drift и import: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"remoteChangedInConsole\": true, \"configurationAgrees\": false, \"decision\": \"apply_blindly\"} — Сначала выясни намерение console-изменения и владельца, затем согласуй описание/учёт.",
+      "{\"decision\": \"investigate_reconcile_then_plan\"} — Plan после import/moved соответствует ожидаемому lifecycle. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 61,
+    "title": "validation boundary: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"fmtPassed\": true, \"providerStarted\": false, \"claim\": \"all_infrastructure_verified\"} — Честно назови выполненный и заблокированный слой; ограничения среды не превращаются в PASS.",
+      "{\"claim\": \"format_only_provider_checks_blocked\"} — Раздельный отчёт fmt/validate/test/plan/recovery с фактическими результатами. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 62,
+    "title": "Ansible playbook: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"targetGroup\": \"all\", \"requestedGroup\": \"training\", \"action\": \"append_every_run\"} — Ограничи inventory target и сделай действие повторяемым без дубликатов.",
+      "{\"targetGroup\": \"training\", \"action\": \"ensure_desired_line\"} — Первый и повторный запуск на подготовленном target плюс проверка функции. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 63,
+    "title": "template и secret: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"secretInRepository\": true, \"restartEveryRun\": true, \"fileMode\": \"0644\"} — Сохрани секрет вне обычного source, ограничь файл и запускай handler по изменению.",
+      "{\"secretInRepository\": false, \"restartEveryRun\": false, \"fileMode\": \"0600\"} — Review template/права/handler и повторный run без лишнего изменения. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 64,
+    "title": "three delivery boundaries: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"infraExists\": true, \"osConfigured\": false, \"artifactPublished\": true, \"claim\": \"service_ready\"} — Соединение этапов не заканчивается наличием ресурсов и artifact; конечная функция проверяется отдельно.",
+      "{\"osConfigured\": true, \"claim\": \"verify_application_function_next\"} — Матрица этап → identity → вход → выход → наблюдение и безопасный порядок очистки. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 65,
+    "title": "CI и deployment: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"buildPassed\": true, \"registryPushPassed\": true, \"runtimeChanged\": false, \"claim\": \"deployed\"} — Не называй публикацию deployment без подтверждённого изменения runtime.",
+      "{\"claim\": \"published_only\"} — Цепочка build artifact → publish identity → release selection → runtime verification. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 66,
+    "title": "runner: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"event\": \"pull_request\", \"allowedEvent\": \"push\", \"jobRan\": false, \"diagnosis\": \"runner_broken\"} — Пропуск по условию не является доказательством поломки runner.",
+      "{\"diagnosis\": \"event_condition_mismatch\"} — Event/условия/dependencies и фактические logs нужного job. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 67,
+    "title": "cache и artifact: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"releaseInput\": \"unverified_cache\", \"testedArtifact\": \"build-42\", \"provenanceChecked\": false} — Доставляй проверенный результат, а не случайное ускоряющее содержимое.",
+      "{\"releaseInput\": \"build-42\", \"provenanceChecked\": true} — Связь artifact с commit/build и контроль содержимого перед publish. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 68,
+    "title": "OIDC trust: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"aud\": \"wrong\", \"requiredAud\": \"sts.amazonaws.com\", \"subjectScope\": \"any_repository\", \"rolePolicy\": \"admin\"} — Ограничи допустимую identity и последующие действия; trust и permissions решают разные вопросы.",
+      "{\"aud\": \"sts.amazonaws.com\", \"subjectScope\": \"specific_repo_environment\", \"rolePolicy\": \"required_actions_only\"} — Матрица runner/node/workload actions и фактические claims без credential dump. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 69,
+    "title": "ECR publication: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"scanned\": \"sha256:training-a\", \"pushed\": \"sha256:training-b\", \"selected\": \"latest\"} — Одинаковое обозначение digest в модели связывает проверку и доставку; это не настоящий registry ID.",
+      "{\"pushed\": \"sha256:training-a\", \"selected\": \"sha256:training-a\"} — Commit → build record → scan result → published/selected digest. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 70,
+    "title": "promotion: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"stagingDigest\": \"sha256:training-a\", \"productionAction\": \"rebuild_latest\", \"prodDigest\": \"unknown\"} — Продвигай именно проверенный artifact, отделяя окружение от содержимого image.",
+      "{\"productionAction\": \"promote_same_digest\", \"prodDigest\": \"sha256:training-a\"} — Gate policy, выбранный digest и сквозная проверка после promotion. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 71,
+    "title": "rollback: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"oldVersion\": \"v1\", \"schemaCompatible\": false, \"decision\": \"rollback_without_review\"} — Несовместимая схема — отдельный риск; простой возврат image может ухудшить состояние.",
+      "{\"decision\": \"reconcile_schema_and_plan_recovery\"} — Фактическая старая версия и ожидаемая операция с совместимыми данными. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 72,
+    "title": "handoff: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"build\": \"passed\", \"publish\": \"passed\", \"desiredDigest\": \"a\", \"runningDigest\": \"old\", \"investigation\": \"recompile\"} — После успешной публикации проверяй выбор и доставку версии, а не начинай со случайной пересборки.",
+      "{\"investigation\": \"inspect_cd_selection_and_rollout\"} — Краткий handoff с фактами, гипотезой и безопасным следующим шагом. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 73,
+    "title": "reconciliation: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"apiAccepted\": true, \"podScheduled\": false, \"podReady\": false, \"claim\": \"application_ready\"} — Принятие desired state — начало наблюдения, не финальная проверка приложения.",
+      "{\"claim\": \"desired_state_recorded_wait_for_reconciliation\"} — Цепочка API/controller/scheduler/kubelet/runtime с фактическими состояниями. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 74,
+    "title": "Deployment owner: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"managedBy\": \"Deployment\", \"editedObject\": \"individual_pod\", \"templateImage\": \"old\"} — Меняй источник desired state владельца, иначе controller может восстановить прежнее.",
+      "{\"editedObject\": \"deployment_template\", \"templateImage\": \"training-v2\"} — Owner chain, rollout status и фактический image нужных Pods. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 75,
+    "title": "EndpointSlice: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"selector\": {\"app\": \"api\"}, \"podLabels\": {\"app\": \"worker\"}, \"ready\": true, \"targetPort\": 5000, \"processPort\": 5000} — Несовпадение labels исключает нужные endpoints, даже если процесс и порт исправны.",
+      "{\"selector.app\": \"worker\"} — Service selector, Pod labels, readiness и EndpointSlices сопоставлены вместе. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 76,
+    "title": "probe purpose: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"databaseDown\": true, \"livenessDependsOnDB\": true, \"readinessDependsOnRequiredDB\": false} — Не превращай внешний отказ БД в бесконечные рестарты; готовность функции оцени отдельно.",
+      "{\"livenessDependsOnDB\": false, \"readinessDependsOnRequiredDB\": true} — Раздельное ожидаемое поведение startup/readiness/liveness при разных отказах. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 77,
+    "title": "authorization layers: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"symptom\": \"s3_AccessDenied\", \"fix\": \"cluster_admin\", \"secretIsEncryptedBecauseBase64\": true} — Выбирай правильный слой identity и не выдавай base64 за защиту хранения.",
+      "{\"fix\": \"inspect_workload_aws_identity_policy\", \"secretIsEncryptedBecauseBase64\": false} — Матрица API/action/principal/resource без раздачи broad privileges. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 78,
+    "title": "resource request: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"nodeAllocatableMi\": 1024, \"podRequestMi\": 2048, \"state\": \"Pending\", \"fix\": \"increase_liveness_timeout\"} — Не помещающийся request относится к размещению, а не к liveness ещё не запущенного контейнера.",
+      "{\"fix\": \"adjust_request_or_available_capacity\"} — Events scheduler отдельно от container termination reason и metrics. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 79,
+    "title": "PVC lifecycle: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"podRecreated\": true, \"pvcBound\": true, \"controlRowsVerified\": false, \"claim\": \"data_safe\"} — Проверяй фактические значения после lifecycle-действия; результат не является универсальным backup.",
+      "{\"controlRowsVerified\": true, \"claim\": \"specific_data_check_passed\"} — Связь Pod/PVC/PV/topology и восстановленные контрольные данные. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 80,
+    "title": "Ingress path: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"podsReady\": true, \"serviceEndpoints\": 0, \"ingressStatus\": 503, \"fix\": \"restart_all_nodes\"} — Нулевые endpoints локализуют участок Service/backend при заданных наблюдениях.",
+      "{\"fix\": \"inspect_service_selector_and_endpoints\"} — Источник 503 и последовательные наблюдения по каждому переходу. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 81,
+    "title": "HPA и node capacity: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"hpaDesired\": 8, \"nodePodCapacity\": 4, \"scheduled\": 4, \"fix\": \"increase_hpa_max_only\"} — Больше desired replicas не решает невозможность размещения на nodes.",
+      "{\"fix\": \"investigate_node_capacity_and_constraints\"} — Раздельные HPA metrics, scheduling capacity и результат приложения. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 82,
+    "title": "Helm render: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"renderedNamespace\": \"default\", \"requestedNamespace\": \"training\", \"renderedImage\": \"latest\", \"testedImage\": \"training-v2\"} — Values должны сформировать нужный namespace/artifact; итог template проверяется независимо от intent.",
+      "{\"renderedNamespace\": \"training\", \"renderedImage\": \"training-v2\"} — Review render diff и отдельные результаты API/rollout. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 83,
+    "title": "GitOps reconciliation: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"registryDigest\": \"new\", \"gitSelectedDigest\": \"old\", \"argoSync\": \"Synced\", \"fix\": \"restart_runner\"} — Публикация нового image не меняет автоматически выбранный в Git artifact.",
+      "{\"gitSelectedDigest\": \"new\", \"fix\": \"review_git_selection_then_sync\"} — Commit → registry digest → Git selection → Argo source/sync → runtime image → запрос. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 84,
+    "title": "release diagnosis: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"buildDigest\": \"new\", \"gitDigest\": \"new\", \"runtimeDigest\": \"old\", \"endpointsReady\": true, \"investigation\": \"dns_only\"} — Endpoint может быть Ready со старой версией: проверка версии и доступности различается.",
+      "{\"investigation\": \"rollout_and_runtime_selection\"} — Новый незнакомый case разобран по переходам с явными ограничениями результата. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 85,
+    "title": "SLI и SLO: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"validRequests\": 1000, \"goodRequests\": 990, \"reportedSuccessPct\": 100, \"alertHasRunbook\": false} — SLI считается по заданным событиям, а сигнал должен иметь смысл реакции.",
+      "{\"reportedSuccessPct\": 99, \"alertHasRunbook\": true} — Расчёт SLI, выбранное окно/цель и полезный alert с owner. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 86,
+    "title": "postmortem: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"serviceRestored\": true, \"cause\": \"engineer_is_bad\", \"actionOwner\": \"\", \"validation\": \"\"} — Преврати обвинение в проверяемое условие системы и действие с владельцем/проверкой.",
+      "{\"cause\": \"missing_guard_allowed_incompatible_change\", \"actionOwner\": \"platform_team\", \"validation\": \"negative_contract_test\"} — Timeline, impact, mechanism, contributing factors и проверяемые actions. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 87,
+    "title": "RTO и RPO: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"targetRtoMinutes\": 30, \"infraReadyMinutes\": 10, \"appVerifiedMinutes\": 45, \"claim\": \"rto_met\"} — Время восстановления измеряется по пригодной функции, а не промежуточному compute.",
+      "{\"claim\": \"rto_missed_service_recovered_at_45\"} — Отмеренное восстановление отдельной копии и контрольные данные/операция. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 88,
+    "title": "control path и data path: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"largeBytesViaAPI\": true, \"uploadScope\": \"bucket_wide\", \"completionVerified\": false} — Раздели трафик байтов и выдачу доступа, затем подтверди фактический объект.",
+      "{\"largeBytesViaAPI\": false, \"uploadScope\": \"single_object_operation\", \"completionVerified\": true} — Схема control/data paths, failure cases и критерии cost/latency/recovery. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 89,
+    "title": "audience-aware explanation: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"realExperience\": \"training\", \"storyClaims\": \"three_years_production\", \"metricSource\": \"invented\"} — Усиль доказательства и ясность вместо выдуманного стажа; ограничения опыта говорятся прямо.",
+      "{\"storyClaims\": \"local_training_project\", \"metricSource\": \"measured_or_not_claimed\"} — Три версии честного рассказа с одним набором фактов и подходящими уточнениями. Это объяснение модели, не реальное исполнение."
+    ]
+  },
+  {
+    "day": 90,
+    "title": "engineering readiness: сравни условия",
+    "choices": [
+      "Исходная конфигурация",
+      "Целевое условие"
+    ],
+    "results": [
+      "{\"caseSolved\": true, \"explanationRecorded\": false, \"limitsNamed\": false, \"claim\": \"guaranteed_middle_offer\"} — Заверши задачу объяснением и точными границами; курс не присваивает производственный стаж.",
+      "{\"explanationRecorded\": true, \"limitsNamed\": true, \"claim\": \"specific_training_outcomes_verified\"} — Самостоятельный новый case, понятное объяснение, фактические результаты и план закрытия пробелов. Это объяснение модели, не реальное исполнение."
+    ]
+  }
+]

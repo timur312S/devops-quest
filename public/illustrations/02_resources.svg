@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="490" viewBox="0 0 960 490"><rect width="100%" height="100%" fill="white"/>
+<polyline points="360,102 360,145 245,145 245,190" fill="none" stroke="#233546" stroke-width="2" /><path d="M240.6503446588877,180.99552897647322 L245,190 L249.3496553411123,180.99552897647322" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="600,102 600,145 715,145 715,190" fill="none" stroke="#233546" stroke-width="2" /><path d="M710.6503446588877,180.99552897647322 L715,190 L719.3496553411123,180.99552897647322" fill="none" stroke="#233546" stroke-width="2"/>
+<rect x="240.0" y="12.0" width="480.0" height="90.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="480.0" y="50.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Node: общий ресурс</text>
+<text x="480.0" y="80.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Например, 12 GiB RAM</text>
+<rect x="40.0" y="190.0" width="410.0" height="124.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="245.0" y="245.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Container A</text>
+<text x="245.0" y="275.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Limit 512 MiB · свой cgroup</text>
+<rect x="510.0" y="190.0" width="410.0" height="124.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="715.0" y="245.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Container B</text>
+<text x="715.0" y="275.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Limit 2 GiB · свой cgroup</text>
+<path d="M116.0,380.0 L844.0,380.0 L860.0,422.5 L844.0,465.0 L116.0,465.0 L100.0,422.5 Z" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="480.0" y="416.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Свободная память node</text>
+<text x="480.0" y="446.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Не отменяет лимит отдельного container</text>
+</svg>

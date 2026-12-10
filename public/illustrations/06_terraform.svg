@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="530" viewBox="0 0 960 530"><rect width="100%" height="100%" fill="white"/>
+<polyline points="158,140 158,195 340,195 340,245" fill="none" stroke="#8e404b" stroke-width="2" stroke-dasharray="7 5"/><path d="M335.6503446588877,235.99552897647322 L340,245 L344.3496553411123,235.99552897647322" fill="none" stroke="#8e404b" stroke-width="2"/>
+<polyline points="480,140 480,245" fill="none" stroke="#8e404b" stroke-width="2" stroke-dasharray="7 5"/><path d="M475.6503446588877,235.99552897647322 L480,245 L484.3496553411123,235.99552897647322" fill="none" stroke="#8e404b" stroke-width="2"/>
+<polyline points="802,140 802,195 620,195 620,245" fill="none" stroke="#8e404b" stroke-width="2" stroke-dasharray="7 5"/><path d="M615.6503446588877,235.99552897647322 L620,245 L624.3496553411123,235.99552897647322" fill="none" stroke="#8e404b" stroke-width="2"/>
+<polyline points="480,360 480,420" fill="none" stroke="#233546" stroke-width="2" /><path d="M475.6503446588877,410.9955289764732 L480,420 L484.3496553411123,410.9955289764732" fill="none" stroke="#233546" stroke-width="2"/>
+<path d="M18.0,15.0 L280.0,15.0 L298.0,33.0 L298.0,140.0 L18.0,140.0 Z" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="70.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Configuration</text>
+<text x="158.0" y="100.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Желаемые ресурсы</text>
+<path d="M340.0,15.0 L602.0,15.0 L620.0,33.0 L620.0,140.0 L340.0,140.0 Z" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="480.0" y="70.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">State</text>
+<text x="480.0" y="100.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Address ↔ resource ID</text>
+<rect x="662.0" y="15.0" width="280.0" height="125.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="802.0" y="70.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">AWS objects</text>
+<text x="802.0" y="100.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Прочитанное состояние</text>
+<rect x="250.0" y="245.0" width="460.0" height="115.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="480.0" y="295.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Plan</text>
+<text x="480.0" y="325.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Предложенные изменения</text>
+<rect x="250.0" y="420.0" width="460.0" height="95.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="480.0" y="460.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Apply после review</text>
+<text x="480.0" y="490.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Изменяет ресурсы и обновляет state</text>
+</svg>

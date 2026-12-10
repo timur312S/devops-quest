@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="435" viewBox="0 0 960 435"><rect width="100%" height="100%" fill="white"/>
+<polyline points="298,77 340,77" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,81.3496553411123 L340,77 L330.9955289764732,72.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,77 662,77" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,81.3496553411123 L662,77 L652.9955289764732,72.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="298,317 340,317" fill="none" stroke="#8e404b" stroke-width="2" stroke-dasharray="7 5"/><path d="M330.9955289764732,321.3496553411123 L340,317 L330.9955289764732,312.6503446588877" fill="none" stroke="#8e404b" stroke-width="2"/>
+<polyline points="620,317 662,317" fill="none" stroke="#8e404b" stroke-width="2" stroke-dasharray="7 5"/><path d="M652.9955289764732,321.3496553411123 L662,317 L652.9955289764732,312.6503446588877" fill="none" stroke="#8e404b" stroke-width="2"/>
+<rect x="18.0" y="15.0" width="280.0" height="125.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="70.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Deployment</text>
+<text x="158.0" y="100.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Желаемые replicas</text>
+<rect x="340.0" y="15.0" width="280.0" height="125.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="480.0" y="57.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">ReplicaSet</text>
+<text x="480.0" y="87.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Поддерживает число</text>
+<text x="480.0" y="113.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Pods</text>
+<rect x="662.0" y="15.0" width="280.0" height="365.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="802.0" y="177.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Те же Pods</text>
+<text x="802.0" y="207.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Labels: app=investment</text>
+<text x="802.0" y="233.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Pod IP и readiness</text>
+<rect x="18.0" y="255.0" width="280.0" height="125.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="310.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Service</text>
+<text x="158.0" y="340.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Selector: app=investment</text>
+<path d="M340.0,255.0 L602.0,255.0 L620.0,273.0 L620.0,380.0 L340.0,380.0 Z" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="480.0" y="297.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">EndpointSlices</text>
+<text x="480.0" y="327.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Контроллер хранит</text>
+<text x="480.0" y="353.5" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">backends</text>
+</svg>

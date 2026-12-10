@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420"><rect width="100%" height="100%" fill="white"/>
+<polyline points="298,45 662,45" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,49.3496553411123 L662,45 L652.9955289764732,40.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<rect x="380.0" y="10.0" width="200" height="30" fill="white"/><text x="480" y="33.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22" fill="#6b7682">1. Разрешение</text>
+<polyline points="662,100 298,100" fill="none" stroke="#8e404b" stroke-width="2" stroke-dasharray="7 5"/><path d="M307.0044710235268,95.65034465888769 L298,100 L307.0044710235268,104.34965534111231" fill="none" stroke="#8e404b" stroke-width="2"/>
+<rect x="380.0" y="64.0" width="200" height="30" fill="white"/><text x="480" y="87.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22" fill="#6b7682">2. Presigned URL</text>
+<polyline points="158,130 158,290" fill="none" stroke="#233546" stroke-width="2" /><path d="M153.6503446588877,280.9955289764732 L158,290 L162.3496553411123,280.9955289764732" fill="none" stroke="#233546" stroke-width="2"/>
+<rect x="140.0" y="195.0" width="200" height="30" fill="white"/><text x="240" y="218.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22" fill="#6b7682">3. Файл</text>
+<polyline points="298,350 340,350" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,354.3496553411123 L340,350 L330.9955289764732,345.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,350 662,350" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,354.3496553411123 L662,350 L652.9955289764732,345.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<rect x="18.0" y="10.0" width="280.0" height="120.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="50.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Клиент</text>
+<text x="158.0" y="80.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Пользователь</text>
+<text x="158.0" y="106.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">приложения</text>
+<rect x="662.0" y="10.0" width="280.0" height="120.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="802.0" y="63.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">API</text>
+<text x="802.0" y="93.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Проверяет право upload</text>
+<rect x="18.0" y="290.0" width="280.0" height="120.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<ellipse cx="158.0" cy="304.0" rx="139.0" ry="13" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="158.0" y="343.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">S3</text>
+<text x="158.0" y="373.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Хранит большой файл</text>
+<rect x="340.0" y="290.0" width="280.0" height="120.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="480.0" y="343.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Event / queue</text>
+<text x="480.0" y="373.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Key и metadata</text>
+<rect x="662.0" y="290.0" width="280.0" height="120.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="802.0" y="343.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Worker</text>
+<text x="802.0" y="373.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Обрабатывает объект</text>
+</svg>

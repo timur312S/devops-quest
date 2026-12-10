@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520"><rect width="100%" height="100%" fill="white"/>
+<polyline points="662,70 298,70" fill="none" stroke="#8e404b" stroke-width="2" stroke-dasharray="7 5"/><path d="M307.0044710235268,65.65034465888769 L298,70 L307.0044710235268,74.34965534111231" fill="none" stroke="#8e404b" stroke-width="2"/>
+<rect x="380.0" y="33.0" width="200" height="30" fill="white"/><text x="480" y="56.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22" fill="#6b7682">DNS-ответ</text>
+<polyline points="158,125 158,245" fill="none" stroke="#233546" stroke-width="2" /><path d="M153.6503446588877,235.99552897647322 L158,245 L162.3496553411123,235.99552897647322" fill="none" stroke="#233546" stroke-width="2"/>
+<rect x="130.0" y="175.0" width="200" height="30" fill="white"/><text x="230" y="198.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22" fill="#6b7682">HTTPS</text>
+<polyline points="298,305 340,305" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,309.3496553411123 L340,305 L330.9955289764732,300.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,305 662,305" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,309.3496553411123 L662,305 L652.9955289764732,300.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="340,450 158,450 158,365" fill="none" stroke="#8e404b" stroke-width="2" stroke-dasharray="7 5"/><path d="M162.3496553411123,374.0044710235268 L158,365 L153.6503446588877,374.0044710235268" fill="none" stroke="#8e404b" stroke-width="2"/>
+<rect x="18.0" y="15.0" width="280.0" height="110.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="63.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Клиент</text>
+<text x="158.0" y="93.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Браузер пользователя</text>
+<rect x="662.0" y="15.0" width="280.0" height="110.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="802.0" y="63.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">DNS / Route 53</text>
+<text x="802.0" y="93.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Ответ с адресом</text>
+<rect x="18.0" y="245.0" width="280.0" height="120.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="298.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">ALB</text>
+<text x="158.0" y="328.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">TLS и route rules</text>
+<rect x="340.0" y="245.0" width="280.0" height="120.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="480.0" y="298.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Pod IP</text>
+<text x="480.0" y="328.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Процесс приложения</text>
+<rect x="662.0" y="245.0" width="280.0" height="120.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<ellipse cx="802.0" cy="259.0" rx="139.0" ry="13" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="802.0" y="298.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">RDS</text>
+<text x="802.0" y="328.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Данные приложения</text>
+<path d="M340.0,414.0 L924.0,414.0 L942.0,432.0 L942.0,504.0 L340.0,504.0 Z" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="641.0" y="452.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">HTTPRoute + Service + controller</text>
+<text x="641.0" y="482.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Описывают и настраивают backend</text>
+</svg>

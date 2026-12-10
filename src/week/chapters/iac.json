@@ -1,0 +1,1830 @@
+[
+  {
+    "day": 55,
+    "title": "IaC и декларативная модель Terraform",
+    "lead": "Разделять configuration, plan, state и реальные ресурсы. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Разделять configuration, plan, state и реальные ресурсы",
+    "prerequisite": "Предыдущие дни программы, особенно день 54. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "declarative configuration",
+        "body": [
+          "Декларативное описание задаёт желаемые ресурсы, а не просто последовательность shell-команд.",
+          "Terraform configuration, plan, state и remote resources — четыре разные сущности. Provider связывает описание с API. State хранит mapping адреса ресурса к remote ID, plan предлагает операции, apply пытается их выполнить. State не заменяет резервную копию содержимого БД или S3."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Адрес вроде aws_instance.api обозначает управляемый объект в configuration; state связывает его с ID объекта provider. При удалении state реальный ресурс обычно не исчезает, но связь управления теряется. State не хранит содержимое RDS как backup.",
+          "State содержит важные атрибуты и может содержать секреты. Это не backup пользовательских данных. Remote backend хранит state вне рабочей машины; locking, если backend поддерживает и включает его, ограничивает конфликтующих писателей. Git review, backend-доступ и рабочая identity — отдельные уровни контроля."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Существующий remote object без mapping требует выяснения владельца, а не слепого повторного создания.",
+          "Сопоставление configuration address, proposed action, state ID и remote object. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "declarative configuration",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 55: логика диагностики, не физическая топология. Существующий remote object без mapping требует выяснения владельца, а не слепого повторного создания. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"configurationCount\": 1, \"stateTrackedIds\": [], \"remoteIds\": [\"training-1\"], \"decision\": \"create_duplicate\"}. Существующий remote object без mapping требует выяснения владельца, а не слепого повторного создания. Проверять в реальной системе: Сопоставление configuration address, proposed action, state ID и remote object.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 55",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 55 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 55 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Сопоставление configuration address, proposed action, state ID и remote object. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 55 в редакторе ниже или создай его CLI-командой. Цель: Разделять configuration, plan, state и реальные ресурсы. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "State-файл удалён. Значит ли это, что remote resource удалён?",
+    "solution": "В локальной модели необходимые изменения: {\"decision\": \"investigate_and_reconcile_ownership\"}. Существующий remote object без mapping требует выяснения владельца, а не слепого повторного создания. Новое условие: Обычно нет: потеряна запись управления; ресурс может продолжать работать и стоить денег.",
+    "errors": [
+      "«State — backup всей инфраструктуры и базы». Он не содержит все данные и не гарантирует повторное создание идентичного сервиса.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Существующий remote object без mapping требует выяснения владельца, а не слепого повторного создания.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки."
+        ],
+        "answer": 1,
+        "why": "Terraform configuration, plan, state и remote resources — четыре разные сущности. Provider связывает описание с API. State хранит mapping адреса ресурса к remote ID, plan предлагает операции, apply пытается их выполнить. State не заменяет резервную копию содержимого БД или S3."
+      },
+      {
+        "prompt": "Какое значение поля decision соответствует условию этого сценария?",
+        "options": [
+          "\"create_duplicate\"",
+          "\"оставить без проверки\"",
+          "\"investigate_and_reconcile_ownership\""
+        ],
+        "answer": 2,
+        "why": "Существующий remote object без mapping требует выяснения владельца, а не слепого повторного создания."
+      },
+      {
+        "prompt": "State-файл удалён. Значит ли это, что remote resource удалён?",
+        "options": [
+          "Обычно нет: потеряна запись управления; ресурс может продолжать работать и стоить денег.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия."
+        ],
+        "answer": 0,
+        "why": "Обычно нет: потеряна запись управления; ресурс может продолжать работать и стоить денег."
+      },
+      {
+        "prompt": "Повторение основы. Какое право соответствует условию «только владельцу rw»?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 ограничивает обычные mode bits владельцем с rw."
+      },
+      {
+        "prompt": "Повторение основы. Как честно назвать этот опыт?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "Учебный lab не даёт чужого стажа или production-показателей."
+      }
+    ],
+    "english": {
+      "en": "What is Terraform state, and why is it needed?",
+      "ru": "Что такое Terraform state и зачем он нужен?",
+      "answer": "State maps Terraform resource addresses to real infrastructure objects and records attributes needed for planning. Terraform uses it together with configuration and provider data. I would protect state as sensitive operational data and keep a reliable recovery process. Losing it does not normally delete the real resources, but it can make future changes unsafe until the mapping is restored.",
+      "translation": "State связывает адреса ресурсов Terraform с реальными объектами и хранит атрибуты для планирования. Terraform использует его вместе с configuration и данными provider. Я защищал бы state как чувствительные эксплуатационные данные и имел процедуру восстановления. Потеря обычно не удаляет сами ресурсы, но делает следующие изменения опасными, пока mapping не восстановлен.",
+      "logic": "Показаны входы plan и последствия потери связи. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Can state contain secrets?",
+          "Может state содержать секреты?"
+        ],
+        [
+          "What if a resource is deleted outside Terraform?",
+          "Что если ресурс удалён вне Terraform?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "infrastructure",
+        "ru": "инфраструктура",
+        "example": "Terraform manages the infrastructure configuration."
+      },
+      {
+        "en": "resource",
+        "ru": "ресурс",
+        "example": "Each resource needs a clear owner."
+      },
+      {
+        "en": "scope",
+        "ru": "границы задачи",
+        "example": "Are database changes in scope?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/backend/s3",
+      "https://developer.hashicorp.com/terraform/cli/commands/plan",
+      "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+      "https://developer.hashicorp.com/terraform/language/modules",
+      "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 56,
+    "title": "HCL: ресурсы, inputs и outputs",
+    "lead": "Читать зависимости и параметры конфигурации. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Читать зависимости и параметры конфигурации",
+    "prerequisite": "Предыдущие дни программы, особенно день 55. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "HCL input",
+        "body": [
+          "Input variable — явно передаваемый параметр Terraform configuration.",
+          "HCL содержит блоки ресурсов, выражения, variables и outputs. Ссылка на атрибут другого ресурса помогает строить dependency graph; текстовый порядок блоков не является универсальным порядком API-вызовов. Типы и validation задают контракт модуля. Outputs не должны без необходимости раскрывать чувствительные данные."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Import связывает существующий реальный объект с адресом управления. Moved block описывает перенос уже управляемого объекта на новый адрес configuration. Оба действия требуют согласованного описания; import не означает, что все параметры ресурса автоматически правильно заданы.",
+          "Синтаксис и поддержка функций зависят от Terraform и provider version. В актуальном S3 backend есть use_lockfile; DynamoDB-based locking отмечен документацией как deprecated. Для существующего проекта сначала определите используемые версии и процедуру миграции, а не переносите чужой backend-фрагмент без проверки."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Соблюдай тип входа и ограничивай вывод; sensitive-пометка скрывает часть display, но не гарантирует отсутствия секрета в state.",
+          "Параметризованный вход и понятные outputs без secret dump. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "HCL input",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 56: логика диагностики, не физическая топология. Соблюдай тип входа и ограничивай вывод; sensitive-пометка скрывает часть display, но не гарантирует отсутствия секрета в state. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"replicasInput\": \"three\", \"expectedType\": \"number\", \"outputContainsSecret\": true}. Соблюдай тип входа и ограничивай вывод; sensitive-пометка скрывает часть display, но не гарантирует отсутствия секрета в state. Проверять в реальной системе: Параметризованный вход и понятные outputs без secret dump.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 56",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 56 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 56 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Параметризованный вход и понятные outputs без secret dump. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 56 в редакторе ниже или создай его CLI-командой. Цель: Читать зависимости и параметры конфигурации. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Ресурс B использует ID ресурса A. Нужен ли всегда отдельный depends_on?",
+    "solution": "В локальной модели необходимые изменения: {\"replicasInput\": 3, \"outputContainsSecret\": false}. Соблюдай тип входа и ограничивай вывод; sensitive-пометка скрывает часть display, но не гарантирует отсутствия секрета в state. Новое условие: Обычная expression reference уже задаёт зависимость; explicit dependency применяют к скрытым смысловым зависимостям осознанно.",
+    "errors": [
+      "Переименовать resource и игнорировать plan с destroy/create. Проверьте необходимость moved mapping.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Соблюдай тип входа и ограничивай вывод; sensitive-пометка скрывает часть display, но не гарантирует отсутствия секрета в state."
+        ],
+        "answer": 2,
+        "why": "HCL содержит блоки ресурсов, выражения, variables и outputs. Ссылка на атрибут другого ресурса помогает строить dependency graph; текстовый порядок блоков не является универсальным порядком API-вызовов. Типы и validation задают контракт модуля. Outputs не должны без необходимости раскрывать чувствительные данные."
+      },
+      {
+        "prompt": "Какое значение поля replicasInput соответствует условию этого сценария?",
+        "options": [
+          "3",
+          "\"three\"",
+          "\"оставить без проверки\""
+        ],
+        "answer": 0,
+        "why": "Соблюдай тип входа и ограничивай вывод; sensitive-пометка скрывает часть display, но не гарантирует отсутствия секрета в state."
+      },
+      {
+        "prompt": "Ресурс B использует ID ресурса A. Нужен ли всегда отдельный depends_on?",
+        "options": [
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Обычная expression reference уже задаёт зависимость; explicit dependency применяют к скрытым смысловым зависимостям осознанно.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие."
+        ],
+        "answer": 1,
+        "why": "Обычная expression reference уже задаёт зависимость; explicit dependency применяют к скрытым смысловым зависимостям осознанно."
+      },
+      {
+        "prompt": "Повторение основы. Что является проверкой функции worker?",
+        "options": [
+          "Только сохранённый config",
+          "Только успешный chmod",
+          "Новое ожидаемое действие, связанное с запуском"
+        ],
+        "answer": 2,
+        "why": "Изменение настройки ещё не равно выполнению функции."
+      },
+      {
+        "prompt": "Повторение основы. Непустой heartbeat от вчера уже есть. Новая попытка успешна?",
+        "options": [
+          "Это ещё не доказано: нужна свежая проверка",
+          "Да, всегда",
+          "Да, если файл зелёный"
+        ],
+        "answer": 0,
+        "why": "Существование артефакта и наблюдение текущей попытки различаются."
+      }
+    ],
+    "english": {
+      "en": "How do import and moved blocks solve different problems?",
+      "ru": "Чем отличаются задачи import и moved blocks?",
+      "answer": "Import brings an existing object under a Terraform address, while a moved block records a change of address for an object already managed. I would first confirm that no other state owns it. Then I would review configuration and the resulting plan. For a refactor, I would expect an address change without an unintended destroy-and-create cycle.",
+      "translation": "Import связывает существующий объект с адресом Terraform, а moved block описывает смену адреса уже управляемого объекта. Я сначала подтвердил бы, что другой state им не управляет. Затем проверил configuration и plan. При refactoring ожидал бы перенос адреса без нежелательного destroy-and-create.",
+      "logic": "Механизмы различаются по исходному состоянию управления. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Does import write every desired setting?",
+          "Записывает ли import все нужные настройки?"
+        ],
+        [
+          "Can a module move need several mappings?",
+          "Нужны ли несколько mappings при переносе module?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "infrastructure",
+        "ru": "инфраструктура",
+        "example": "Terraform manages the infrastructure configuration."
+      },
+      {
+        "en": "resource",
+        "ru": "ресурс",
+        "example": "Each resource needs a clear owner."
+      },
+      {
+        "en": "scope",
+        "ru": "границы задачи",
+        "example": "Are database changes in scope?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/backend/s3",
+      "https://developer.hashicorp.com/terraform/cli/commands/plan",
+      "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+      "https://developer.hashicorp.com/terraform/language/modules",
+      "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 57,
+    "title": "Plan, apply и review изменений",
+    "lead": "Предсказывать риск изменения до применения. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Предсказывать риск изменения до применения",
+    "prerequisite": "Предыдущие дни программы, особенно день 56. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "saved plan",
+        "body": [
+          "Сохранённый plan связывает review с конкретным набором предложенных действий.",
+          "В plan нужно читать create/update/replace/destroy, unknown values и affected resources. Apply может завершиться частично при отказе API, квоте или изменении состояния. Утверждение «plan зелёный, значит точно безопасно» неверно. Review должен включать данные, зависимости и возможность восстановления."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Plan описывает ожидаемые действия на основе доступной информации. Между шагами могут измениться ресурсы, права, квоты и доступность API. Часть значений unknown until apply — неизвестна до выполнения. Сохранённый plan связывает одобрение с конкретным планом, но не убирает внешние отказы.",
+          "Terraform сопоставляет configuration — желаемое описание, state — сохранённое отображение адресов Terraform на реальные объекты, и сведения, полученные от providers. Provider — модуль интеграции с API. Plan показывает предполагаемые действия; apply пытается выполнить их, а не создаёт транзакцию с автоматическим полным откатом."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Замена stateful-ресурса требует осмысленного review и проверки данных; подтверждённая копия не даёт автоматического approve.",
+          "Review адресов/action и соответствие применяемого plan одобренному артефакту. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "saved plan",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 57: логика диагностики, не физическая топология. Замена stateful-ресурса требует осмысленного review и проверки данных; подтверждённая копия не даёт автоматического approve. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"planAction\": \"replace_database\", \"reviewDecision\": \"approve_automatically\", \"backupVerified\": false}. Замена stateful-ресурса требует осмысленного review и проверки данных; подтверждённая копия не даёт автоматического approve. Проверять в реальной системе: Review адресов/action и соответствие применяемого plan одобренному артефакту.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 57",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 57 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 57 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Review адресов/action и соответствие применяемого plan одобренному артефакту. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 57 в редакторе ниже или создай его CLI-командой. Цель: Предсказывать риск изменения до применения. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "После review конфигурация изменена, plan пересоздан. Это тот же одобренный план?",
+    "solution": "В локальной модели необходимые изменения: {\"reviewDecision\": \"block_until_recovery_review\", \"backupVerified\": true}. Замена stateful-ресурса требует осмысленного review и проверки данных; подтверждённая копия не даёт автоматического approve. Новое условие: Нет: изменения должны пройти соответствующий review; фиксируй artifact и контекст исполнения.",
+    "errors": [
+      "Запускать новый plan после approval и считать его тем же одобренным изменением. Проверьте соответствие artifact и inputs.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Замена stateful-ресурса требует осмысленного review и проверки данных; подтверждённая копия не даёт автоматического approve.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора."
+        ],
+        "answer": 0,
+        "why": "В plan нужно читать create/update/replace/destroy, unknown values и affected resources. Apply может завершиться частично при отказе API, квоте или изменении состояния. Утверждение «plan зелёный, значит точно безопасно» неверно. Review должен включать данные, зависимости и возможность восстановления."
+      },
+      {
+        "prompt": "Какое значение поля reviewDecision соответствует условию этого сценария?",
+        "options": [
+          "\"оставить без проверки\"",
+          "\"block_until_recovery_review\"",
+          "\"approve_automatically\""
+        ],
+        "answer": 1,
+        "why": "Замена stateful-ресурса требует осмысленного review и проверки данных; подтверждённая копия не даёт автоматического approve."
+      },
+      {
+        "prompt": "После review конфигурация изменена, plan пересоздан. Это тот же одобренный план?",
+        "options": [
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Нет: изменения должны пройти соответствующий review; фиксируй artifact и контекст исполнения."
+        ],
+        "answer": 2,
+        "why": "Нет: изменения должны пройти соответствующий review; фиксируй artifact и контекст исполнения."
+      },
+      {
+        "prompt": "Повторение основы. Как честно назвать этот опыт?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "Учебный lab не даёт чужого стажа или production-показателей."
+      },
+      {
+        "prompt": "Повторение основы. После chmod появилась новая ошибка invalid interval. Что это значит?",
+        "options": [
+          "Первая правка не могла иметь смысла",
+          "Обнаружено следующее условие отказа",
+          "Нужно немедленно поставить 777"
+        ],
+        "answer": 1,
+        "why": "Последовательное устранение условий может раскрывать следующий отказ."
+      }
+    ],
+    "english": {
+      "en": "Does an approved plan guarantee a successful apply?",
+      "ru": "Гарантирует ли одобренный plan успешный apply?",
+      "answer": "No. A plan shows intended actions, but apply can still fail because of permissions, quotas, changed resources, or API errors. I would review replacements and destructive actions, use the approved saved plan when appropriate, and control its inputs. After apply, I would inspect the result and verify the service, because infrastructure completion is not the same as application correctness.",
+      "translation": "Нет. Plan показывает намерения, но apply может завершиться ошибкой из-за прав, квот, изменившихся ресурсов или API. Я проверил бы replacement и удаление, использовал одобренный saved plan при подходящей процедуре и контролировал входы. После apply проверил бы результат и сервис: создание инфраструктуры не равно правильной работе приложения.",
+      "logic": "Есть разделение намерения, выполнения и пользовательской проверки. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "What does replacement mean?",
+          "Что означает replacement?"
+        ],
+        [
+          "Can apply partially succeed?",
+          "Возможен частичный успех apply?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "infrastructure",
+        "ru": "инфраструктура",
+        "example": "Terraform manages the infrastructure configuration."
+      },
+      {
+        "en": "resource",
+        "ru": "ресурс",
+        "example": "Each resource needs a clear owner."
+      },
+      {
+        "en": "scope",
+        "ru": "границы задачи",
+        "example": "Are database changes in scope?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/backend/s3",
+      "https://developer.hashicorp.com/terraform/cli/commands/plan",
+      "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+      "https://developer.hashicorp.com/terraform/language/modules",
+      "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 58,
+    "title": "State, backend и locking",
+    "lead": "Объяснить связь ресурса со state и совместную работу. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Объяснить связь ресурса со state и совместную работу",
+    "prerequisite": "Предыдущие дни программы, особенно день 57. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "backend locking",
+        "body": [
+          "Locking координирует поддерживаемые конкурирующие операции над одним state.",
+          "Backend задаёт хранение и механизм координации согласно своей конфигурации. S3 backend native lock нужно включать и проверять; он не запрещает console drift. Разные state keys не должны одновременно владеть одним remote object. Force-unlock без выяснения живого run может повредить координацию."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Lock запрещает поддерживаемые конкурирующие операции с одним state в рамках backend-процедуры. Он не запрещает человеку менять облако в console и не координирует автоматически два разных states с общими ресурсами.",
+          "State содержит важные атрибуты и может содержать секреты. Это не backup пользовательских данных. Remote backend хранит state вне рабочей машины; locking, если backend поддерживает и включает его, ограничивает конфликтующих писателей. Git review, backend-доступ и рабочая identity — отдельные уровни контроля."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Не снимай живой lock и обеспечь единственного владельца remote object.",
+          "Подтверждены backend/key, живой владелец run и граница ownership. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "backend locking",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 58: логика диагностики, не физическая топология. Не снимай живой lock и обеспечь единственного владельца remote object. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"lockOwnerActive\": true, \"decision\": \"force_unlock\", \"sameRemoteInTwoStates\": true}. Не снимай живой lock и обеспечь единственного владельца remote object. Проверять в реальной системе: Подтверждены backend/key, живой владелец run и граница ownership.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 58",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 58 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 58 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Подтверждены backend/key, живой владелец run и граница ownership. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 58 в редакторе ниже или создай его CLI-командой. Цель: Объяснить связь ресурса со state и совместную работу. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Dва state используют разные keys, но один bucket. Решает ли locking каждого этот конфликт?",
+    "solution": "В локальной модели необходимые изменения: {\"decision\": \"wait_and_investigate\", \"sameRemoteInTwoStates\": false}. Не снимай живой lock и обеспечь единственного владельца remote object. Новое условие: Нет: отдельные locks не координируют управление общим объектом между states.",
+    "errors": [
+      "Снимать чужой lock сразу после ошибки. Возможно, apply ещё выполняется.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Не снимай живой lock и обеспечь единственного владельца remote object.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки."
+        ],
+        "answer": 1,
+        "why": "Backend задаёт хранение и механизм координации согласно своей конфигурации. S3 backend native lock нужно включать и проверять; он не запрещает console drift. Разные state keys не должны одновременно владеть одним remote object. Force-unlock без выяснения живого run может повредить координацию."
+      },
+      {
+        "prompt": "Какое значение поля decision соответствует условию этого сценария?",
+        "options": [
+          "\"force_unlock\"",
+          "\"оставить без проверки\"",
+          "\"wait_and_investigate\""
+        ],
+        "answer": 2,
+        "why": "Не снимай живой lock и обеспечь единственного владельца remote object."
+      },
+      {
+        "prompt": "Dва state используют разные keys, но один bucket. Решает ли locking каждого этот конфликт?",
+        "options": [
+          "Нет: отдельные locks не координируют управление общим объектом между states.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия."
+        ],
+        "answer": 0,
+        "why": "Нет: отдельные locks не координируют управление общим объектом между states."
+      },
+      {
+        "prompt": "Повторение основы. Непустой heartbeat от вчера уже есть. Новая попытка успешна?",
+        "options": [
+          "Это ещё не доказано: нужна свежая проверка",
+          "Да, всегда",
+          "Да, если файл зелёный"
+        ],
+        "answer": 0,
+        "why": "Существование артефакта и наблюдение текущей попытки различаются."
+      },
+      {
+        "prompt": "Повторение основы. Какое право соответствует условию «только владельцу rw»?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 ограничивает обычные mode bits владельцем с rw."
+      }
+    ],
+    "english": {
+      "en": "What problem does state locking solve?",
+      "ru": "Какую проблему решает state locking?",
+      "answer": "Locking helps prevent conflicting Terraform operations from writing the same state at the same time. I would check that the backend supports it and that it is enabled. It does not stop out-of-band cloud changes or coordinate separate states. I would only force-unlock after confirming the original operation is no longer active and understanding the risk.",
+      "translation": "Locking помогает не допустить конфликтующих Terraform-операций, записывающих один state одновременно. Я проверил бы поддержку и включение механизма в backend. Он не запрещает внешние изменения облака и не координирует разные states. Force-unlock применил бы после подтверждения, что исходная операция не работает, с пониманием риска.",
+      "logic": "Lock описан как конкретный механизм, а не общая гарантия безопасности. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Is every S3 backend locked by default?",
+          "В каждом S3 backend locking включён по умолчанию?"
+        ],
+        [
+          "Can console changes bypass the lock?",
+          "Могут console-изменения обойти lock?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "state",
+        "ru": "состояние; state Terraform",
+        "example": "Protect the state from unauthorized changes."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/backend/s3",
+      "https://developer.hashicorp.com/terraform/cli/commands/plan",
+      "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+      "https://developer.hashicorp.com/terraform/language/modules",
+      "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 59,
+    "title": "Модули и изоляция окружений",
+    "lead": "Разделять повторное использование и общие ресурсы. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Разделять повторное использование и общие ресурсы",
+    "prerequisite": "Предыдущие дни программы, особенно день 58. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "module boundary",
+        "body": [
+          "Модуль имеет контракт inputs/outputs и определённую область ответственности.",
+          "Повторное использование configuration не требует общего state для всех environments. Dev и Production могут иметь отдельные roots/backends и approvals. Workspace name не является IAM-границей сам по себе. Общие ресурсы требуют явного владельца и интерфейса, а не двух конкурирующих modules."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Sensitive скрывает часть вывода, но не обязательно исключает значение из state и saved plan. Backend versions, encryption, доступ, logs и локальные файлы входят в модель защиты. Для восстановления нужен согласованный процесс, а не ручное редактирование JSON наугад.",
+          "Синтаксис и поддержка функций зависят от Terraform и provider version. В актуальном S3 backend есть use_lockfile; DynamoDB-based locking отмечен документацией как deprecated. Для существующего проекта сначала определите используемые версии и процедуру миграции, а не переносите чужой backend-фрагмент без проверки."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Раздели независимые окружения и явно назначь владельца общей части.",
+          "Схема roots/backends/roles и контракт общей инфраструктуры. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "module boundary",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 59: логика диагностики, не физическая топология. Раздели независимые окружения и явно назначь владельца общей части. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"devStateKey\": \"shared.tfstate\", \"prodStateKey\": \"shared.tfstate\", \"sharedResourceOwners\": 2}. Раздели независимые окружения и явно назначь владельца общей части. Проверять в реальной системе: Схема roots/backends/roles и контракт общей инфраструктуры.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 59",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 59 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 59 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Схема roots/backends/roles и контракт общей инфраструктуры. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 59 в редакторе ниже или создай его CLI-командой. Цель: Разделять повторное использование и общие ресурсы. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Разные имена workspace, но одна broad role для всех. Доступ изолирован полностью?",
+    "solution": "В локальной модели необходимые изменения: {\"devStateKey\": \"dev.tfstate\", \"prodStateKey\": \"prod.tfstate\", \"sharedResourceOwners\": 1}. Раздели независимые окружения и явно назначь владельца общей части. Новое условие: Нет: авторизация и backend access определяются IAM/политиками, а не одним названием workspace.",
+    "errors": [
+      "Считать state безопасным для публичного Git из-за sensitive outputs. Данные могут остаться в сохранённом state.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Раздели независимые окружения и явно назначь владельца общей части."
+        ],
+        "answer": 2,
+        "why": "Повторное использование configuration не требует общего state для всех environments. Dev и Production могут иметь отдельные roots/backends и approvals. Workspace name не является IAM-границей сам по себе. Общие ресурсы требуют явного владельца и интерфейса, а не двух конкурирующих modules."
+      },
+      {
+        "prompt": "Какое значение поля devStateKey соответствует условию этого сценария?",
+        "options": [
+          "\"dev.tfstate\"",
+          "\"shared.tfstate\"",
+          "\"оставить без проверки\""
+        ],
+        "answer": 0,
+        "why": "Раздели независимые окружения и явно назначь владельца общей части."
+      },
+      {
+        "prompt": "Разные имена workspace, но одна broad role для всех. Доступ изолирован полностью?",
+        "options": [
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Нет: авторизация и backend access определяются IAM/политиками, а не одним названием workspace.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие."
+        ],
+        "answer": 1,
+        "why": "Нет: авторизация и backend access определяются IAM/политиками, а не одним названием workspace."
+      },
+      {
+        "prompt": "Повторение основы. После chmod появилась новая ошибка invalid interval. Что это значит?",
+        "options": [
+          "Первая правка не могла иметь смысла",
+          "Обнаружено следующее условие отказа",
+          "Нужно немедленно поставить 777"
+        ],
+        "answer": 1,
+        "why": "Последовательное устранение условий может раскрывать следующий отказ."
+      },
+      {
+        "prompt": "Повторение основы. Что является проверкой функции worker?",
+        "options": [
+          "Только сохранённый config",
+          "Только успешный chmod",
+          "Новое ожидаемое действие, связанное с запуском"
+        ],
+        "answer": 2,
+        "why": "Изменение настройки ещё не равно выполнению функции."
+      }
+    ],
+    "english": {
+      "en": "What would you protect besides the Terraform source code?",
+      "ru": "Что защищать кроме исходного кода Terraform?",
+      "answer": "I would protect state, saved plans, credentials, logs, and any local files containing sensitive values. Marking an output sensitive mainly changes display behavior; it does not make all stored copies safe. I would use restricted access, encryption, and a recovery procedure. After restoring state, I would compare it with real resources and review a plan before making further changes.",
+      "translation": "Я защищал бы state, saved plans, credentials, logs и локальные файлы с чувствительными значениями. Пометка sensitive в основном меняет отображение и не делает все сохранённые копии безопасными. Нужны ограниченный доступ, encryption и recovery-процедура. После восстановления state я сравнил бы его с реальными ресурсами и проверил plan до дальнейших изменений.",
+      "logic": "Доступ и актуальность восстановленного управления проверяются отдельно. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Can a plan artifact contain secrets?",
+          "Может plan artifact содержать секреты?"
+        ],
+        [
+          "Would you edit state manually first?",
+          "Начнёте с ручной правки state?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "state",
+        "ru": "состояние; state Terraform",
+        "example": "Protect the state from unauthorized changes."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/backend/s3",
+      "https://developer.hashicorp.com/terraform/cli/commands/plan",
+      "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+      "https://developer.hashicorp.com/terraform/language/modules",
+      "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 60,
+    "title": "Drift, import и изменения адресов",
+    "lead": "Различать изменение конфигурации и учёта ресурсов. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Различать изменение конфигурации и учёта ресурсов",
+    "prerequisite": "Предыдущие дни программы, особенно день 59. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "drift и import",
+        "body": [
+          "Drift — расхождение управляемого ожидания с реальностью; import связывает существующий объект с управлением.",
+          "Import не создаёт объект заново и не делает любую configuration автоматически правильной. Изменение Terraform address можно описывать moved там, где это поддержано; удаление/повторное создание state entry без review рискованно. После reconciliation нужен plan и понимание источника истины."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Drift — расхождение реальности с управляемым описанием/последним состоянием. Это может быть аварийное исправление, действие другого controller либо ошибка. Сначала установите намерение и авторство, затем решайте: вернуть кодовое состояние или принять изменение в configuration.",
+          "Terraform сопоставляет configuration — желаемое описание, state — сохранённое отображение адресов Terraform на реальные объекты, и сведения, полученные от providers. Provider — модуль интеграции с API. Plan показывает предполагаемые действия; apply пытается выполнить их, а не создаёт транзакцию с автоматическим полным откатом."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Сначала выясни намерение console-изменения и владельца, затем согласуй описание/учёт.",
+          "Plan после import/moved соответствует ожидаемому lifecycle. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "drift и import",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 60: логика диагностики, не физическая топология. Сначала выясни намерение console-изменения и владельца, затем согласуй описание/учёт. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"remoteChangedInConsole\": true, \"configurationAgrees\": false, \"decision\": \"apply_blindly\"}. Сначала выясни намерение console-изменения и владельца, затем согласуй описание/учёт. Проверять в реальной системе: Plan после import/moved соответствует ожидаемому lifecycle.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 60",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 60 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 60 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Plan после import/moved соответствует ожидаемому lifecycle. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 60 в редакторе ниже или создай его CLI-командой. Цель: Различать изменение конфигурации и учёта ресурсов. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Переименован resource address, но объект должен сохраниться. Что проверить?",
+    "solution": "В локальной модели необходимые изменения: {\"decision\": \"investigate_reconcile_then_plan\"}. Сначала выясни намерение console-изменения и владельца, затем согласуй описание/учёт. Новое условие: Поддерживаемое refactoring/moved mapping и plan без нежелательного recreate; не судить по имени блока.",
+    "errors": [
+      "«Любой drift сразу исправляет apply». Сначала подтвердите, какое состояние действительно нужно.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Сначала выясни намерение console-изменения и владельца, затем согласуй описание/учёт.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора."
+        ],
+        "answer": 0,
+        "why": "Import не создаёт объект заново и не делает любую configuration автоматически правильной. Изменение Terraform address можно описывать moved там, где это поддержано; удаление/повторное создание state entry без review рискованно. После reconciliation нужен plan и понимание источника истины."
+      },
+      {
+        "prompt": "Какое значение поля decision соответствует условию этого сценария?",
+        "options": [
+          "\"оставить без проверки\"",
+          "\"investigate_reconcile_then_plan\"",
+          "\"apply_blindly\""
+        ],
+        "answer": 1,
+        "why": "Сначала выясни намерение console-изменения и владельца, затем согласуй описание/учёт."
+      },
+      {
+        "prompt": "Переименован resource address, но объект должен сохраниться. Что проверить?",
+        "options": [
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Поддерживаемое refactoring/moved mapping и plan без нежелательного recreate; не судить по имени блока."
+        ],
+        "answer": 2,
+        "why": "Поддерживаемое refactoring/moved mapping и plan без нежелательного recreate; не судить по имени блока."
+      },
+      {
+        "prompt": "Повторение основы. Какое право соответствует условию «только владельцу rw»?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 ограничивает обычные mode bits владельцем с rw."
+      },
+      {
+        "prompt": "Повторение основы. Как честно назвать этот опыт?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "Учебный lab не даёт чужого стажа или production-показателей."
+      }
+    ],
+    "english": {
+      "en": "What would you do when Terraform detects drift?",
+      "ru": "Что делать, если Terraform обнаружил drift?",
+      "answer": "I would inspect the exact difference and find out who changed the resource and why. I would not automatically overwrite an emergency fix or accept an unexplained change. We need to decide the desired state, update the configuration if appropriate, and review the next plan. I would also address the process that allowed conflicting ownership or untracked changes.",
+      "translation": "Я изучил бы точную разницу и выяснил, кто и зачем изменил ресурс. Не стал бы автоматически перезаписывать аварийное исправление или принимать непонятное изменение. Нужно определить желаемое состояние, при необходимости обновить configuration и проверить следующий plan. Также исправить процесс конфликтующего управления или неучтённых изменений.",
+      "logic": "Ответ учитывает смысл изменения и процесс его происхождения. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Could another controller be responsible?",
+          "Может ли менять другой controller?"
+        ],
+        [
+          "Would refresh-only change configuration?",
+          "Меняет ли refresh-only configuration?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "state",
+        "ru": "состояние; state Terraform",
+        "example": "Protect the state from unauthorized changes."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/backend/s3",
+      "https://developer.hashicorp.com/terraform/cli/commands/plan",
+      "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+      "https://developer.hashicorp.com/terraform/language/modules",
+      "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 61,
+    "title": "Проверки Terraform и восстановление",
+    "lead": "Объяснить границы fmt, validate, tests и настоящего plan. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Объяснить границы fmt, validate, tests и настоящего plan",
+    "prerequisite": "Предыдущие дни программы, особенно день 60. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "validation boundary",
+        "body": [
+          "Каждый вид проверки подтверждает только свой контракт.",
+          "fmt проверяет оформление, validate — согласованность с загруженными схемами/configuration, tests — заданные assertions, plan — предполагаемые операции в конкретном контексте. Ни один шаг сам по себе не доказывает restore данных. При provider IPC-blocker нельзя записывать validate/test как успешно завершённые."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Восстановите копию в отдельной подходящей среде, проверьте credentials/keys, схему, контрольные данные и операции приложения. Test не должен повреждать исходный сервис или раскрывать production-данные. Учитывайте стоимость и cleanup.",
+          "Backup создаёт возможность вернуться к сохранённому состоянию. Replication переносит изменения и может перенести ошибочное удаление. Failover переключает роль обслуживания. Ни один из этих механизмов сам по себе не подтверждает правильность восстановленного приложения."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Честно назови выполненный и заблокированный слой; ограничения среды не превращаются в PASS.",
+          "Раздельный отчёт fmt/validate/test/plan/recovery с фактическими результатами. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "validation boundary",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 61: логика диагностики, не физическая топология. Честно назови выполненный и заблокированный слой; ограничения среды не превращаются в PASS. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"fmtPassed\": true, \"providerStarted\": false, \"claim\": \"all_infrastructure_verified\"}. Честно назови выполненный и заблокированный слой; ограничения среды не превращаются в PASS. Проверять в реальной системе: Раздельный отчёт fmt/validate/test/plan/recovery с фактическими результатами.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 61",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 61 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 61 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Раздельный отчёт fmt/validate/test/plan/recovery с фактическими результатами. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 61 в редакторе ниже или создай его CLI-командой. Цель: Объяснить границы fmt, validate, tests и настоящего plan. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Infrastructure восстановлена из кода, БД пустая. Выполнен service recovery?",
+    "solution": "В локальной модели необходимые изменения: {\"claim\": \"format_only_provider_checks_blocked\"}. Честно назови выполненный и заблокированный слой; ограничения среды не превращаются в PASS. Новое условие: Нет: нужны данные, secrets, доступ, маршрутизация и проверенная операция приложения.",
+    "errors": [
+      "«Backup job зелёный». Это ещё не restore и не проверка содержимого.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Честно назови выполненный и заблокированный слой; ограничения среды не превращаются в PASS.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки."
+        ],
+        "answer": 1,
+        "why": "fmt проверяет оформление, validate — согласованность с загруженными схемами/configuration, tests — заданные assertions, plan — предполагаемые операции в конкретном контексте. Ни один шаг сам по себе не доказывает restore данных. При provider IPC-blocker нельзя записывать validate/test как успешно завершённые."
+      },
+      {
+        "prompt": "Какое значение поля claim соответствует условию этого сценария?",
+        "options": [
+          "\"all_infrastructure_verified\"",
+          "\"оставить без проверки\"",
+          "\"format_only_provider_checks_blocked\""
+        ],
+        "answer": 2,
+        "why": "Честно назови выполненный и заблокированный слой; ограничения среды не превращаются в PASS."
+      },
+      {
+        "prompt": "Infrastructure восстановлена из кода, БД пустая. Выполнен service recovery?",
+        "options": [
+          "Нет: нужны данные, secrets, доступ, маршрутизация и проверенная операция приложения.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия."
+        ],
+        "answer": 0,
+        "why": "Нет: нужны данные, secrets, доступ, маршрутизация и проверенная операция приложения."
+      },
+      {
+        "prompt": "Повторение основы. Что является проверкой функции worker?",
+        "options": [
+          "Только сохранённый config",
+          "Только успешный chmod",
+          "Новое ожидаемое действие, связанное с запуском"
+        ],
+        "answer": 2,
+        "why": "Изменение настройки ещё не равно выполнению функции."
+      },
+      {
+        "prompt": "Повторение основы. Непустой heartbeat от вчера уже есть. Новая попытка успешна?",
+        "options": [
+          "Это ещё не доказано: нужна свежая проверка",
+          "Да, всегда",
+          "Да, если файл зелёный"
+        ],
+        "answer": 0,
+        "why": "Существование артефакта и наблюдение текущей попытки различаются."
+      }
+    ],
+    "english": {
+      "en": "How would you prove a backup is usable?",
+      "ru": "Как доказать, что backup пригоден?",
+      "answer": "I would restore the backup into an isolated environment and verify that the intended recovery identity can decrypt and read it. I would check the schema, important records, and a representative application operation. I would measure the recovery time and identify the recovered data point. The result should be documented, and temporary resources and sensitive test data should be handled according to the procedure.",
+      "translation": "Я восстановил бы backup в изолированной среде и проверил, что recovery identity может его расшифровать и прочитать. Проверил бы схему, важные записи и типичную операцию приложения. Измерил бы время и определил фактическую точку данных. Результат нужно записать, а временные resources и чувствительные данные обработать по процедуре.",
+      "logic": "Существование backup проверяется практической пригодностью. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "What if the key is unavailable?",
+          "Что если ключ недоступен?"
+        ],
+        [
+          "How do you avoid altering production?",
+          "Как не изменить production?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "state",
+        "ru": "состояние; state Terraform",
+        "example": "Protect the state from unauthorized changes."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 62,
+    "title": "Ansible: inventory и playbook",
+    "lead": "Объяснить конфигурацию машины и идемпотентное действие. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Объяснить конфигурацию машины и идемпотентное действие",
+    "prerequisite": "Предыдущие дни программы, особенно день 61. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "Ansible playbook",
+        "body": [
+          "Playbook описывает задачи настройки целевых hosts из inventory.",
+          "Control node запускает Ansible, inventory определяет targets, modules выполняют действия. Идемпотентный module описывает состояние вместо безусловного shell append. Check mode полезен, но не все modules одинаково моделируют изменения. Infrastructure provisioning и настройка ОС — разные этапы."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Inventory задаёт известные hosts и группы. Play выбирает целевую группу, task описывает действие, module выполняет конкретную операцию на target. Для повторяемой настройки выбирай module с желаемым состоянием, а не бесконтрольное добавление строки shell-командой. Перед выполнением уточни inventory и ограничь учебные targets. Режим проверки помогает оценить изменение, но поддерживается разными modules в разной степени.",
+          "Идемпотентная операция при повторении с тем же целевым состоянием не создаёт дополнительных нежелательных эффектов. Это отличается от «скрипт не упал». Автоматизацию проверяют на повтор, частичный отказ, некорректный ввод и конкурентное выполнение."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Ограничи inventory target и сделай действие повторяемым без дубликатов.",
+          "Первый и повторный запуск на подготовленном target плюс проверка функции. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "Ansible playbook",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 62: логика диагностики, не физическая топология. Ограничи inventory target и сделай действие повторяемым без дубликатов. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"targetGroup\": \"all\", \"requestedGroup\": \"training\", \"action\": \"append_every_run\"}. Ограничи inventory target и сделай действие повторяемым без дубликатов. Проверять в реальной системе: Первый и повторный запуск на подготовленном target плюс проверка функции.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 62",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 62 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 62 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Первый и повторный запуск на подготовленном target плюс проверка функции. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 62 в редакторе ниже или создай его CLI-командой. Цель: Объяснить конфигурацию машины и идемпотентное действие. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "Второй запуск ничего не меняет. Доказана ли полезная функция сервиса?",
+    "solution": "В локальной модели необходимые изменения: {\"targetGroup\": \"training\", \"action\": \"ensure_desired_line\"}. Ограничи inventory target и сделай действие повторяемым без дубликатов. Новое условие: Нет: идемпотентный результат configuration нужно дополнить проверкой приложения и зависимостей.",
+    "errors": [
+      "«Проверю существование, потом создам». Между проверкой и созданием другой исполнитель может сделать то же.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Ограничи inventory target и сделай действие повторяемым без дубликатов."
+        ],
+        "answer": 2,
+        "why": "Control node запускает Ansible, inventory определяет targets, modules выполняют действия. Идемпотентный module описывает состояние вместо безусловного shell append. Check mode полезен, но не все modules одинаково моделируют изменения. Infrastructure provisioning и настройка ОС — разные этапы."
+      },
+      {
+        "prompt": "Какое значение поля targetGroup соответствует условию этого сценария?",
+        "options": [
+          "\"training\"",
+          "\"all\"",
+          "\"оставить без проверки\""
+        ],
+        "answer": 0,
+        "why": "Ограничи inventory target и сделай действие повторяемым без дубликатов."
+      },
+      {
+        "prompt": "Второй запуск ничего не меняет. Доказана ли полезная функция сервиса?",
+        "options": [
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Нет: идемпотентный результат configuration нужно дополнить проверкой приложения и зависимостей.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие."
+        ],
+        "answer": 1,
+        "why": "Нет: идемпотентный результат configuration нужно дополнить проверкой приложения и зависимостей."
+      },
+      {
+        "prompt": "Повторение основы. Как честно назвать этот опыт?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "Учебный lab не даёт чужого стажа или production-показателей."
+      },
+      {
+        "prompt": "Повторение основы. После chmod появилась новая ошибка invalid interval. Что это значит?",
+        "options": [
+          "Первая правка не могла иметь смысла",
+          "Обнаружено следующее условие отказа",
+          "Нужно немедленно поставить 777"
+        ],
+        "answer": 1,
+        "why": "Последовательное устранение условий может раскрывать следующий отказ."
+      }
+    ],
+    "english": {
+      "en": "What does idempotence mean in an Ansible task?",
+      "ru": "Что означает идемпотентность задачи Ansible?",
+      "answer": "The task should bring the system to the desired state without adding duplicate changes on each run. I would prefer a suitable module over an unconditional shell command. I would also verify the service after configuration.",
+      "translation": "Задача должна приводить систему к желаемому состоянию без повторного добавления изменений при каждом запуске. Я предпочёл бы подходящий module безусловной shell-команде. После настройки проверил бы сервис.",
+      "logic": "Есть прямое определение, наблюдаемое действие и проверка. Пример не присваивает читателю чужой опыт. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "What does the inventory select?",
+          "Что выбирает inventory?"
+        ],
+        [
+          "Does an unchanged second run prove the app works?",
+          "Доказывает ли отсутствие изменений при втором запуске работу приложения?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "infrastructure",
+        "ru": "инфраструктура",
+        "example": "Terraform manages the infrastructure configuration."
+      },
+      {
+        "en": "resource",
+        "ru": "ресурс",
+        "example": "Each resource needs a clear owner."
+      },
+      {
+        "en": "scope",
+        "ru": "границы задачи",
+        "example": "Are database changes in scope?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/docs/git-rebase",
+      "https://docs.python.org/3/library/subprocess.html",
+      "https://git-scm.com/docs/git-bisect",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 63,
+    "title": "Ansible: roles, templates и secrets",
+    "lead": "Отделять повторяемую настройку от секретных значений. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Отделять повторяемую настройку от секретных значений",
+    "prerequisite": "Предыдущие дни программы, особенно день 62. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "template и secret",
+        "body": [
+          "Template формирует конфигурацию из параметров; secret требует отдельного контроля доступа.",
+          "Ansible role группирует повторяемые задачи, handlers, defaults и templates. Изменение файла может уведомить handler о нужном рестарте; рестарт не должен происходить без причины при каждом проходе. no_log уменьшает вывод задачи, но не заменяет безопасное хранение/права/контроль утечек."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Template создаёт конфигурацию из параметров; handler запускается после уведомления об изменении task. Это позволяет не перезапускать сервис при каждом неизменившемся запуске. Для секретного файла ограничь mode и владельца. Секрет не должен лежать открытым в обычном Git-репозитории. Защита вывода task и шифрование сохранённых переменных решают разные части задачи; runtime всё равно должен получить секрет с нужными правами.",
+          "Identity — идентичность участника запроса. Authentication подтверждает, кто он; authorization определяет разрешённые действия. AWS Identity and Access Management (IAM) управляет доступом к AWS. Role-Based Access Control (RBAC) управляет разрешениями Kubernetes API. Ни один из этих механизмов не создаёт сетевой маршрут."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Сохрани секрет вне обычного source, ограничь файл и запускай handler по изменению.",
+          "Review template/права/handler и повторный run без лишнего изменения. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "template и secret",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 63: логика диагностики, не физическая топология. Сохрани секрет вне обычного source, ограничь файл и запускай handler по изменению. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"secretInRepository\": true, \"restartEveryRun\": true, \"fileMode\": \"0644\"}. Сохрани секрет вне обычного source, ограничь файл и запускай handler по изменению. Проверять в реальной системе: Review template/права/handler и повторный run без лишнего изменения.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 63",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 63 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 63 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Review template/права/handler и повторный run без лишнего изменения. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 63 в редакторе ниже или создай его CLI-командой. Цель: Отделять повторяемую настройку от секретных значений. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "no_log включён, но secret записан в world-readable файл. Проблема закрыта?",
+    "solution": "В локальной модели необходимые изменения: {\"secretInRepository\": false, \"restartEveryRun\": false, \"fileMode\": \"0600\"}. Сохрани секрет вне обычного source, ограничь файл и запускай handler по изменению. Новое условие: Нет: вывод и хранение — разные каналы доступа.",
+    "errors": [
+      "Публиковать base64-значение в Git, считая его скрытым. Оно декодируется без ключа.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Сохрани секрет вне обычного source, ограничь файл и запускай handler по изменению.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки.",
+          "Нужно сразу расширить все права и повторить без разбора."
+        ],
+        "answer": 0,
+        "why": "Ansible role группирует повторяемые задачи, handlers, defaults и templates. Изменение файла может уведомить handler о нужном рестарте; рестарт не должен происходить без причины при каждом проходе. no_log уменьшает вывод задачи, но не заменяет безопасное хранение/права/контроль утечек."
+      },
+      {
+        "prompt": "Какое значение поля secretInRepository соответствует условию этого сценария?",
+        "options": [
+          "\"оставить без проверки\"",
+          "false",
+          "true"
+        ],
+        "answer": 1,
+        "why": "Сохрани секрет вне обычного source, ограничь файл и запускай handler по изменению."
+      },
+      {
+        "prompt": "no_log включён, но secret записан в world-readable файл. Проблема закрыта?",
+        "options": [
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия.",
+          "Нет: вывод и хранение — разные каналы доступа."
+        ],
+        "answer": 2,
+        "why": "Нет: вывод и хранение — разные каналы доступа."
+      },
+      {
+        "prompt": "Повторение основы. Непустой heartbeat от вчера уже есть. Новая попытка успешна?",
+        "options": [
+          "Это ещё не доказано: нужна свежая проверка",
+          "Да, всегда",
+          "Да, если файл зелёный"
+        ],
+        "answer": 0,
+        "why": "Существование артефакта и наблюдение текущей попытки различаются."
+      },
+      {
+        "prompt": "Повторение основы. Какое право соответствует условию «только владельцу rw»?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 ограничивает обычные mode bits владельцем с rw."
+      }
+    ],
+    "english": {
+      "en": "When should an Ansible handler restart a service?",
+      "ru": "Когда Ansible handler должен перезапускать сервис?",
+      "answer": "A handler can react to a relevant configuration change. I would avoid restarting the service on every run without a reason. I would protect secret files and verify that the new configuration is actually in use.",
+      "translation": "Handler может реагировать на относящееся к сервису изменение конфигурации. Я избегал бы рестарта при каждом запуске без причины. Защитил бы secret-файлы и проверил, что новая конфигурация применяется.",
+      "logic": "Есть прямое определение, наблюдаемое действие и проверка. Пример не присваивает читателю чужой опыт. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "Does no_log secure the file on disk?",
+          "Защищает ли no_log файл на диске?"
+        ],
+        [
+          "What belongs in a reusable role?",
+          "Что входит в повторно используемую роль?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "identity",
+        "ru": "кто выполняет действие",
+        "example": "First, identify the caller identity."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "secret",
+        "ru": "секрет",
+        "example": "Do not print the secret in the log."
+      },
+      {
+        "en": "token",
+        "ru": "токен",
+        "example": "The token has a limited lifetime."
+      },
+      {
+        "en": "prevent",
+        "ru": "предотвратить",
+        "example": "A check can prevent this specific mistake."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+      "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html",
+      "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html",
+      "https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html",
+      "https://kubernetes.io/docs/concepts/configuration/secret/",
+      "https://docs.aws.amazon.com/eks/latest/userguide/access-policy-permissions.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/create-node-role.html",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 64,
+    "title": "Практикум инфраструктуры",
+    "lead": "Разделять создание ресурсов, настройку ОС и публикацию приложения. Разберём механизм, конкретное условие и способ проверки.",
+    "goal": "Разделять создание ресурсов, настройку ОС и публикацию приложения",
+    "prerequisite": "Предыдущие дни программы, особенно день 63. Для модели достаточно Node.js или браузера.",
+    "minutes": "60–90 минут с практикой и английским",
+    "sections": [
+      {
+        "title": "three delivery boundaries",
+        "body": [
+          "Создание ресурсов, настройка ОС и выпуск приложения имеют разные входы и права.",
+          "Terraform может создать машину/сеть; Ansible — настроить пакеты/файлы; pipeline — выбрать и развернуть artifact. Каждый этап требует своей проверки. Очистка учебной среды должна учитывать данные и ownership: общий state backend или единственный backup нельзя уничтожать ради зелёного cleanup."
+        ]
+      },
+      {
+        "title": "Механизм и место в системе",
+        "body": [
+          "Terraform может создать нужные endpoints, сети и storage resources, но не возвращает автоматически содержимое БД, secrets, ожидаемые object versions и согласованное состояние очередей. Полезный сервис требует соединения всех частей и проверки.",
+          "Backup создаёт возможность вернуться к сохранённому состоянию. Replication переносит изменения и может перенести ошибочное удаление. Failover переключает роль обслуживания. Ни один из этих механизмов сам по себе не подтверждает правильность восстановленного приложения."
+        ]
+      },
+      {
+        "title": "Разбираем наблюдения и доказательства",
+        "body": [
+          "Соединение этапов не заканчивается наличием ресурсов и artifact; конечная функция проверяется отдельно.",
+          "Матрица этап → identity → вход → выход → наблюдение и безопасный порядок очистки. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Исходное наблюдение",
+        "three delivery boundaries",
+        "Ограниченное изменение",
+        "Проверяемый результат"
+      ],
+      "labels": [
+        "построить гипотезу",
+        "выбрать действие",
+        "повторить проверку"
+      ],
+      "caption": "Рисунок дня 64: логика диагностики, не физическая топология. Соединение этапов не заканчивается наличием ресурсов и artifact; конечная функция проверяется отдельно. Границы локальной модели и реального runtime различаются."
+    },
+    "example": "Учебный сценарий: {\"infraExists\": true, \"osConfigured\": false, \"artifactPublished\": true, \"claim\": \"service_ready\"}. Соединение этапов не заканчивается наличием ресурсов и artifact; конечная функция проверяется отдельно. Проверять в реальной системе: Матрица этап → identity → вход → выход → наблюдение и безопасный порядок очистки.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 64",
+        "purpose": "Создать отдельный учебный JSON-файл. Terminal Mac, корень проекта; Node.js 24–26.",
+        "flags": "create 64 выбирает сценарий; файл создаётся в новой временной папке, существующие проекты не перезаписываются.",
+        "expect": "Напечатан путь к input.json с исходными данными. Это локальная модель, не вызов облака.",
+        "verify": "Открой указанный файл в редакторе, сравни поля с условием и сохрани свою правку."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 64 INPUT_FILE",
+        "purpose": "Проверить изменённую конфигурационную модель. INPUT_FILE замени точным путём из create.",
+        "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
+        "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
+        "verify": "Матрица этап → identity → вход → выход → наблюдение и безопасный порядок очистки. Внешняя среда этим checker не подтверждается."
+      }
+    ],
+    "task": "Исследуй сценарий дня 64 в редакторе ниже или создай его CLI-командой. Цель: Разделять создание ресурсов, настройку ОС и публикацию приложения. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
+    "variant": "После destroy compute остались volumes и state bucket. Всё это всегда удалять?",
+    "solution": "В локальной модели необходимые изменения: {\"osConfigured\": true, \"claim\": \"verify_application_function_next\"}. Соединение этапов не заканчивается наличием ресурсов и artifact; конечная функция проверяется отдельно. Новое условие: Нет: выяснить назначение/владельца/retention и recovery; только затем согласованный cleanup.",
+    "errors": [
+      "Объявить recovery законченным, когда все resources созданы. Проверьте содержимое и контракт сервиса.",
+      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+    ],
+    "questions": [
+      {
+        "prompt": "Какое решение обосновано исходными наблюдениями?",
+        "options": [
+          "Нужно сразу расширить все права и повторить без разбора.",
+          "Соединение этапов не заканчивается наличием ресурсов и artifact; конечная функция проверяется отдельно.",
+          "Достаточно успешного статуса предыдущего этапа без новой проверки."
+        ],
+        "answer": 1,
+        "why": "Terraform может создать машину/сеть; Ansible — настроить пакеты/файлы; pipeline — выбрать и развернуть artifact. Каждый этап требует своей проверки. Очистка учебной среды должна учитывать данные и ownership: общий state backend или единственный backup нельзя уничтожать ради зелёного cleanup."
+      },
+      {
+        "prompt": "Какое значение поля osConfigured соответствует условию этого сценария?",
+        "options": [
+          "false",
+          "\"оставить без проверки\"",
+          "true"
+        ],
+        "answer": 2,
+        "why": "Соединение этапов не заканчивается наличием ресурсов и artifact; конечная функция проверяется отдельно."
+      },
+      {
+        "prompt": "После destroy compute остались volumes и state bucket. Всё это всегда удалять?",
+        "options": [
+          "Нет: выяснить назначение/владельца/retention и recovery; только затем согласованный cleanup.",
+          "Да: исходное положительное наблюдение автоматически подтверждает и новое условие.",
+          "Нужно обязательно повторить прежнюю правку, не проверяя изменившиеся условия."
+        ],
+        "answer": 0,
+        "why": "Нет: выяснить назначение/владельца/retention и recovery; только затем согласованный cleanup."
+      },
+      {
+        "prompt": "Повторение основы. После chmod появилась новая ошибка invalid interval. Что это значит?",
+        "options": [
+          "Первая правка не могла иметь смысла",
+          "Обнаружено следующее условие отказа",
+          "Нужно немедленно поставить 777"
+        ],
+        "answer": 1,
+        "why": "Последовательное устранение условий может раскрывать следующий отказ."
+      },
+      {
+        "prompt": "Повторение основы. Что является проверкой функции worker?",
+        "options": [
+          "Только сохранённый config",
+          "Только успешный chmod",
+          "Новое ожидаемое действие, связанное с запуском"
+        ],
+        "answer": 2,
+        "why": "Изменение настройки ещё не равно выполнению функции."
+      }
+    ],
+    "english": {
+      "en": "Why is recreating infrastructure not enough for recovery?",
+      "ru": "Почему повторного создания infrastructure недостаточно для recovery?",
+      "answer": "Infrastructure code can recreate resources, but the service also needs the correct data, configuration, credentials, and application version. I would restore these through their own supported procedures and reconnect the application deliberately. Then I would test a representative user operation and check the recovered data point and timing. A completed infrastructure apply is only one recovery milestone.",
+      "translation": "Infrastructure code может создать ресурсы, но сервису нужны правильные данные, configuration, credentials и application version. Я восстановил бы их поддерживаемыми отдельными процедурами и явно подключил приложение. Затем проверил бы типичную пользовательскую операцию, recovered data point и время. Успешный apply — лишь один этап recovery.",
+      "logic": "Каждая часть восстановления имеет свой результат. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "follow": [
+        [
+          "What could be stale?",
+          "Что может быть устаревшим?"
+        ],
+        [
+          "How do you prevent writing to the wrong database?",
+          "Как не писать в неправильную базу?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "infrastructure",
+        "ru": "инфраструктура",
+        "example": "Terraform manages the infrastructure configuration."
+      },
+      {
+        "en": "resource",
+        "ru": "ресурс",
+        "example": "Each resource needs a clear owner."
+      },
+      {
+        "en": "scope",
+        "ru": "границы задачи",
+        "example": "Are database changes in scope?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  }
+]

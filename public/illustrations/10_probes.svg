@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="476" viewBox="0 0 960 476"><rect width="100%" height="100%" fill="white"/>
+<polyline points="298,73 340,73" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,77.3496553411123 L340,73 L330.9955289764732,68.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,73 662,73" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,77.3496553411123 L662,73 L652.9955289764732,68.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="298,241 340,241" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,245.3496553411123 L340,241 L330.9955289764732,236.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,241 662,241" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,245.3496553411123 L662,241 L652.9955289764732,236.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="298,409 340,409" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,413.3496553411123 L340,409 L330.9955289764732,404.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,409 662,409" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,413.3496553411123 L662,409 L652.9955289764732,404.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<rect x="18.0" y="12.0" width="280.0" height="122.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="66.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Startup</text>
+<text x="158.0" y="96.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Проверяет запуск</text>
+<rect x="340.0" y="12.0" width="280.0" height="122.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="480.0" y="66.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">При старте</text>
+<text x="480.0" y="96.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Сначала эта probe</text>
+<rect x="662.0" y="12.0" width="280.0" height="122.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="802.0" y="53.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">После успеха</text>
+<text x="802.0" y="83.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Другие probes</text>
+<text x="802.0" y="109.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">разрешены</text>
+<rect x="18.0" y="180.0" width="280.0" height="122.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="221.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Liveness</text>
+<text x="158.0" y="251.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Проверяет</text>
+<text x="158.0" y="277.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">работоспособность</text>
+<rect x="340.0" y="180.0" width="280.0" height="122.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="480.0" y="234.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Устойчивый сбой</text>
+<text x="480.0" y="264.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">После порога ошибок</text>
+<rect x="662.0" y="180.0" width="280.0" height="122.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="802.0" y="234.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Действие kubelet</text>
+<text x="802.0" y="264.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Restart по restart policy</text>
+<rect x="18.0" y="348.0" width="280.0" height="122.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="402.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Readiness</text>
+<text x="158.0" y="432.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Готовность к трафику</text>
+<rect x="340.0" y="348.0" width="280.0" height="122.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="480.0" y="389.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Сбой проверки</text>
+<text x="480.0" y="419.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Контейнер продолжает</text>
+<text x="480.0" y="445.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">жить</text>
+<rect x="662.0" y="348.0" width="280.0" height="122.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="802.0" y="389.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Обычный трафик</text>
+<text x="802.0" y="419.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Исключить из Ready</text>
+<text x="802.0" y="445.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">targets</text>
+</svg>

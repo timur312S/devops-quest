@@ -1,0 +1,38 @@
+[
+  {
+    "repo": "actions/checkout",
+    "version": "v7.0.1",
+    "ref": {
+      "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "type": "commit",
+      "url": "https://api.github.com/repos/actions/checkout/git/commits/3d3c42e5aac5ba805825da76410c181273ba90b1"
+    }
+  },
+  {
+    "repo": "actions/setup-node",
+    "version": "v7.2.0",
+    "ref": {
+      "sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "type": "commit",
+      "url": "https://api.github.com/repos/actions/setup-node/git/commits/8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
+    }
+  },
+  {
+    "repo": "aws-actions/configure-aws-credentials",
+    "version": "v6.3.2",
+    "ref": {
+      "sha": "dc15517bef6b1d2dbba9c6871a971c61ecfbc08e",
+      "type": "commit",
+      "url": "https://api.github.com/repos/aws-actions/configure-aws-credentials/git/commits/dc15517bef6b1d2dbba9c6871a971c61ecfbc08e"
+    }
+  },
+  {
+    "repo": "hashicorp/setup-terraform",
+    "version": "v4.0.1",
+    "ref": {
+      "sha": "dfe3c3f87815947d99a8997f908cb6525fc44e9e",
+      "type": "commit",
+      "url": "https://api.github.com/repos/hashicorp/setup-terraform/git/commits/dfe3c3f87815947d99a8997f908cb6525fc44e9e"
+    }
+  }
+]

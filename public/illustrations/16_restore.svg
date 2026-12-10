@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="476" viewBox="0 0 960 476"><rect width="100%" height="100%" fill="white"/>
+<polyline points="298,73 340,73" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,77.3496553411123 L340,73 L330.9955289764732,68.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,73 662,73" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,77.3496553411123 L662,73 L652.9955289764732,68.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="298,241 340,241" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,245.3496553411123 L340,241 L330.9955289764732,236.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,241 662,241" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,245.3496553411123 L662,241 L652.9955289764732,236.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="298,409 340,409" fill="none" stroke="#233546" stroke-width="2" /><path d="M330.9955289764732,413.3496553411123 L340,409 L330.9955289764732,404.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<polyline points="620,409 662,409" fill="none" stroke="#233546" stroke-width="2" /><path d="M652.9955289764732,413.3496553411123 L662,409 L652.9955289764732,404.6503446588877" fill="none" stroke="#233546" stroke-width="2"/>
+<path d="M18.0,12.0 L280.0,12.0 L298.0,30.0 L298.0,134.0 L18.0,134.0 Z" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="66.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Код + state</text>
+<text x="158.0" y="96.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Infrastructure mapping</text>
+<rect x="340.0" y="12.0" width="280.0" height="122.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="480.0" y="66.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Восстановить ресурсы</text>
+<text x="480.0" y="96.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Сеть, compute, доступ</text>
+<rect x="662.0" y="12.0" width="280.0" height="122.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="802.0" y="66.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Результат 1</text>
+<text x="802.0" y="96.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Infrastructure доступна</text>
+<rect x="18.0" y="180.0" width="280.0" height="124.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<ellipse cx="158.0" cy="194.0" rx="139.0" ry="13" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="158.0" y="233.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Backup базы</text>
+<text x="158.0" y="263.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Допустимая точка во</text>
+<text x="158.0" y="289.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">времени</text>
+<rect x="340.0" y="180.0" width="280.0" height="122.0" rx="8" fill="#fcf6ec" stroke="#ab823a" stroke-width="1.6"/>
+<text x="480.0" y="234.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Restore в новый RDS</text>
+<text x="480.0" y="264.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Проверить содержимое</text>
+<rect x="662.0" y="180.0" width="280.0" height="124.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<ellipse cx="802.0" cy="194.0" rx="139.0" ry="13" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="802.0" y="233.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Результат 2</text>
+<text x="802.0" y="263.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Данные восстановлены</text>
+<path d="M18.0,348.0 L280.0,348.0 L298.0,366.0 L298.0,470.0 L18.0,470.0 Z" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="158.0" y="402.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Config приложения</text>
+<text x="158.0" y="432.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Endpoint и credentials</text>
+<rect x="340.0" y="348.0" width="280.0" height="122.0" rx="8" fill="#f2f6f8" stroke="#233546" stroke-width="1.6"/>
+<text x="480.0" y="389.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Проверка приложения</text>
+<text x="480.0" y="419.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Подключение и</text>
+<text x="480.0" y="445.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">операция</text>
+<rect x="662.0" y="348.0" width="280.0" height="122.0" rx="8" fill="#f1f7f5" stroke="#8e404b" stroke-width="1.6"/>
+<text x="802.0" y="389.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="24.0" font-weight="700" fill="#233546">Результат 3</text>
+<text x="802.0" y="419.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">Сервис пригоден к</text>
+<text x="802.0" y="445.0" text-anchor="middle" font-family="'PT Sans',Arial,sans-serif" font-size="22.0" font-weight="400" fill="#6b7682">работе</text>
+</svg>
