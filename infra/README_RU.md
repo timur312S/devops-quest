@@ -1,3 +1,5 @@
+> Public release update: Docker build/run, Linux lab and Terraform validate/mock tests passed in GitHub CI. See [verification](../docs/verification.md). The authoring host limitations below remain host-specific; no AWS deployment was performed.
+
 # Инфраструктура DevOps Quest
 
 Этот каталог — исходники инфраструктуры, которые можно проверить, хранить в Git и воспроизвести. Здесь нет созданного AWS-окружения, Terraform state или ключей доступа. Весь проект находится на уровень выше; начинай с этого файла, если изучаешь его инженерную часть.
@@ -86,7 +88,7 @@ docker compose config --quiet
 python3 scripts/package.py
 ```
 
-Получишь рядом с папкой `project` два ZIP: полный проект и отдельно инфраструктурные исходники, а также отчёт и SHA-256. Скрипт не собирает приложение, не запускает Docker и не подключается к AWS. Он проверяет CRC и хэши содержимого архива. Как восстановиться — [в отдельной инструкции](../docs/infrastructure-recovery.md).
+Получишь в `output/releases` два ZIP: полный проект и отдельно инфраструктурные исходники, а также отчёт и SHA-256. Скрипт не собирает приложение, не запускает Docker и не подключается к AWS. Он проверяет CRC и хэши содержимого архива. Как восстановиться — [в отдельной инструкции](../docs/infrastructure-recovery.md).
 
 ## Официальные основания решений
 

@@ -1,0 +1,28 @@
+{
+  "verified_commit": "24b017ffc6da5023aa59105a1e22c0155b5d126e",
+  "run_url": "https://github.com/timur312S/devops-quest/actions/runs/48675312378",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "infrastructure",
+      "conclusion": "success",
+      "url": "https://github.com/timur312S/devops-quest/actions/runs/48675312378/job/149611681126"
+    },
+    {
+      "name": "app",
+      "conclusion": "success",
+      "url": "https://github.com/timur312S/devops-quest/actions/runs/48675312378/job/149611681578"
+    },
+    {
+      "name": "week-lab",
+      "conclusion": "success",
+      "url": "https://github.com/timur312S/devops-quest/actions/runs/48675312378/job/149611681593"
+    },
+    {
+      "name": "container",
+      "conclusion": "success",
+      "url": "https://github.com/timur312S/devops-quest/actions/runs/48675312378/job/149611681620"
+    }
+  ],
+  "aws_deployment_performed": false
+}

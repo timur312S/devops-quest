@@ -1,13 +1,32 @@
-# Verification status
+# Verified public release
 
-Local source checks: 42 tests, TypeScript, production build and Prettier passed.
-The staged Docker COPY inputs build on the host. Dependency audit reported no
-known vulnerabilities at the time of the initial public release.
+GitHub CI passed on 10 December 2026 for code commit
+`24b017ffc6da5023aa59105a1e22c0155b5d126e`:
+https://github.com/timur312S/devops-quest/actions/runs/48675312378
 
-Host Docker daemon access and Terraform provider IPC are restricted in the
-managed authoring session. Therefore actual Docker build/run and Terraform
-schema/mock checks must be verified by the public GitHub CI run. A green host
-build is not a passing Docker runtime test. CI results will be recorded here.
+| Job | Verified result |
+| --- | --- |
+| app | 42 tests, TypeScript, production build, formatting and dependency audit |
+| infrastructure | All three Terraform roots validate; all three module mock-test runs pass |
+| container | Real image build and restricted container; HTTP health, version and root page |
+| week-lab | Actual Linux container runs artifact checks for all ten Linux lessons |
 
-AWS infrastructure, IAM permissions and deployments have not been created by
-this release. Browser practice models do not establish cloud runtime success.
+The initial run exposed real portability issues. They were fixed: signed lock
+hashes now cover macOS arm64 and Linux amd64; Git lab commands supply a local
+training identity; bounded startup checks tolerate connection resets; the
+isolated learner tmpfs permits execution required by the PATH exercise while
+retaining no network, non-root user, read-only root and dropped capabilities.
+
+Local browser testing covered all ten course phases, case FAIL/edit/PASS,
+persistence after reload and the final English lesson. No browser console
+errors or horizontal overflow were observed in that pass. This is not a formal
+accessibility/usability audit or independent content review.
+
+Mock tests do not create or validate real AWS resources. No real AWS plan,
+apply, IAM permission changes or cloud deployment were performed. Free English
+answers remain self-assessed; JSON cases are models, not real cluster actions.
+The private printable book is outside this public source release.
+
+Machine-readable job evidence: ci-verification.json. Later documentation-only
+changes do not alter the tested code. Current workflow status is visible on the
+repository Actions tab.

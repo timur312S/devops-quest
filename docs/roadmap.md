@@ -4,8 +4,8 @@ The public source snapshot includes all 90 authored lessons, contextual English,
 42 local tests, original SVG diagrams, editable configuration models and real
 local HTTP/automation/recovery exercises.
 
-Current release work: verify Docker build/run, Linux lab and Terraform schema/mock
-tests in GitHub CI. CI status is recorded in docs/verification.md.
+The first public release passed GitHub CI: Docker build/run, Linux lab and
+Terraform validate/mock tests are confirmed. Evidence is in docs/verification.md.
 
 Future work: independent content review, accessibility/usability testing and
 learner feedback. AWS deployment is a separate manual operation after a real
