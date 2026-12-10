@@ -104,6 +104,7 @@ test('case CLI creates an isolated editable artifact and returns a real failing/
 });
 test('real Git Bash Python SQLite training verifier passes and cleans its temporary workspace', () => {
   const r = spawnSync('python3', ['practice/automation/lab.py', 'verify'], {
+    env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
     encoding: 'utf8',
     timeout: 20000,
   });

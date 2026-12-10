@@ -49,7 +49,7 @@ JS
 docker build --tag "$quest_lab_image" practice/week-one
 docker run --rm --init --network none --read-only --cap-drop ALL \
   --security-opt no-new-privileges --pids-limit 64 --memory 128m --cpus 1 \
-  --tmpfs /work:rw,nosuid,nodev,size=16m,mode=1777 \
+  --tmpfs /work:rw,nosuid,nodev,exec,size=16m,mode=1777 \
   --entrypoint bash "$quest_lab_image" /opt/quest/smoke.sh
 print 'PASS: Terraform validate/mock tests, application container and Linux lab completed.'
 print 'Это локальная проверка. Реальный AWS plan/deployment ещё не выполнялись.'

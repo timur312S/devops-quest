@@ -35,7 +35,7 @@ def real_git_sql_bash(folder):
     assert '+v2' in git('diff','--cached');git('commit','-m','Training change');git('revert','--no-edit','HEAD');assert (repo/'value.txt').read_text()=='v1\n'
     git('switch','main');(repo/'value.txt').write_text('main-side\n');git('add','.');git('commit','-m','Main change')
     git('switch','-c','conflict-side','HEAD~1');(repo/'value.txt').write_text('feature-side\n');git('add','.');git('commit','-m','Feature change')
-    r=run(['git','merge','main'],repo);assert r.returncode!=0 and '<<<<<<<' in (repo/'value.txt').read_text()
+    r=run(['git','-c','user.name=Training','-c','user.email=training@example.invalid','merge','main'],repo);assert r.returncode!=0 and '<<<<<<<' in (repo/'value.txt').read_text()
     (repo/'value.txt').write_text('resolved-contract\n');git('add','value.txt');git('commit','-m','Resolve training conflict');assert 'resolved-contract' in git('show','HEAD:value.txt')
     quoted=run(['bash','-c','set -- "my project/input.json"; printf "%s|%s" "$#" "$1"'],folder);assert quoted.stdout=='1|my project/input.json'
     failure=run(['bash','-c','set -o pipefail; false | cat'],folder);assert failure.returncode!=0

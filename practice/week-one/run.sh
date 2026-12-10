@@ -8,5 +8,5 @@ docker run --rm -it --init \
   --network none --read-only --cap-drop ALL \
   --security-opt no-new-privileges --pids-limit 64 \
   --memory 128m --cpus 1 \
-  --tmpfs /work:rw,nosuid,nodev,size=16m,mode=1777 \
+  --tmpfs /work:rw,nosuid,nodev,exec,size=16m,mode=1777 \
   devops-quest-week-one:local
