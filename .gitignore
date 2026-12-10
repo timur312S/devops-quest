@@ -30,3 +30,5 @@ public/version.json
 labs/
 __pycache__/
 *.pyc
+
+output/releases/

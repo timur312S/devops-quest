@@ -70,3 +70,10 @@ This public repository starts with a clean source snapshot. Private local Git
 history, original attached documents/interview transcripts, printable book
 editions, credentials, Terraform state, real account settings and personal
 learner records are not part of it.
+
+## Portable release
+
+After a clean committed build, run `python3 scripts/package.py` to create source
+and static-build ZIPs under `output/releases`. Verify the full archive with
+`python3 scripts/verify-local-package.py PATH_TO_ZIP`. The public archives do not
+contain private book editions or old local Git history.

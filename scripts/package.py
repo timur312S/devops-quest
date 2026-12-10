@@ -43,7 +43,7 @@ def infrastructure(path):
     return (
         relative.parts[0] in {'infra', '.github', 'docs', 'practice'}
         or relative.as_posix() in {
-            'Dockerfile', 'compose.yaml', 'Makefile', 'README.md',
+            'Dockerfile', 'compose.yaml', 'Makefile', 'README.md', 'LICENSE', 'LICENSE-CONTENT.md',
             '.gitignore', '.dockerignore', '.gitattributes', '.terraform-version',
             '.nvmrc', '.npmrc', 'package.json', 'package-lock.json',
             'scripts/check-infrastructure.mjs', 'scripts/deploy.mjs', 'scripts/deployment.mjs',
