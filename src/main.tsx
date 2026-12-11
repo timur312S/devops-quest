@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Atlas } from './Atlas';
 import './styles.css';
+import './editorial.css';
 
 const Library = lazy(() => import('./App').then((module) => ({ default: module.App })));
 function Workspace() {

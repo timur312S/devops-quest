@@ -347,9 +347,9 @@ export function App() {
                   </button>
                 </div>
                 <img
-                  className="mascot"
-                  src="/mascot.png"
-                  alt="Небольшой робот-помощник сидит на серверах"
+                  className="mascot editorial-library-photo"
+                  src="/photography/vertical-rhythm.webp"
+                  alt="Чёрно-белая архитектурная фотография бетонного фасада. Jonathan Lim / Unsplash."
                   fetchPriority="high"
                 />
                 <div className="hero-orbit" />
@@ -940,7 +940,7 @@ export function App() {
           </>
         )}
         <footer className="footer">
-          <span>DevOps Quest · практическая версия 0.1</span>
+          <span>DevOps Quest · библиотека практики</span>
           <span>Основы → Middle · русский + English B1–B2</span>
         </footer>
       </main>

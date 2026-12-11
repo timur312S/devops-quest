@@ -24,68 +24,128 @@ export function Today({
   ];
   return (
     <>
-      <div className="atlas-welcome">
-        <span className="atlas-eyebrow">МАЛЕНЬКИЕ ОТКРЫТИЯ. БОЛЬШОЕ ПОНИМАНИЕ.</span>
-        <span className="atlas-edition">НОВАЯ РЕДАКЦИЯ / 01</span>
-      </div>
-      <section className="week-launch">
-        <div>
-          <span className="atlas-eyebrow">НАЧНИ С ОСНОВ · 90 УЧЕБНЫХ ЗАНЯТИЙ</span>
-          <h3>Твой маршрут от основ к DevOps</h3>
-          <p>
-            Linux, AWS, Terraform, Docker, Kubernetes, delivery и интервью. Объяснение → практика →
-            проверка → английский.
-          </p>
-        </div>
-        <Action onClick={onOpenWeek}>Открыть курс</Action>
-      </section>
-      <section className="atlas-hero">
-        <div className="atlas-hero-copy">
-          <div className="atlas-hero-kicker">
-            <span className="atlas-live-dot" />
-            Твой следующий шаг
-          </div>
-          <h2>
-            Понимай,
+      <header className="editorial-section-heading">
+        <h2>THE ENGINEERING EDIT</h2>
+        <span>УЧИСЬ. ПРОБУЙ. ОБЪЯСНЯЙ.</span>
+      </header>
+      <section className="editorial-news-grid" aria-label="Главные материалы">
+        <aside className="editorial-start">
+          <h3 className="editorial-column-title">С ЧЕГО НАЧАТЬ</h3>
+          <img
+            src="/photography/vertical-rhythm.webp"
+            alt="Ритм вертикальных рёбер бетонного здания"
+            width="1400"
+            height="933"
+            loading="lazy"
+          />
+          <span className="editorial-kicker">ПОЛНЫЙ КУРС / 90 ЗАНЯТИЙ</span>
+          <h3>
+            От Linux
             <br />
-            как всё <em>связано.</em>
+            до облачных систем.
+          </h3>
+          <p>Основы, практика, проверка и английский. Один связный маршрут в своём темпе.</p>
+          <button className="editorial-text-link" onClick={onOpenWeek}>
+            Перейти к курсу ↗
+          </button>
+          <a
+            className="editorial-credit"
+            href="https://unsplash.com/photos/K9CBDPTqSvg"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Фото: Jonathan Lim / Unsplash
+          </a>
+        </aside>
+        <article className="editorial-main-story">
+          <figure>
+            <img
+              src="/photography/concrete-study.webp"
+              alt="Геометрия бетонных плоскостей здания"
+              width="1400"
+              height="2100"
+              fetchPriority="high"
+            />
+            <figcaption>
+              <span>АРХИТЕКТУРА ПОНИМАНИЯ</span>
+              <a href="https://unsplash.com/photos/Z3MsCdxNJg4" target="_blank" rel="noreferrer">
+                Marc Cordeau / Unsplash ↗
+              </a>
+            </figcaption>
+          </figure>
+          <span className="editorial-kicker">DEVOPS · CLOUD · TECHNICAL ENGLISH</span>
+          <h2>
+            Понимать системы.
+            <br />
+            Уметь объяснять.
           </h2>
           <p>
-            Контейнер работает, а сайт не открывается.
-            <br />
-            Разберись в причине — от первого запроса
-            <br className="atlas-desktop-break" /> до проверенного решения.
+            Что происходит между коммитом и работающим приложением? Разбирай связи, проверяй
+            гипотезы и готовь свои ответы для интервью.
           </p>
-          <div className="atlas-hero-actions">
-            <Action onClick={() => navigate('lesson')}>
-              {state.lessonDone
-                ? 'Вернуться к занятию'
-                : state.lessonStep
-                  ? 'Продолжить занятие'
-                  : 'Начать занятие'}
-            </Action>
-            <button className="atlas-inline-link" onClick={() => navigate('lesson', 1)}>
-              Сначала исследовать <span>↗</span>
-            </button>
+          <Action onClick={onOpenWeek}>Открыть курс</Action>
+        </article>
+        <aside className="editorial-latest">
+          <h3 className="editorial-column-title">ПРАКТИКУМ</h3>
+          <button onClick={() => navigate('lesson')}>
+            <span>01 / РАЗОБРАТЬСЯ</span>
+            <strong>Контейнер работает. Сайт — нет. Почему?</strong>
+            <small>
+              {state.lessonStep || state.lessonDone ? 'Продолжить занятие' : 'Начать занятие'} ·
+              35–50 минут ↗
+            </small>
+          </button>
+          <button onClick={() => navigate('lab')}>
+            <span>02 / ПОПРОБОВАТЬ</span>
+            <strong>Найди ошибку в пути запроса.</strong>
+            <small>Два кейса с проверкой результата ↗</small>
+          </button>
+          <button onClick={() => navigate('interview')}>
+            <span>03 / ОБЪЯСНИТЬ</span>
+            <strong>Скажи это на английском.</strong>
+            <small>Вопрос, свой ответ, уточнения ↗</small>
+          </button>
+          <div className="editorial-side-note">
+            <span>МЕТОД</span>
+            <p>
+              Сначала твоя попытка.
+              <br />
+              Затем — разбор причин.
+            </p>
           </div>
-          <div className="atlas-hero-facts">
-            <span>
-              <Icon name="clock" size={16} />
-              35–50 минут
-            </span>
-            <span>Четыре короткие части</span>
-          </div>
+        </aside>
+      </section>
+      <section className="editorial-feature">
+        <div className="editorial-feature-copy">
+          <span className="editorial-kicker">01 / ИНТЕРАКТИВНЫЙ ПРАКТИКУМ</span>
+          <h3>
+            Контейнер работает.
+            <br />
+            <em>Почему сайт не открывается?</em>
+          </h3>
+          <p>
+            Пройди путь от первого запроса до проверенного решения: адрес процесса, порты хоста и
+            контейнера, признаки ошибки.
+          </p>
+          <Action onClick={() => navigate('lesson')}>
+            {state.lessonDone
+              ? 'Вернуться к занятию'
+              : state.lessonStep
+                ? 'Продолжить занятие'
+                : 'Начать занятие'}
+          </Action>
+          <p className="editorial-feature-time">
+            <Icon name="clock" size={16} /> 35–50 минут · четыре части
+          </p>
         </div>
         <div className="atlas-hero-visual">
           <div className="atlas-visual-label">
             <span>THE CONNECTED SYSTEM</span>
-            <span className="atlas-visual-index">FIG. 01</span>
+            <span>FIG. 01</span>
           </div>
           <AtlasArt sent={sent} />
           <div className="atlas-visual-bottom">
-            <span>
-              {sent ? 'Запрос остановился. Найдём почему?' : 'Каждая связь имеет значение.'}
-            </span>
+            <span>{sent ? 'Запрос остановился. Найдём почему?' : 'Исследуй путь запроса.'}</span>
             <button onClick={() => setSent((x) => !x)} aria-label="Отправить запрос на иллюстрации">
               <Icon name={sent ? 'repeat' : 'play'} size={17} />
               {sent ? 'Повторить' : 'Отправить запрос'}
@@ -99,8 +159,8 @@ export function Today({
         </div>
         <div className="atlas-current-copy">
           <div className="atlas-subtle-label">ОТ ПЕРВОЙ ГИПОТЕЗЫ ДО ПРОВЕРЕННОГО РЕШЕНИЯ</div>
-          <h3>Почему приложение не открывается?</h3>
-          <p>Порты хоста и контейнера, адрес процесса и доказательства исправления.</p>
+          <h3>Прогресс практикума</h3>
+          <p>Урок, два кейса и попытка интервью. Результат сохраняется в этом браузере.</p>
         </div>
         <div className="atlas-current-progress">
           <div className="atlas-progress-dashes" aria-label={`${finished} из 4 частей завершены`}>

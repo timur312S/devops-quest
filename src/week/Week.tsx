@@ -200,17 +200,9 @@ export function Week({ onBack }: { onBack: () => void }) {
         <span>{saved ? 'Сохранено в этом браузере' : 'Сохранение недоступно'}</span>
       </div>
       <header className="week-heading">
-        <span className="atlas-eyebrow">DEVOPS · 90 ЗАНЯТИЙ ОТ ОСНОВ К ИНЖЕНЕРНОМУ МЫШЛЕНИЮ</span>
-        <h2>
-          Сначала — <em>понимание.</em>
-          <br />
-          Затем — самостоятельность.
-        </h2>
-        <p>
-          Девяносто занятий по Linux, сетям, автоматизации, облаку и эксплуатации. Читай, пробуй,
-          проверяй и объясняй. Иди в своём темпе: один день программы может занять несколько
-          подходов.
-        </p>
+        <span className="atlas-eyebrow">DEVOPS QUEST / УЧЕБНЫЙ МАРШРУТ</span>
+        <h2>Практика понимания.</h2>
+        <p>90 занятий: объяснение, практика и английский. Проходи в своём темпе.</p>
       </header>
       <div className="week-overview">
         <strong>
@@ -225,45 +217,52 @@ export function Week({ onBack }: { onBack: () => void }) {
           Повторить сейчас · {due.length}
         </button>
       </div>
-      <label className="week-block-select">
-        Раздел курса
-        <select
-          aria-label="Раздел курса"
-          value={blueprint.phases.find((p) => p.startDay <= state.day && p.endDay >= state.day)?.id}
-          onChange={(e) => {
-            const phase = blueprint.phases.find((p) => p.id === e.target.value);
-            if (phase) go(phase.startDay);
-          }}
-        >
-          {blueprint.phases.map((p, i) => (
-            <option key={p.id} value={p.id}>
-              {String(i + 1).padStart(2, '0')} · {p.title} · дни {p.startDay}–{p.endDay}
-            </option>
-          ))}
-        </select>
-      </label>
-      <nav className="week-days" aria-label="Занятия текущего блока">
-        {lessons
-          .filter((l) => {
-            const phase = blueprint.phases.find(
-              (p) => p.startDay <= state.day && p.endDay >= state.day,
-            );
-            return phase && l.day >= phase.startDay && l.day <= phase.endDay;
-          })
-          .map((l) => (
-            <button
-              key={l.day}
-              aria-current={state.day === l.day ? 'page' : undefined}
-              onClick={() => go(l.day)}
-            >
-              <span>ДЕНЬ {String(l.day).padStart(2, '0')}</span>
-              <strong>{l.title}</strong>
-              <small>
-                {passed(state.days[l.day - 1], l.answers) ? 'Тест пройден' : 'Начать / продолжить'}
-              </small>
-            </button>
-          ))}
-      </nav>
+      <details className="editorial-course-index">
+        <summary>Содержание курса · выбрать занятие</summary>
+        <label className="week-block-select">
+          Раздел курса
+          <select
+            aria-label="Раздел курса"
+            value={
+              blueprint.phases.find((p) => p.startDay <= state.day && p.endDay >= state.day)?.id
+            }
+            onChange={(e) => {
+              const phase = blueprint.phases.find((p) => p.id === e.target.value);
+              if (phase) go(phase.startDay);
+            }}
+          >
+            {blueprint.phases.map((p, i) => (
+              <option key={p.id} value={p.id}>
+                {String(i + 1).padStart(2, '0')} · {p.title} · дни {p.startDay}–{p.endDay}
+              </option>
+            ))}
+          </select>
+        </label>
+        <nav className="week-days" aria-label="Занятия текущего блока">
+          {lessons
+            .filter((l) => {
+              const phase = blueprint.phases.find(
+                (p) => p.startDay <= state.day && p.endDay >= state.day,
+              );
+              return phase && l.day >= phase.startDay && l.day <= phase.endDay;
+            })
+            .map((l) => (
+              <button
+                key={l.day}
+                aria-current={state.day === l.day ? 'page' : undefined}
+                onClick={() => go(l.day)}
+              >
+                <span>ДЕНЬ {String(l.day).padStart(2, '0')}</span>
+                <strong>{l.title}</strong>
+                <small>
+                  {passed(state.days[l.day - 1], l.answers)
+                    ? 'Тест пройден'
+                    : 'Начать / продолжить'}
+                </small>
+              </button>
+            ))}
+        </nav>
+      </details>
       {notice && (
         <div role="status" className="atlas-notice">
           <span>{notice}</span>

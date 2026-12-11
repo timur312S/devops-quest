@@ -191,7 +191,8 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
         <button className="atlas-plan-link" onClick={() => setPlanOpen(true)}>
           Программа на 90 дней <span>↗</span>
         </button>
-        <div className="atlas-sidebar-bottom">
+        <details className="atlas-sidebar-bottom">
+          <summary>Мои данные</summary>
           <div className="atlas-mini-orbit" aria-hidden="true">
             <span />
             <span />
@@ -226,7 +227,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
             </>
           )}
           <small>Сохраняется в этом браузере</small>
-        </div>
+        </details>
       </aside>
       <main className="atlas-main" id="atlas-content">
         <header className="atlas-topbar">

@@ -25,3 +25,8 @@ are asserted over facts or elements not protected by applicable law. No
 university endorsement, production experience, certification or employment
 outcome is implied. Source interview transcripts and the original closed
 repository are not redistributed.
+
+Photographs in `public/photography/` retain the Unsplash License, not CC BY
+4.0 or MIT. See `public/photography/README.md` for authors and source links.
+Fonts in `public/fonts/` retain the SIL Open Font License; accompanying
+license texts must remain with redistributions.
