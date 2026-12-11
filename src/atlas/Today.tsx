@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import lessons from '../curriculum/lesson-index.json';
+import { readCourseResume, courseStepLabels } from '../week/resume';
 import { Icon } from '../Icons';
 import { AtlasArt } from '../AtlasArt';
 import { Action } from './ui';
@@ -16,6 +18,10 @@ export function Today({
   onOpenWeek: () => void;
 }) {
   const [sent, setSent] = useState(false);
+  const [resume] = useState(() =>
+    readCourseResume({ getItem: (key) => localStorage.getItem(key) }),
+  );
+  const currentLesson = resume.kind === 'saved' ? lessons[resume.day - 1] : lessons[0];
   const journey = [
     ['01', 'Понять', 'Как запрос находит приложение', 'lesson', 'book'],
     ['02', 'Исследовать', 'Измени условие. Увидь причину.', 'lesson', 'network'],
@@ -24,6 +30,32 @@ export function Today({
   ];
   return (
     <>
+      <section className="quest-resume" aria-labelledby="quest-resume-title">
+        <div>
+          <span className="editorial-kicker">
+            {resume.kind === 'saved' ? 'ПРОДОЛЖИТЬ ОБУЧЕНИЕ' : 'ТВОЙ СЛЕДУЮЩИЙ ШАГ'}
+          </span>
+          <h2 id="quest-resume-title">
+            {resume.kind === 'saved'
+              ? `Занятие ${resume.day}. ${currentLesson.title}`
+              : 'Начни с основ: как работает приложение'}
+          </h2>
+          <p>
+            {resume.kind === 'saved'
+              ? `Место остановки: ${courseStepLabels[resume.section]}. Курс откроется на этом этапе.`
+              : resume.kind === 'new'
+                ? 'Занятие 1 из 90 · объяснение, практика и проверка. Проходи в своём темпе.'
+                : 'Не удалось прочитать место остановки. Открой курс, чтобы проверить сохранение или восстановить JSON.'}
+          </p>
+        </div>
+        <Action onClick={onOpenWeek}>
+          {resume.kind === 'saved'
+            ? 'Продолжить курс'
+            : resume.kind === 'new'
+              ? 'Начать курс'
+              : 'Открыть курс'}
+        </Action>
+      </section>
       <header className="editorial-section-heading">
         <h2>THE ENGINEERING EDIT</h2>
         <span>УЧИСЬ. ПРОБУЙ. ОБЪЯСНЯЙ.</span>

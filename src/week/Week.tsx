@@ -98,7 +98,7 @@ export function Week({ onBack }: { onBack: () => void }) {
     setShowExample(false);
     title.current?.focus({ preventScroll: true });
     title.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }, [state.day, state.section]);
+  }, [lesson?.day, state.section]);
   useEffect(() => {
     if (pending) dialog.current?.showModal();
     else dialog.current?.close();
@@ -157,7 +157,7 @@ export function Week({ onBack }: { onBack: () => void }) {
         {loadError && (
           <button onClick={() => setRetryLoad((x) => x + 1)}>Повторить загрузку</button>
         )}
-        <button onClick={onBack}>К атласу систем</button>
+        <button onClick={onBack}>На главную</button>
       </div>
     );
   const scenario = scenarios.find((x) => x.day === state.day) as Scenario | undefined;
@@ -195,7 +195,7 @@ export function Week({ onBack }: { onBack: () => void }) {
       <h1 className="atlas-sr-only">DevOps: полный учебный маршрут из 90 занятий</h1>
       <div className="week-toolbar">
         <button className="atlas-inline-link" onClick={onBack}>
-          ← К атласу систем
+          ← На главную
         </button>
         <span>{saved ? 'Сохранено в этом браузере' : 'Сохранение недоступно'}</span>
       </div>
@@ -873,7 +873,7 @@ export function Week({ onBack }: { onBack: () => void }) {
   );
 }
 function Code({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   return (
     <div className="week-code">
       <pre>
@@ -883,14 +883,25 @@ function Code({ code }: { code: string }) {
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(code);
-            setCopied(true);
+            setCopyStatus('copied');
           } catch {
-            setCopied(false);
+            setCopyStatus('error');
           }
         }}
       >
-        {copied ? 'Скопировано ✓' : 'Копировать'}
+        {copyStatus === 'copied'
+          ? 'Скопировано ✓'
+          : copyStatus === 'error'
+            ? 'Повторить копирование'
+            : 'Копировать'}
       </button>
+      <span role="status" className="week-copy-feedback">
+        {copyStatus === 'error'
+          ? 'Не удалось скопировать. Выдели команду вручную и нажми Copy / Копировать.'
+          : copyStatus === 'copied'
+            ? 'Команда скопирована.'
+            : ''}
+      </span>
     </div>
   );
 }

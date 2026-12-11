@@ -690,3 +690,67 @@
   outline: 2px solid #161616;
   outline-offset: 3px;
 }
+/* Learning orientation stays visible above the magazine content. */
+.quest-resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-block: 1px solid #161616;
+  padding: 18px 0;
+  margin-bottom: 26px;
+}
+.quest-resume h2 {
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin: 7px 0;
+}
+.quest-resume p {
+  font-size: 14px;
+  color: #4a4a4a;
+  line-height: 1.5;
+}
+.quest-resume > button {
+  flex-shrink: 0;
+}
+.week-copy-feedback {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 0 18px 12px;
+  color: #fff;
+}
+.week-copy-feedback:empty {
+  padding: 0;
+}
+.atlas-motion-toggle {
+  min-height: 44px;
+  min-width: 44px;
+}
+.atlas button:focus-visible,
+.atlas a:focus-visible,
+.atlas input:focus-visible,
+.atlas textarea:focus-visible,
+.atlas select:focus-visible {
+  outline: 2px solid #161616;
+  outline-offset: 4px;
+}
+@media (max-width: 700px) {
+  .quest-resume {
+    display: block;
+    padding-block: 16px;
+    margin-bottom: 24px;
+  }
+  .quest-resume h2 {
+    font-size: 22px;
+  }
+  .quest-resume > button {
+    width: 100%;
+    margin-top: 14px;
+  }
+  .atlas-nav button {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+}

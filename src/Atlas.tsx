@@ -12,7 +12,7 @@ import './atlas.css';
 import './week/week.css';
 const Week = lazy(() => import('./week/Week').then((m) => ({ default: m.Week })));
 const navigation: { id: AtlasView; label: string; icon: string }[] = [
-  { id: 'today', label: 'Сегодня', icon: 'home' },
+  { id: 'today', label: 'Главная', icon: 'home' },
   { id: 'lesson', label: 'Урок', icon: 'book' },
   { id: 'lab', label: 'Лаборатория', icon: 'terminal' },
   { id: 'interview', label: 'Интервью', icon: 'mic' },
@@ -66,7 +66,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     heading.current?.focus({ preventScroll: true });
-  }, [state.view]);
+  }, [state.view, weekOpen]);
   useEffect(() => {
     if (planOpen) planDialog.current?.showModal();
     else planDialog.current?.close();
@@ -157,12 +157,19 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
           </span>
         </button>
         <div className="atlas-sidebar-caption">УЧИТЬСЯ. ДЕЛАТЬ. ОБЪЯСНЯТЬ.</div>
-        <nav className="atlas-nav" aria-label="Разделы практикума">
+        <nav className="atlas-nav" aria-label="Разделы обучения">
+          <button
+            className={weekOpen ? 'is-active' : ''}
+            aria-current={weekOpen ? 'page' : undefined}
+            onClick={() => setWeekOpen(true)}
+          >
+            Курс · 90
+          </button>
           {navigation.map((n) => (
             <button
               key={n.id}
-              className={state.view === n.id ? 'is-active' : ''}
-              aria-current={state.view === n.id ? 'page' : undefined}
+              className={!weekOpen && state.view === n.id ? 'is-active' : ''}
+              aria-current={!weekOpen && state.view === n.id ? 'page' : undefined}
               onClick={() => navigate(n.id)}
             >
               <Icon name={n.icon} size={21} />
@@ -174,22 +181,15 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
           ))}
         </nav>
         <div className="atlas-sidebar-divider" />
-        <button
-          className="atlas-plan-link"
-          aria-current={weekOpen ? 'page' : undefined}
-          onClick={() => setWeekOpen(true)}
-        >
-          Курс · 90 уроков ↗
-        </button>
         <button className="atlas-library-link" onClick={onOpenLibrary}>
           <Icon name="route" size={20} />
           <span>
-            Курс и словарь<small>Все материалы библиотеки</small>
+            Библиотека<small>Темы, словарь и тренировки</small>
           </span>
           <span>↗</span>
         </button>
         <button className="atlas-plan-link" onClick={() => setPlanOpen(true)}>
-          Программа на 90 дней <span>↗</span>
+          План курса <span>↗</span>
         </button>
         <details className="atlas-sidebar-bottom">
           <summary>Мои данные</summary>
@@ -226,17 +226,27 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
               </button>
             </>
           )}
-          <small>Сохраняется в этом браузере</small>
+          <small>Данные хранятся на этом устройстве. Для переноса скачай JSON.</small>
         </details>
       </aside>
       <main className="atlas-main" id="atlas-content">
         <header className="atlas-topbar">
           <div>
             <span className="atlas-breadcrumb">
-              {weekOpen ? 'DEVOPS · 90 ЗАНЯТИЙ' : 'ПРАКТИКУМ 01'}
+              {weekOpen
+                ? 'DEVOPS · 90 ЗАНЯТИЙ'
+                : state.view === 'today'
+                  ? 'DEVOPS QUEST'
+                  : 'СЕТЕВОЙ ПРАКТИКУМ'}
             </span>
             <span className="atlas-topbar-dot">/</span>
-            <span>{weekOpen ? 'Полный учебный маршрут' : 'Сеть и контейнеры'}</span>
+            <span>
+              {weekOpen
+                ? 'Полный учебный маршрут'
+                : state.view === 'today'
+                  ? 'Курс, практика и интервью'
+                  : navigation.find((n) => n.id === state.view)?.label}
+            </span>
           </div>
           <div className="atlas-topbar-right">
             {!weekOpen && (
@@ -275,14 +285,15 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
         )}
         <div className="atlas-page" key={weekOpen ? 'week' : state.view}>
           {weekOpen ? (
-            <Suspense fallback={<p>Открываем учебный маршрут…</p>}>
-              <Week onBack={() => setWeekOpen(false)} />
+            <Suspense fallback={<p role="status">Открываем учебный маршрут…</p>}>
+              <Week onBack={() => navigate('today')} />
             </Suspense>
           ) : (
             <>
               <h1 ref={heading} tabIndex={-1} className="atlas-sr-only">
-                {navigation.find((n) => n.id === state.view)?.label}: почему приложение не
-                открывается
+                {state.view === 'today'
+                  ? 'Главная: курс, практика и интервью'
+                  : `${navigation.find((n) => n.id === state.view)?.label}: почему приложение не открывается`}
               </h1>
               {state.view === 'today' && (
                 <Today
@@ -354,7 +365,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
         <p>
           Все 90 занятий доступны в разделе «Курс». Сетевой практикум открыт в атласе. В курсе
           различаются конфигурационные модели и исполняемая практика; дополнительная библиотека
-          доступна через «Курс и словарь».
+          доступна через «Библиотека».
         </p>
         <ol className="atlas-plan-list">
           {curriculum.phases.map((p) => (
