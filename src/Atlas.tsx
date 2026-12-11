@@ -4,6 +4,7 @@ import { ATLAS_KEY, newAtlas, parseAtlas } from './atlas-model';
 import type { AtlasState, AtlasView } from './atlas-model';
 import { Action, downloadFile } from './atlas/ui';
 import { Today } from './atlas/Today';
+import type { CourseEntry } from './week/entry';
 import { Lesson } from './atlas/Lesson';
 import { Laboratory } from './atlas/Laboratory';
 import { Interview } from './atlas/Interview';
@@ -12,9 +13,9 @@ import './atlas.css';
 import './week/week.css';
 const Week = lazy(() => import('./week/Week').then((m) => ({ default: m.Week })));
 const navigation: { id: AtlasView; label: string; icon: string }[] = [
-  { id: 'today', label: 'Главная', icon: 'home' },
+  { id: 'today', label: 'Учиться', icon: 'home' },
   { id: 'lesson', label: 'Урок', icon: 'book' },
-  { id: 'lab', label: 'Лаборатория', icon: 'terminal' },
+  { id: 'lab', label: 'Практика', icon: 'terminal' },
   { id: 'interview', label: 'Интервью', icon: 'mic' },
 ];
 function readAtlas(): { data: AtlasState; warning: string } {
@@ -45,6 +46,11 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
   const [saveOk, setSaveOk] = useState(!initial.warning);
   const [planOpen, setPlanOpen] = useState(false);
   const [weekOpen, setWeekOpen] = useState(false);
+  const [weekEntry, setWeekEntry] = useState<CourseEntry | undefined>();
+  function openCourse(entry?: CourseEntry) {
+    setWeekEntry(entry);
+    setWeekOpen(true);
+  }
   const [pendingRestore, setPendingRestore] = useState<AtlasState | null>(null);
   const [canUndoRestore, setCanUndoRestore] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -59,7 +65,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
     } catch {
       setSaveOk(false);
       setNotice(
-        'Не удалось сохранить практикум в браузере. Скачай результат кнопкой в боковой панели.',
+        'Не удалось сохранить практикум в браузере. Скачай результат через меню «Мои данные».',
       );
     }
   }, [state]);
@@ -158,27 +164,38 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
         </button>
         <div className="atlas-sidebar-caption">УЧИТЬСЯ. ДЕЛАТЬ. ОБЪЯСНЯТЬ.</div>
         <nav className="atlas-nav" aria-label="Разделы обучения">
-          <button
-            className={weekOpen ? 'is-active' : ''}
-            aria-current={weekOpen ? 'page' : undefined}
-            onClick={() => setWeekOpen(true)}
-          >
-            Курс · 90
-          </button>
-          {navigation.map((n) => (
-            <button
-              key={n.id}
-              className={!weekOpen && state.view === n.id ? 'is-active' : ''}
-              aria-current={!weekOpen && state.view === n.id ? 'page' : undefined}
-              onClick={() => navigate(n.id)}
-            >
-              <Icon name={n.icon} size={21} />
-              {n.label}
-              {n.id === 'lab' && state.labs.guided.verified && (
-                <span className="atlas-nav-check">✓</span>
-              )}
-            </button>
-          ))}
+          {navigation
+            .filter((n) => n.id !== 'lesson')
+            .map((n) => (
+              <button
+                key={n.id}
+                className={
+                  (
+                    n.id === 'today'
+                      ? weekOpen || state.view === 'today'
+                      : !weekOpen && state.view === n.id
+                  )
+                    ? 'is-active'
+                    : ''
+                }
+                aria-current={
+                  (
+                    n.id === 'today'
+                      ? weekOpen || state.view === 'today'
+                      : !weekOpen && state.view === n.id
+                  )
+                    ? 'page'
+                    : undefined
+                }
+                onClick={() => navigate(n.id)}
+              >
+                <Icon name={n.icon} size={21} />
+                {n.label}
+                {n.id === 'lab' && state.labs.guided.verified && (
+                  <span className="atlas-nav-check">✓</span>
+                )}
+              </button>
+            ))}
         </nav>
         <div className="atlas-sidebar-divider" />
         <button className="atlas-library-link" onClick={onOpenLibrary}>
@@ -286,7 +303,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
         <div className="atlas-page" key={weekOpen ? 'week' : state.view}>
           {weekOpen ? (
             <Suspense fallback={<p role="status">Открываем учебный маршрут…</p>}>
-              <Week onBack={() => navigate('today')} />
+              <Week onBack={() => navigate('today')} entry={weekEntry} />
             </Suspense>
           ) : (
             <>
@@ -300,7 +317,8 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
                   state={state}
                   finished={finished}
                   navigate={navigate}
-                  onOpenWeek={() => setWeekOpen(true)}
+                  onOpenWeek={openCourse}
+                  onOpenPlan={() => setPlanOpen(true)}
                 />
               )}
               {state.view === 'lesson' && (
@@ -317,7 +335,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
         </div>
         <footer className="atlas-footer">
           <div className="atlas-mobile-tools">
-            <button onClick={() => setWeekOpen(true)}>Курс ↗</button>
+            <button onClick={() => openCourse()}>Курс ↗</button>
             <button onClick={() => setPlanOpen(true)}>Программа 90 дней ↗</button>
             {!weekOpen && (
               <>
@@ -374,7 +392,15 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
                 {String(p.startDay).padStart(2, '0')}—{p.endDay}
               </span>
               <div>
-                <strong>{p.title}</strong>
+                <button
+                  className="learning-plan-go"
+                  onClick={() => {
+                    setPlanOpen(false);
+                    openCourse({ day: p.startDay });
+                  }}
+                >
+                  {p.title} ↗
+                </button>
                 <small>Этап программы · подробные темы сохранены в проекте</small>
               </div>
             </li>

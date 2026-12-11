@@ -10,7 +10,7 @@ function Workspace() {
   return library ? (
     <>
       <button className="atlas-library-return" onClick={() => setLibrary(false)}>
-        ← Вернуться в новый практикум
+        ← Вернуться к обучению
       </button>
       <Suspense fallback={<p>Открываем библиотеку…</p>}>
         <Library />

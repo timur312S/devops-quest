@@ -1,5 +1,5 @@
 .week-course {
-  color: var(--a-ink, #28221f);
+  color: var(--a-ink, #232323);
 }
 .week-toolbar,
 .week-overview,
@@ -28,7 +28,7 @@
   margin: 18px 0;
 }
 .week-heading h2 em {
-  color: #297d73;
+  color: #717171;
 }
 .week-heading p,
 .week-lesson-header > p {
@@ -37,7 +37,7 @@
   max-width: 70ch;
 }
 .week-overview {
-  border-block: 1px solid #cbd5cc;
+  border-block: 1px solid #d2d2d2;
   padding: 20px 0;
   margin-bottom: 22px;
 }
@@ -55,9 +55,9 @@
 }
 .week-overview button,
 .week-switch button {
-  border: 1px solid #a9bfb6;
+  border: 1px solid #bababa;
   background: transparent;
-  color: #234c44;
+  color: #454545;
   padding: 11px 16px;
   border-radius: 8px;
   cursor: pointer;
@@ -75,8 +75,8 @@
   align-items: flex-start;
   gap: 12px;
   text-align: left;
-  background: #f9f9f3;
-  border: 1px solid #d3d9cd;
+  background: #f9f9f9;
+  border: 1px solid #d7d7d7;
   border-radius: 12px;
   padding: 17px;
   min-height: 150px;
@@ -84,9 +84,9 @@
   cursor: pointer;
 }
 .week-days button[aria-current] {
-  background: #244b43;
-  color: #fff;
-  border-color: #244b43;
+  background: #444444;
+  color: #ffffff;
+  border-color: #444444;
 }
 .week-days button span,
 .week-days button small {
@@ -111,7 +111,7 @@
   outline: none;
 }
 .week-tabs {
-  border-block: 1px solid #cbd5cc;
+  border-block: 1px solid #d2d2d2;
   margin: 25px 0 35px;
   gap: 0;
 }
@@ -121,7 +121,7 @@
   background: none;
   border: 0;
   border-bottom: 3px solid transparent;
-  color: #50615c;
+  color: #5d5d5d;
   font: inherit;
   font-size: 14px;
   cursor: pointer;
@@ -132,8 +132,8 @@
   margin-right: 8px;
 }
 .week-tabs button[aria-current] {
-  color: #184a40;
-  border-bottom-color: #277b6d;
+  color: #424242;
+  border-bottom-color: #6e6e6e;
   font-weight: 650;
 }
 .week-reading {
@@ -165,8 +165,8 @@
 }
 .week-objective {
   padding: 22px 26px;
-  border-left: 3px solid #297d73;
-  background: #eaf0e8;
+  border-left: 3px solid #717171;
+  background: #eeeeee;
   margin: 28px 0;
 }
 .week-objective p {
@@ -180,7 +180,7 @@
 }
 .week-figure {
   margin: 35px 0;
-  background: #f1f3eb;
+  background: #f2f2f2;
   border-radius: 16px;
   padding: 20px;
   overflow-x: auto;
@@ -192,15 +192,15 @@
   display: block;
   width: 100%;
   max-height: 390px;
-  color: #36685e;
+  color: #5f5f5f;
 }
 .week-figure svg rect {
-  fill: #fffdf6;
-  stroke: #819f91;
+  fill: #fdfdfd;
+  stroke: #989898;
   stroke-width: 1.4;
 }
 .week-figure svg text {
-  fill: #21463d;
+  fill: #3f3f3f;
   font:
     15px ui-monospace,
     monospace;
@@ -213,34 +213,34 @@
 .week-figure figcaption {
   font-size: 13px;
   line-height: 1.7;
-  color: #3c5349;
+  color: #4e4e4e;
   margin-top: 15px;
 }
 .week-model {
-  border: 1px solid #9bb7aa;
+  border: 1px solid #b1b1b1;
   border-radius: 14px;
   padding: 25px;
-  background: linear-gradient(120deg, #eef3e9, #faf9f0);
+  background: linear-gradient(120deg, #f1f1f1, #f9f9f9);
 }
 .week-model small {
   font-size: 12px;
 }
 .week-switch button[aria-pressed='true'] {
-  background: #244e43;
+  background: #474747;
   color: white;
 }
 .week-worked,
 .week-phrase {
-  border-block: 1px solid #d6cbb5;
+  border-block: 1px solid #cccccc;
   padding: 20px 0;
 }
 .week-command {
-  border-bottom: 1px solid #d3d9cd;
+  border-bottom: 1px solid #d7d7d7;
   padding-bottom: 22px;
 }
 .week-code {
-  background: #17372f;
-  color: #e9f0df;
+  background: #313131;
+  color: #ededed;
   border-radius: 10px;
   overflow: hidden;
   margin: 16px 0;
@@ -257,9 +257,9 @@
 }
 .week-code button {
   border: 0;
-  border-top: 1px solid #4e6d5c;
-  background: #24483d;
-  color: #fff;
+  border-top: 1px solid #666666;
+  background: #414141;
+  color: #ffffff;
   padding: 8px 17px;
   cursor: pointer;
   font-size: 12px;
@@ -268,10 +268,10 @@
 }
 .week-reading details {
   padding: 17px 20px;
-  border: 1px solid #c9d5c8;
+  border: 1px solid #d2d2d2;
   border-radius: 9px;
   margin: 20px 0;
-  background: #fcfcf5;
+  background: #fcfcfc;
 }
 .week-reading summary {
   cursor: pointer;
@@ -291,10 +291,10 @@
   min-height: 170px;
   resize: vertical;
   margin-top: 9px;
-  border: 1px solid #8caa99;
+  border: 1px solid #a3a3a3;
   border-radius: 10px;
-  background: #fffef8;
-  color: #203e35;
+  background: #fefefe;
+  color: #383838;
   padding: 17px;
   font:
     400 16px/1.7 system-ui,
@@ -302,7 +302,7 @@
 }
 .week-question {
   margin: 26px 0 35px;
-  border: 1px solid #c8d4c7;
+  border: 1px solid #d1d1d1;
   border-radius: 12px;
   padding: 18px 22px;
 }
@@ -322,10 +322,10 @@
   cursor: pointer;
   font-size: 15px;
   line-height: 1.65;
-  border-bottom: 1px solid #e1e5da;
+  border-bottom: 1px solid #e3e3e3;
 }
 .week-question input {
-  accent-color: #277766;
+  accent-color: #6b6b6b;
   width: 18px;
   height: 18px;
   flex: none;
@@ -335,22 +335,22 @@
   font-size: 14px;
   line-height: 1.7;
   padding: 14px;
-  background: #f5e9df;
+  background: #ebebeb;
   margin-top: 15px;
-  border-left: 3px solid #a05632;
+  border-left: 3px solid #6a6a6a;
 }
 .week-feedback.good {
-  background: #e6eee2;
-  border-color: #277766;
+  background: #ebebeb;
+  border-color: #6b6b6b;
 }
 .week-answer {
-  background: #e9eee3;
+  background: #ececec;
   padding: 22px 28px;
-  border-left: 3px solid #2a7567;
+  border-left: 3px solid #696969;
   margin: 20px 0;
 }
 .week-follow {
-  border-bottom: 1px solid #d1dacc;
+  border-bottom: 1px solid #d7d7d7;
   padding: 13px 0;
 }
 .week-vocabulary {
@@ -360,7 +360,7 @@
 }
 .week-vocabulary article {
   padding: 20px 0;
-  border-top: 1px solid #b9cabc;
+  border-top: 1px solid #c6c6c6;
   min-width: 0;
 }
 .week-vocabulary h4 {
@@ -374,25 +374,25 @@
 }
 .week-vocabulary span {
   font-size: 14px;
-  color: #50665b;
+  color: #616161;
 }
 .week-sources {
   font-size: 12px;
   line-height: 1.7;
   margin-top: 45px;
-  border-top: 1px solid #c6d2c3;
+  border-top: 1px solid #cecece;
   padding-top: 15px;
 }
 .week-sources a {
   display: block;
-  color: #286a5c;
+  color: #5f5f5f;
   overflow-wrap: anywhere;
   margin-bottom: 8px;
 }
 .week-backup {
   margin-top: 50px;
   padding-top: 25px;
-  border-top: 1px solid #c8d4c7;
+  border-top: 1px solid #d1d1d1;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -404,7 +404,7 @@
   cursor: not-allowed;
 }
 .week-course :focus-visible {
-  outline: 3px solid #b57331;
+  outline: 3px solid #828282;
   outline-offset: 4px;
 }
 .week-launch {
@@ -412,8 +412,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: #e9eee2;
-  border: 1px solid #b6c8af;
+  background: #ececec;
+  border: 1px solid #c3c3c3;
   border-radius: 16px;
   padding: 24px 28px;
   margin: 0 0 30px;
@@ -517,10 +517,10 @@
   box-sizing: border-box;
   margin-top: 8px;
   padding: 14px;
-  border: 1px solid #a8bcad;
+  border: 1px solid #b7b7b7;
   border-radius: 10px;
-  background: #fffdf6;
-  color: #20483c;
+  background: #fdfdfd;
+  color: #414141;
   font: inherit;
   white-space: normal;
 }
@@ -534,10 +534,10 @@
 .week-technical-figure {
   margin: 2rem 0;
   padding: 1rem;
-  background: #fff;
-  border: 1px solid #d4dfdf;
+  background: #ffffff;
+  border: 1px solid #dddddd;
   border-radius: 16px;
-  color: #17313f;
+  color: #2e2e2e;
 }
 .week-technical-figure img {
   display: block;

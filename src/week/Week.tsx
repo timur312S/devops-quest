@@ -5,6 +5,8 @@ const chapterLoaders = import.meta.glob<CourseLesson[]>('./chapters/*.json', { i
 import { WEEK_KEY, newWeek, parseWeek, passed, gradeDay, emptyDay, lessonId } from './model';
 import type { WeekState, DayWork, WeekSection } from './model';
 import { dayKey } from '../core';
+import { enterCourse } from './entry';
+import type { CourseEntry } from './entry';
 import { Action, downloadFile } from '../atlas/ui';
 import { Speak } from '../ui';
 import { Mechanism, WeekDiagram } from './Mechanism';
@@ -43,9 +45,14 @@ function loadWeek(): { state: WeekState; warning: string } {
     };
   }
 }
-export function Week({ onBack }: { onBack: () => void }) {
+export function Week({ onBack, entry }: { onBack: () => void; entry?: CourseEntry }) {
   const [initial] = useState(loadWeek);
-  const [state, setState] = useState(initial.state);
+  const [state, setState] = useState(() =>
+    entry ? enterCourse(initial.state, entry) : initial.state,
+  );
+  useEffect(() => {
+    if (entry) setState((s) => enterCourse(s, entry));
+  }, [entry]);
   const [notice, setNotice] = useState(initial.warning);
   const [saved, setSaved] = useState(false);
   const [showExample, setShowExample] = useState(false);

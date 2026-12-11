@@ -1,246 +1,186 @@
 import { useState } from 'react';
 import lessons from '../curriculum/lesson-index.json';
+import blueprint from '../../docs/curriculum/90-day-blueprint.json';
 import { readCourseResume, courseStepLabels } from '../week/resume';
-import { Icon } from '../Icons';
-import { AtlasArt } from '../AtlasArt';
+import type { CourseEntry } from '../week/entry';
 import { Action } from './ui';
+import { Icon } from '../Icons';
 import type { Shared } from './ui';
-import type { AtlasState, AtlasView } from '../atlas-model';
+import type { AtlasState } from '../atlas-model';
+
+const stages = [
+  ['read', 'Понять', 'Объяснение и схема'],
+  ['practice', 'Попробовать', 'Задание своими руками'],
+  ['check', 'Проверить', 'Вопросы с разбором'],
+  ['english', 'Объяснить', 'Твой ответ на английском'],
+  ['review', 'Повторить', 'Закрепление материала'],
+] as const;
 export function Today({
   state,
   finished,
   navigate,
   onOpenWeek,
+  onOpenPlan,
 }: {
   state: AtlasState;
   finished: number;
   navigate: Shared['navigate'];
-  onOpenWeek: () => void;
+  onOpenWeek: (entry?: CourseEntry) => void;
+  onOpenPlan: () => void;
 }) {
-  const [sent, setSent] = useState(false);
   const [resume] = useState(() =>
     readCourseResume({ getItem: (key) => localStorage.getItem(key) }),
   );
-  const currentLesson = resume.kind === 'saved' ? lessons[resume.day - 1] : lessons[0];
-  const journey = [
-    ['01', 'Понять', 'Как запрос находит приложение', 'lesson', 'book'],
-    ['02', 'Исследовать', 'Измени условие. Увидь причину.', 'lesson', 'network'],
-    ['03', 'Исправить', 'Два кейса с проверкой результата', 'lab', 'terminal'],
-    ['04', 'Объяснить', 'Твой ответ на английском', 'interview', 'mic'],
-  ];
+  const day = resume.kind === 'saved' ? resume.day : 1;
+  const section = resume.kind === 'saved' ? resume.section : 'read';
+  const lesson = lessons[day - 1];
+  const phase = blueprint.phases.find((p) => day >= p.startDay && day <= p.endDay)!;
+  const nearby = lessons.slice(Math.max(0, day - 2), Math.min(90, day + 2));
   return (
-    <>
-      <section className="quest-resume" aria-labelledby="quest-resume-title">
+    <div className="learning-home">
+      <header className="learning-heading">
         <div>
-          <span className="editorial-kicker">
-            {resume.kind === 'saved' ? 'ПРОДОЛЖИТЬ ОБУЧЕНИЕ' : 'ТВОЙ СЛЕДУЮЩИЙ ШАГ'}
-          </span>
-          <h2 id="quest-resume-title">
-            {resume.kind === 'saved'
-              ? `Занятие ${resume.day}. ${currentLesson.title}`
-              : 'Начни с основ: как работает приложение'}
-          </h2>
-          <p>
-            {resume.kind === 'saved'
-              ? `Место остановки: ${courseStepLabels[resume.section]}. Курс откроется на этом этапе.`
-              : resume.kind === 'new'
-                ? 'Занятие 1 из 90 · объяснение, практика и проверка. Проходи в своём темпе.'
-                : 'Не удалось прочитать место остановки. Открой курс, чтобы проверить сохранение или восстановить JSON.'}
-          </p>
-        </div>
-        <Action onClick={onOpenWeek}>
-          {resume.kind === 'saved'
-            ? 'Продолжить курс'
-            : resume.kind === 'new'
-              ? 'Начать курс'
-              : 'Открыть курс'}
-        </Action>
-      </section>
-      <header className="editorial-section-heading">
-        <h2>THE ENGINEERING EDIT</h2>
-        <span>УЧИСЬ. ПРОБУЙ. ОБЪЯСНЯЙ.</span>
-      </header>
-      <section className="editorial-news-grid" aria-label="Главные материалы">
-        <aside className="editorial-start">
-          <h3 className="editorial-column-title">С ЧЕГО НАЧАТЬ</h3>
-          <img
-            src="/photography/vertical-rhythm.webp"
-            alt="Ритм вертикальных рёбер бетонного здания"
-            width="1400"
-            height="933"
-            loading="lazy"
-          />
-          <span className="editorial-kicker">ПОЛНЫЙ КУРС / 90 ЗАНЯТИЙ</span>
-          <h3>
-            От Linux
-            <br />
-            до облачных систем.
-          </h3>
-          <p>Основы, практика, проверка и английский. Один связный маршрут в своём темпе.</p>
-          <button className="editorial-text-link" onClick={onOpenWeek}>
-            Перейти к курсу ↗
-          </button>
-          <a
-            className="editorial-credit"
-            href="https://unsplash.com/photos/K9CBDPTqSvg"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Фото: Jonathan Lim / Unsplash
-          </a>
-        </aside>
-        <article className="editorial-main-story">
-          <figure>
-            <img
-              src="/photography/concrete-study.webp"
-              alt="Геометрия бетонных плоскостей здания"
-              width="1400"
-              height="2100"
-              fetchPriority="high"
-            />
-            <figcaption>
-              <span>АРХИТЕКТУРА ПОНИМАНИЯ</span>
-              <a href="https://unsplash.com/photos/Z3MsCdxNJg4" target="_blank" rel="noreferrer">
-                Marc Cordeau / Unsplash ↗
-              </a>
-            </figcaption>
-          </figure>
-          <span className="editorial-kicker">DEVOPS · CLOUD · TECHNICAL ENGLISH</span>
+          <span className="learning-overline">DEVOPS / CLOUD ENGINEERING</span>
           <h2>
-            Понимать системы.
+            Знания, которые
             <br />
-            Уметь объяснять.
+            становятся <span>навыком.</span>
           </h2>
-          <p>
-            Что происходит между коммитом и работающим приложением? Разбирай связи, проверяй
-            гипотезы и готовь свои ответы для интервью.
-          </p>
-          <Action onClick={onOpenWeek}>Открыть курс</Action>
-        </article>
-        <aside className="editorial-latest">
-          <h3 className="editorial-column-title">ПРАКТИКУМ</h3>
-          <button onClick={() => navigate('lesson')}>
-            <span>01 / РАЗОБРАТЬСЯ</span>
-            <strong>Контейнер работает. Сайт — нет. Почему?</strong>
-            <small>
-              {state.lessonStep || state.lessonDone ? 'Продолжить занятие' : 'Начать занятие'} ·
-              35–50 минут ↗
-            </small>
-          </button>
-          <button onClick={() => navigate('lab')}>
-            <span>02 / ПОПРОБОВАТЬ</span>
-            <strong>Найди ошибку в пути запроса.</strong>
-            <small>Два кейса с проверкой результата ↗</small>
-          </button>
-          <button onClick={() => navigate('interview')}>
-            <span>03 / ОБЪЯСНИТЬ</span>
-            <strong>Скажи это на английском.</strong>
-            <small>Вопрос, свой ответ, уточнения ↗</small>
-          </button>
-          <div className="editorial-side-note">
-            <span>МЕТОД</span>
-            <p>
-              Сначала твоя попытка.
-              <br />
-              Затем — разбор причин.
-            </p>
+        </div>
+        <p>
+          Понимай систему.
+          <br />
+          Проверяй решения.
+          <br />
+          Объясняй своими словами.
+        </p>
+      </header>
+      <section className="learning-focus" aria-labelledby="current-lesson-title">
+        <div className="learning-current">
+          <div className="learning-current-top">
+            <span>{resume.kind === 'saved' ? 'ПРОДОЛЖИМ С МЕСТА ОСТАНОВКИ' : 'НАЧНИ ЗДЕСЬ'}</span>
+            <span>УРОК {String(day).padStart(2, '0')} / 90</span>
           </div>
-        </aside>
+          <span className="learning-phase">{phase.title}</span>
+          <h3 id="current-lesson-title">{lesson.title}</h3>
+          <p>
+            {resume.kind === 'saved'
+              ? `Сохранённый этап: «${courseStepLabels[section]}». Продолжай в своём темпе.`
+              : 'Первый шаг — разобраться, чем файл приложения отличается от запущенного процесса.'}
+          </p>
+          {resume.kind === 'unavailable' && (
+            <p role="status" className="learning-warning">
+              Не удалось прочитать сохранение. Открой курс, чтобы проверить данные или восстановить
+              JSON.
+            </p>
+          )}
+          <Action onClick={() => onOpenWeek()}>
+            {resume.kind === 'saved'
+              ? 'Продолжить урок'
+              : resume.kind === 'new'
+                ? 'Начать первый урок'
+                : 'Открыть курс'}
+          </Action>
+          <div className="learning-time">
+            <Icon name="clock" size={16} />
+            <span>Можно учиться частями. Сложной практике потребуется больше времени.</span>
+          </div>
+        </div>
+        <figure className="learning-photo">
+          <img
+            src="/photography/concrete-study.webp"
+            width="1400"
+            height="2100"
+            alt="Пересекающиеся бетонные конструкции: архитектура как система связей"
+            fetchPriority="high"
+          />
+          <figcaption>
+            <span>ENGINEERING IS A WAY OF THINKING.</span>
+            <a href="https://unsplash.com/photos/Z3MsCdxNJg4" target="_blank" rel="noreferrer">
+              Marc Cordeau / Unsplash ↗
+            </a>
+          </figcaption>
+        </figure>
       </section>
-      <section className="editorial-feature">
-        <div className="editorial-feature-copy">
-          <span className="editorial-kicker">01 / ИНТЕРАКТИВНЫЙ ПРАКТИКУМ</span>
+      <section className="learning-stages" aria-label="Этапы текущего занятия">
+        {stages.map(([id, title, description], i) => (
+          <button
+            key={id}
+            className={section === id ? 'is-current' : ''}
+            onClick={() => onOpenWeek({ day, section: id })}
+          >
+            <span className="learning-stage-number">0{i + 1}</span>
+            <span>
+              <strong>{title}</strong>
+              <small>{description}</small>
+            </span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        ))}
+      </section>
+      <div className="learning-lower">
+        <section className="learning-route" aria-labelledby="learning-route-title">
+          <header>
+            <div>
+              <span className="learning-overline">ТВОЙ МАРШРУТ</span>
+              <h3 id="learning-route-title">Один урок за другим.</h3>
+            </div>
+            <button onClick={onOpenPlan}>
+              Все разделы <span aria-hidden="true">↗</span>
+            </button>
+          </header>
+          <ol>
+            {nearby.map((l) => (
+              <li key={l.day}>
+                <button
+                  aria-current={l.day === day ? 'step' : undefined}
+                  onClick={() => onOpenWeek({ day: l.day })}
+                >
+                  <span className="learning-route-number">{String(l.day).padStart(2, '0')}</span>
+                  <span>
+                    <small>{l.day === day ? 'ТЕКУЩЕЕ ЗАНЯТИЕ' : `ЗАНЯТИЕ ${l.day}`}</small>
+                    <strong>{l.title}</strong>
+                  </span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <p className="learning-caption">
+            Это последовательность тем. Номер занятия не означает, что предыдущие уже пройдены.
+          </p>
+        </section>
+        <aside className="learning-practice">
+          <span className="learning-overline">ХОЧЕШЬ СРАЗУ ПОПРОБОВАТЬ?</span>
+          <div className="learning-practice-symbol" aria-hidden="true">
+            &gt;_
+          </div>
           <h3>
-            Контейнер работает.
+            Сайт не открывается.
             <br />
-            <em>Почему сайт не открывается?</em>
+            Найди причину.
           </h3>
           <p>
-            Пройди путь от первого запроса до проверенного решения: адрес процесса, порты хоста и
-            контейнера, признаки ошибки.
+            Сетевой практикум: объяснение, два кейса и ответ на интервью. Учебная модель в браузере.
           </p>
-          <Action onClick={() => navigate('lesson')}>
-            {state.lessonDone
-              ? 'Вернуться к занятию'
-              : state.lessonStep
-                ? 'Продолжить занятие'
-                : 'Начать занятие'}
-          </Action>
-          <p className="editorial-feature-time">
-            <Icon name="clock" size={16} /> 35–50 минут · четыре части
-          </p>
-        </div>
-        <div className="atlas-hero-visual">
-          <div className="atlas-visual-label">
-            <span>THE CONNECTED SYSTEM</span>
-            <span>FIG. 01</span>
-          </div>
-          <AtlasArt sent={sent} />
-          <div className="atlas-visual-bottom">
-            <span>{sent ? 'Запрос остановился. Найдём почему?' : 'Исследуй путь запроса.'}</span>
-            <button onClick={() => setSent((x) => !x)} aria-label="Отправить запрос на иллюстрации">
-              <Icon name={sent ? 'repeat' : 'play'} size={17} />
-              {sent ? 'Повторить' : 'Отправить запрос'}
-            </button>
-          </div>
-        </div>
-      </section>
-      <section className="atlas-current-lesson">
-        <div className="atlas-lesson-number">
-          01<span>ПРАКТИКУМ</span>
-        </div>
-        <div className="atlas-current-copy">
-          <div className="atlas-subtle-label">ОТ ПЕРВОЙ ГИПОТЕЗЫ ДО ПРОВЕРЕННОГО РЕШЕНИЯ</div>
-          <h3>Прогресс практикума</h3>
-          <p>Урок, два кейса и попытка интервью. Результат сохраняется в этом браузере.</p>
-        </div>
-        <div className="atlas-current-progress">
-          <div className="atlas-progress-dashes" aria-label={`${finished} из 4 частей завершены`}>
-            {[
-              state.lessonDone,
-              state.labs.guided.verified,
-              state.labs.transfer.verified,
-              state.interview.complete || !!state.interview.history?.length,
-            ].map((done, i) => (
-              <span key={i} className={done ? 'is-done' : ''} />
-            ))}
-          </div>
-          <span>{finished} из 4 частей</span>
+          <button className="learning-text-button" onClick={() => navigate('lab')}>
+            {state.labs.guided.verified ? 'Вернуться к практике' : 'Открыть практикум'} ↗
+          </button>
+          <button className="learning-text-button" onClick={() => navigate('lesson')}>
+            Сначала разобрать пример ↗
+          </button>
           <small>
-            Интервью отмечает попытку,
-            <br />а не оценку готовности
+            Завершено частей: {finished} из 4. Попытка интервью не является оценкой готовности.
           </small>
-        </div>
-      </section>
-      <section className="atlas-journey-section">
-        <div className="atlas-section-header">
-          <h3>Знание становится навыком</h3>
-          <span>ТВОЙ МАРШРУТ В ЭТОМ ЗАНЯТИИ</span>
-        </div>
-        <div className="atlas-journey">
-          {journey.map(([n, title, caption, view, icon], i) => (
-            <button
-              key={n}
-              onClick={() => navigate(view as AtlasView, view === 'lesson' ? i : undefined)}
-            >
-              <div className="atlas-journey-top">
-                <span>{n}</span>
-                <Icon name={icon} size={23} />
-              </div>
-              <h4>
-                {title}
-                <span>↗</span>
-              </h4>
-              <p>{caption}</p>
-            </button>
-          ))}
-        </div>
-      </section>
-      <div className="atlas-bottom-note">
-        <Icon name="info" size={18} />
-        <p>Сначала попробуй сам. Подсказка будет рядом, когда понадобится.</p>
-        <span>Один понятный шаг за раз.</span>
+        </aside>
       </div>
-    </>
+      <footer className="learning-home-note">
+        <Icon name="info" size={17} />
+        <p>
+          Результаты хранятся в этом браузере. Для резервной копии используй «Мои данные» и экспорт
+          внутри курса.
+        </p>
+      </footer>
+    </div>
   );
 }
