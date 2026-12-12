@@ -11,6 +11,9 @@ import { Interview } from './atlas/Interview';
 import curriculum from '../docs/curriculum/90-day-blueprint.json';
 import './atlas.css';
 import './week/week.css';
+const LearningTools = lazy(() =>
+  import('./learning/LearningTools').then((m) => ({ default: m.LearningTools })),
+);
 const Week = lazy(() => import('./week/Week').then((m) => ({ default: m.Week })));
 const navigation: { id: AtlasView; label: string; icon: string }[] = [
   { id: 'today', label: 'Учиться', icon: 'home' },
@@ -46,8 +49,10 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
   const [saveOk, setSaveOk] = useState(!initial.warning);
   const [planOpen, setPlanOpen] = useState(false);
   const [weekOpen, setWeekOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [weekEntry, setWeekEntry] = useState<CourseEntry | undefined>();
   function openCourse(entry?: CourseEntry) {
+    setToolsOpen(false);
     setWeekEntry(entry);
     setWeekOpen(true);
   }
@@ -119,6 +124,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
     }
   }
   function navigate(view: AtlasView, lessonStep?: number) {
+    setToolsOpen(false);
     setWeekOpen(false);
     update((s) => ({ ...s, view, ...(lessonStep !== undefined ? { lessonStep } : {}) }));
   }
@@ -172,8 +178,8 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
                 className={
                   (
                     n.id === 'today'
-                      ? weekOpen || state.view === 'today'
-                      : !weekOpen && state.view === n.id
+                      ? !toolsOpen && (weekOpen || state.view === 'today')
+                      : !toolsOpen && !weekOpen && state.view === n.id
                   )
                     ? 'is-active'
                     : ''
@@ -181,8 +187,8 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
                 aria-current={
                   (
                     n.id === 'today'
-                      ? weekOpen || state.view === 'today'
-                      : !weekOpen && state.view === n.id
+                      ? !toolsOpen && (weekOpen || state.view === 'today')
+                      : !toolsOpen && !weekOpen && state.view === n.id
                   )
                     ? 'page'
                     : undefined
@@ -197,6 +203,16 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
               </button>
             ))}
         </nav>
+        <button
+          className="atlas-plan-link atlas-tools-link"
+          aria-current={toolsOpen ? 'page' : undefined}
+          onClick={() => {
+            setToolsOpen(true);
+            setWeekOpen(false);
+          }}
+        >
+          Поиск и повторение <span>↗</span>
+        </button>
         <div className="atlas-sidebar-divider" />
         <button className="atlas-library-link" onClick={onOpenLibrary}>
           <Icon name="route" size={20} />
@@ -301,7 +317,14 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
           </div>
         )}
         <div className="atlas-page" key={weekOpen ? 'week' : state.view}>
-          {weekOpen ? (
+          {toolsOpen ? (
+            <Suspense fallback={<p role="status">Открываем инструменты…</p>}>
+              <LearningTools
+                onBack={() => setToolsOpen(false)}
+                onLesson={(day) => openCourse({ day })}
+              />
+            </Suspense>
+          ) : weekOpen ? (
             <Suspense fallback={<p role="status">Открываем учебный маршрут…</p>}>
               <Week onBack={() => navigate('today')} entry={weekEntry} />
             </Suspense>

@@ -1,4 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, lazy, Suspense } from 'react';
+const ModelTerminal = lazy(() =>
+  import('../learning/ModelTerminal').then((m) => ({ default: m.ModelTerminal })),
+);
 import { Icon } from '../Icons';
 import { Action, Tag } from './ui';
 import type { Shared } from './ui';
@@ -17,6 +20,7 @@ export function Laboratory({ state, update, navigate }: Shared) {
   const id = state.activeCase,
     lab = state.labs[id];
   const [command, setCommand] = useState('');
+  const [terminalMode, setTerminalMode] = useState(false);
   const [draftConfig, setDraftConfig] = useState<LabConfig>(lab.config);
   const [error, setError] = useState('');
   const [tab, setTab] = useState<'terminal' | 'config'>('terminal');
@@ -222,33 +226,44 @@ export function Laboratory({ state, update, navigate }: Shared) {
                   </button>
                 ))}
               </div>
-              <div
-                ref={terminal}
-                className="atlas-terminal"
-                aria-label="История команд модели"
-                tabIndex={0}
-              >
-                {lab.history.length === 0 ? (
-                  <div className="atlas-terminal-intro">
-                    <span>DEVOPS QUEST / TRAINING SHELL</span>
-                    <p>
-                      Начни с наблюдения.
-                      <br />
-                      Выбери команду сверху или введи help.
-                    </p>
-                    <small>Модель не исполняет произвольный код.</small>
-                  </div>
-                ) : (
-                  lab.history.map((line, i) => (
-                    <div key={i} className="atlas-terminal-entry">
-                      <div>
-                        <span>learner@model $</span> {line.command}
+              <button className="atlas-inline-link" onClick={() => setTerminalMode((v) => !v)}>
+                {terminalMode ? 'Обычный вывод команд' : 'Терминальный вывод (xterm.js)'}
+              </button>
+              {terminalMode ? (
+                <Suspense fallback={<p>Открываем терминальный вывод…</p>}>
+                  <ModelTerminal history={lab.history} />
+                </Suspense>
+              ) : (
+                <>
+                  <div
+                    ref={terminal}
+                    className="atlas-terminal"
+                    aria-label="История команд модели"
+                    tabIndex={0}
+                  >
+                    {lab.history.length === 0 ? (
+                      <div className="atlas-terminal-intro">
+                        <span>DEVOPS QUEST / TRAINING SHELL</span>
+                        <p>
+                          Начни с наблюдения.
+                          <br />
+                          Выбери команду сверху или введи help.
+                        </p>
+                        <small>Модель не исполняет произвольный код.</small>
                       </div>
-                      <pre>{line.output}</pre>
-                    </div>
-                  ))
-                )}
-              </div>
+                    ) : (
+                      lab.history.map((line, i) => (
+                        <div key={i} className="atlas-terminal-entry">
+                          <div>
+                            <span>learner@model $</span> {line.command}
+                          </div>
+                          <pre>{line.output}</pre>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </>
+              )}
               <form
                 className="atlas-terminal-input"
                 onSubmit={(e) => {

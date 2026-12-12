@@ -89,3 +89,5 @@ Source: https://github.com/ankujuniyal/devops-interview-question-bank
 License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Russian translations, exercises and commentary adapted for DevOps Quest;
 no endorsement implied. Original third-party PDF collections are not bundled.
+
+Learning tools added in v1.3.0: Orama (Apache-2.0); ts-fsrs, Monaco Editor, @monaco-editor/react, xterm.js and FitAddon (MIT). Exact package versions, dependency license identifiers and original notices are distributed in /licenses/index.json and /licenses/. Monaco 0.53.0 is pinned after auditing the newer dependency tree. No CodeSandbox or LearnHouse runtime is incorporated.

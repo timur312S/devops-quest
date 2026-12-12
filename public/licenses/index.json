@@ -1,0 +1,107 @@
+[
+  {
+    "name": "@monaco-editor/loader",
+    "version": "1.7.0",
+    "license": "MIT",
+    "notices": [
+      "@monaco-editor_loader-LICENSE"
+    ]
+  },
+  {
+    "name": "@monaco-editor/react",
+    "version": "4.7.0",
+    "license": "MIT",
+    "notices": [
+      "@monaco-editor_react-LICENSE"
+    ]
+  },
+  {
+    "name": "@open-spaced-repetition/srs-kit",
+    "version": "1.0.1",
+    "license": "BSD-3-Clause",
+    "notices": [
+      "@open-spaced-repetition_srs-kit-LICENSE"
+    ]
+  },
+  {
+    "name": "@orama/orama",
+    "version": "3.1.18",
+    "license": "Apache-2.0",
+    "notices": [
+      "@orama_orama-LICENSE.md"
+    ]
+  },
+  {
+    "name": "@types/trusted-types",
+    "version": "1.0.6",
+    "license": "MIT",
+    "notices": [
+      "@types_trusted-types-LICENSE"
+    ]
+  },
+  {
+    "name": "@xterm/addon-fit",
+    "version": "0.11.0",
+    "license": "MIT",
+    "notices": [
+      "@xterm_addon-fit-LICENSE"
+    ]
+  },
+  {
+    "name": "@xterm/xterm",
+    "version": "6.0.0",
+    "license": "MIT",
+    "notices": [
+      "@xterm_xterm-LICENSE"
+    ]
+  },
+  {
+    "name": "monaco-editor",
+    "version": "0.53.0",
+    "license": "MIT",
+    "notices": [
+      "monaco-editor-ThirdPartyNotices.txt",
+      "monaco-editor-LICENSE"
+    ]
+  },
+  {
+    "name": "react",
+    "version": "19.3.1",
+    "license": "MIT",
+    "notices": [
+      "react-LICENSE"
+    ]
+  },
+  {
+    "name": "react-dom",
+    "version": "19.3.1",
+    "license": "MIT",
+    "notices": [
+      "react-dom-LICENSE"
+    ]
+  },
+  {
+    "name": "scheduler",
+    "version": "0.28.0",
+    "license": "MIT",
+    "notices": [
+      "scheduler-LICENSE"
+    ]
+  },
+  {
+    "name": "state-local",
+    "version": "1.0.7",
+    "license": "MIT",
+    "notices": [
+      "state-local-LICENSE"
+    ]
+  },
+  {
+    "name": "ts-fsrs",
+    "version": "6.0.1",
+    "license": "MIT",
+    "notices": [
+      "ts-fsrs-LICENSE"
+    ]
+  }
+]

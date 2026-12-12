@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
+const ConfigEditor = lazy(() =>
+  import('../learning/ConfigEditor').then((m) => ({ default: m.ConfigEditor })),
+);
 import scenarios from './scenarios.json';
 import { checkScenario } from './case-core';
 import type { CaseCheck, Scenario } from './case-core';
@@ -30,19 +33,17 @@ export function CaseLab({
         Редактируй JSON ниже. Это модель решения без вызовов AWS, Docker, Ansible или Kubernetes.
         Проверка ограничена заданными полями и неизменностью исходных наблюдений.
       </p>
-      <label className="week-field">
-        Конфигурация {lessonId(day)}
-        <textarea
-          spellCheck={false}
+      <Suspense fallback={<p role="status">Открываем редактор…</p>}>
+        <ConfigEditor
+          label={`Конфигурация ${lessonId(day)}`}
           value={raw}
-          maxLength={12000}
-          onChange={(e) => {
-            onDraft(e.target.value);
+          onChange={(value) => {
+            onDraft(value);
             setChecks([]);
             setError('');
           }}
         />
-      </label>
+      </Suspense>
       <div className="week-switch">
         <button
           onClick={() => {

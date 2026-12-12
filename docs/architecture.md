@@ -11,3 +11,7 @@ AI scoring API.
 
 Optional AWS hosting uses private S3 plus CloudFront OAC. Terraform creates
 resources; Vite builds artifacts; a guarded publisher uploads files. See infra.
+
+Version 1.3.0 adds lazy learning tools: Orama local search, independent FSRS
+English review storage and local Monaco workers. xterm.js renders model output
+only; it does not provide a browser shell. See docs/learning-tools.ru.md.

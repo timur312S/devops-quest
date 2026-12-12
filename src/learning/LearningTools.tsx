@@ -1,0 +1,335 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  dueTerms,
+  emptyDeck,
+  findMaterials,
+  parseDeck,
+  rateTerm,
+  REVIEW_KEY,
+  terms,
+} from './engine';
+import type { Deck } from './engine';
+import type { Grade } from 'ts-fsrs';
+import catalog from './catalog.json';
+import { downloadFile } from '../atlas/ui';
+import { Speak } from '../ui';
+import './tools.css';
+const labels: Record<string, string> = { lesson: 'Урок', question: 'Интервью', word: 'Английский' };
+export function LearningTools({
+  onBack,
+  onLesson,
+}: {
+  onBack: () => void;
+  onLesson: (day: number) => void;
+}) {
+  const [tab, setTab] = useState<'search' | 'review'>('search');
+  const [query, setQuery] = useState(''),
+    [kind, setKind] = useState('all');
+  const [results, setResults] = useState<{ count: number; items: typeof catalog }>({
+    count: 0,
+    items: [],
+  });
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState('');
+  const [selected, setSelected] = useState<(typeof catalog)[number] | null>(null);
+  const [deck, setDeck] = useState<Deck>(emptyDeck),
+    [ready, setReady] = useState(false);
+  const [revealed, setRevealed] = useState(false),
+    [notice, setNotice] = useState('');
+  const [pending, setPending] = useState<Deck | null>(null),
+    [undo, setUndo] = useState<Deck | null>(null);
+  const [clock, setClock] = useState(() => Date.now());
+  const input = useRef<HTMLInputElement>(null);
+  const answer = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (selected) answer.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [selected]);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(REVIEW_KEY);
+      if (raw) setDeck(parseDeck(raw));
+    } catch {
+      setNotice(
+        'Не удалось прочитать повторения. Прежние данные не заменены. Перед новой попыткой сохрани резервную копию.',
+      );
+    }
+    setReady(true);
+    const timer = setInterval(() => setClock(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    let active = true;
+    if (!query.trim()) {
+      setResults({ count: 0, items: [] });
+      setBusy(false);
+      return;
+    }
+    setBusy(true);
+    setError('');
+    const timer = setTimeout(() => {
+      findMaterials(query, kind)
+        .then((r) => {
+          if (active) {
+            setResults(r);
+            setBusy(false);
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setError('Поиск не загрузился. Измени запрос и попробуй снова.');
+            setBusy(false);
+          }
+        });
+    }, 180);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [query, kind]);
+  const due = dueTerms(deck, new Date(clock));
+  const today = new Date(clock).toLocaleDateString();
+  const introduced = Object.values(deck.introduced).filter(
+    (stamp) => new Date(stamp).toLocaleDateString() === today,
+  ).length;
+  const next = due[0] ?? (introduced < 10 ? terms.find((t) => !deck.cards[t.id]) : undefined);
+  useEffect(() => setRevealed(false), [next?.id]);
+  const save = (value: Deck) => {
+    try {
+      const previous = localStorage.getItem(REVIEW_KEY);
+      if (previous) localStorage.setItem(REVIEW_KEY + '.before-change', previous);
+      localStorage.setItem(REVIEW_KEY, JSON.stringify(value));
+      setNotice('Повторения сохранены на этом устройстве.');
+    } catch {
+      setNotice('Браузер не сохранил данные. Скачай JSON перед закрытием.');
+    }
+    setDeck(value);
+    setClock(Date.now());
+    setRevealed(false);
+  };
+  return (
+    <section className="learning-tools">
+      <button className="atlas-inline-link" onClick={onBack}>
+        ← К обучению
+      </button>
+      <span className="atlas-eyebrow">DEVOPS QUEST / ИНСТРУМЕНТЫ ОБУЧЕНИЯ</span>
+      <h1>Найти. Вспомнить. Применить.</h1>
+      <p>
+        Материалы курса и английский для инженерной работы. Прогресс курса сохраняется отдельно.
+      </p>
+      <div className="week-switch" aria-label="Инструменты">
+        <button aria-pressed={tab === 'search'} onClick={() => setTab('search')}>
+          Поиск по материалам
+        </button>
+        <button aria-pressed={tab === 'review'} onClick={() => setTab('review')}>
+          Повторить английский
+        </button>
+      </div>
+      {tab === 'search' ? (
+        <>
+          <label className="week-field">
+            Что хочешь разобрать?
+            <input
+              type="search"
+              value={query}
+              maxLength={150}
+              placeholder="Например: readiness, Terraform, процесс"
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSelected(null);
+              }}
+            />
+          </label>
+          <label>
+            Раздел{' '}
+            <select value={kind} onChange={(e) => setKind(e.target.value)}>
+              <option value="all">Все материалы</option>
+              <option value="lesson">90 уроков</option>
+              <option value="question">Вопросы интервью</option>
+              <option value="word">Английские термины</option>
+            </select>
+          </label>
+          {!query && (
+            <p>
+              Ищи на русском или английском. В индексе 90 уроков, 146 вопросов и 273 термина. Поиск
+              локальный, без отправки запросов на сервер.
+            </p>
+          )}
+          <p role="status">
+            {busy
+              ? 'Ищем…'
+              : query
+                ? `Найдено: ${results.count}. Показано: ${results.items.length}.`
+                : ''}
+          </p>
+          {error && <p role="alert">{error}</p>}
+          <div className="learning-results">
+            {!busy &&
+              results.items.map((r) => (
+                <button
+                  key={r.id}
+                  onClick={() => (r.kind === 'lesson' ? onLesson(r.day) : setSelected(r))}
+                >
+                  <small>
+                    {labels[r.kind]} {r.kind === 'lesson' ? `· День ${r.day}` : `· ${r.id}`}
+                  </small>
+                  <strong>{r.title}</strong>
+                  <span>{r.body.slice(0, 160)}…</span>
+                </button>
+              ))}
+          </div>
+          {selected && (
+            <article ref={answer} className="learning-answer" aria-label="Выбранный материал">
+              <button className="atlas-inline-link" onClick={() => setSelected(null)}>
+                Закрыть разбор
+              </button>
+              <h2>{selected.title}</h2>
+              <p>{selected.body}</p>
+              <h3>{selected.kind === 'word' ? 'Значение' : 'Пример ответа'}</h3>
+              <p>{selected.answer}</p>
+              <p>{selected.translation}</p>
+              <p>{selected.logic}</p>
+              {selected.kind === 'question' && (
+                <p>
+                  Для полной тренировки вопроса открой его номер в библиотеке → Практика. Свободный
+                  ответ оценивается по критериям, а не автоматически.
+                </p>
+              )}
+            </article>
+          )}
+        </>
+      ) : (
+        <>
+          <h2>Сначала вспомни своими словами</h2>
+          <p>
+            Прочитай термин вслух, объясни его значение и составь рабочую фразу. Затем открой ответ.
+            FSRS рассчитывает срок повторения по твоей оценке воспоминания; это не проверка
+            технического навыка.
+          </p>
+          <p>
+            К повторению сейчас: <strong>{due.length}</strong> · Изучается:{' '}
+            {Object.keys(deck.cards).length} / {terms.length} · До 10 новых слов в день.
+          </p>
+          {ready && next ? (
+            <article className="learning-flashcard" key={next.id}>
+              <small>{deck.cards[next.id] ? 'ПОВТОРЕНИЕ' : 'НОВОЕ СЛОВО'}</small>
+              <h2>{next.title}</h2>
+              <Speak text={next.title} />
+              {!revealed ? (
+                <button className="atlas-button" onClick={() => setRevealed(true)}>
+                  Показать значение и пример
+                </button>
+              ) : (
+                <>
+                  <h3>{next.answer}</h3>
+                  <p>{next.logic}</p>
+                  {next.translation && <p>{next.translation}</p>}
+                  <fieldset>
+                    <legend>Насколько уверенно вспомнил до показа ответа?</legend>
+                    <div className="week-switch">
+                      {(['Не вспомнил', 'С трудом', 'Вспомнил', 'Легко'] as const).map(
+                        (label, i) => (
+                          <button
+                            key={label}
+                            onClick={() => {
+                              setUndo(deck);
+                              save(rateTerm(deck, next.id, (i + 1) as Grade));
+                            }}
+                          >
+                            {label}
+                          </button>
+                        ),
+                      )}
+                    </div>
+                  </fieldset>
+                </>
+              )}
+            </article>
+          ) : (
+            <p role="status">
+              На сейчас всё. Следующий срок появится автоматически. Можно вернуться к уроку или
+              найти нужный термин через поиск.
+            </p>
+          )}
+          {undo && (
+            <button
+              onClick={() => {
+                save(undo);
+                setUndo(null);
+              }}
+            >
+              Отменить последнюю оценку
+            </button>
+          )}
+          <details>
+            <summary>Как работает расписание?</summary>
+            <p>
+              Не вспомнил — короткий возврат к слову. Более уверенное воспоминание влияет на
+              следующий интервал. Термины из уроков объединены без повторения одинакового
+              английского написания. Оценка честно описывает попытку до открытия ответа.
+            </p>
+            <ul>
+              {Object.entries(deck.cards)
+                .slice(-10)
+                .map(([id, c]) => (
+                  <li key={id}>
+                    {terms.find((t) => t.id === id)?.title}: {c.due.toLocaleString('ru-RU')}
+                  </li>
+                ))}
+            </ul>
+          </details>
+          <div className="week-switch">
+            <button
+              onClick={() =>
+                downloadFile(
+                  'devops-quest-english-fsrs.json',
+                  JSON.stringify(deck, null, 2),
+                  'application/json',
+                )
+              }
+            >
+              Скачать повторения JSON
+            </button>
+            <button onClick={() => input.current?.click()}>Восстановить повторения</button>
+          </div>
+          <input
+            ref={input}
+            hidden
+            type="file"
+            accept=".json,application/json"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file) return;
+              try {
+                if (file.size > 1000000) throw new Error('Слишком большой файл.');
+                setPending(parseDeck(await file.text()));
+              } catch {
+                setNotice('Файл не принят. Текущий прогресс не изменён.');
+              }
+            }}
+          />
+          {pending && (
+            <div role="alert">
+              <p>
+                Заменить только английские повторения? В файле карточек:{' '}
+                {Object.keys(pending.cards).length}. Курс и библиотека не изменятся. Текущую версию
+                можно скачать перед заменой.
+              </p>
+              <button
+                onClick={() => {
+                  setUndo(deck);
+                  save(pending);
+                  setPending(null);
+                }}
+              >
+                Заменить повторения
+              </button>
+              <button onClick={() => setPending(null)}>Отмена</button>
+            </div>
+          )}
+        </>
+      )}
+      {notice && <p role="status">{notice}</p>}
+    </section>
+  );
+}
