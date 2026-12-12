@@ -158,16 +158,14 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
         <button
           className="atlas-brand"
           onClick={() => navigate('today')}
-          aria-label="DevOps Quest — на главную"
+          aria-label="DevOps Practice — на главную"
         >
           <span className="atlas-brand-mark">
-            <Icon name="network" size={26} />
+            <img src="/brand/mark.svg" alt="" width={38} height={38} />
           </span>
           <span>
-            devops
-            <span className="atlas-brand-second">
-              quest<span className="atlas-brand-dot">.</span>
-            </span>
+            DevOps
+            <span className="atlas-brand-second">Practice</span>
           </span>
         </button>
         <div className="atlas-sidebar-caption">УЧИТЬСЯ. ДЕЛАТЬ. ОБЪЯСНЯТЬ.</div>
@@ -272,7 +270,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
               {weekOpen
                 ? 'DEVOPS · 90 ЗАНЯТИЙ'
                 : state.view === 'today'
-                  ? 'DEVOPS QUEST'
+                  ? 'DEVOPS PRACTICE'
                   : 'СЕТЕВОЙ ПРАКТИКУМ'}
             </span>
             <span className="atlas-topbar-dot">/</span>
@@ -302,7 +300,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
               <Icon name={state.motion ? 'spark' : 'stop'} size={18} />
             </button>
             <span className="atlas-avatar" aria-label="Личный практикум">
-              DQ
+              DP
             </span>
           </div>
         </header>
@@ -394,7 +392,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
               </>
             )}
           </div>
-          <span>DevOps Quest · живой учебник</span>
+          <span>DevOps Practice · живой учебник</span>
           <span>
             90 занятий DevOps + сетевой практикум · модели и реальные задания обозначены отдельно
           </span>

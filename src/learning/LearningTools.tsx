@@ -118,7 +118,7 @@ export function LearningTools({
       <button className="atlas-inline-link" onClick={onBack}>
         ← К обучению
       </button>
-      <span className="atlas-eyebrow">DEVOPS QUEST / ИНСТРУМЕНТЫ ОБУЧЕНИЯ</span>
+      <span className="atlas-eyebrow">DEVOPS PRACTICE / ИНСТРУМЕНТЫ ОБУЧЕНИЯ</span>
       <h1>{tab === 'review' ? 'Повторить английский' : 'Найти учебный материал'}</h1>
       <p>
         {tab === 'review'

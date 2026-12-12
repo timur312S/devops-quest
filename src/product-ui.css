@@ -458,3 +458,40 @@
   flex-wrap: wrap;
   font-size: 13px;
 }
+/* DevOps Practice identity: deliberately independent from saved progress keys. */
+.atlas .atlas-brand-mark {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: #18181b;
+}
+.atlas .atlas-brand-mark img {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+.atlas .atlas-brand {
+  font-size: 21px;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+}
+.atlas .atlas-brand-second {
+  letter-spacing: -0.04em;
+}
+@media (max-width: 700px) {
+  .atlas .atlas-brand {
+    font-size: 18px;
+    gap: 7px;
+  }
+  .atlas .atlas-brand-mark img {
+    width: 31px;
+    height: 31px;
+  }
+  .atlas .atlas-brand-second {
+    display: block;
+    margin-left: 0;
+  }
+  .atlas .atlas-library-link {
+    font-size: 10px;
+  }
+}

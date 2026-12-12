@@ -24,7 +24,7 @@ export function ModelTerminal({ history }: { history: { command: string; output:
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(host.current);
-    term.writeln('DEVOPS QUEST / МОДЕЛЬ · команды вводятся в поле ниже');
+    term.writeln('DEVOPS PRACTICE / МОДЕЛЬ · команды вводятся в поле ниже');
     if (!history.length) term.writeln('Начни с help или выбери команду исследования.');
     for (const line of history) {
       term.writeln(`learner@model $ ${line.command}`);

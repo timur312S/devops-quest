@@ -1,4 +1,4 @@
-# DevOps Quest
+# DevOps Practice
 
 [![Checks](https://github.com/timur312S/devops-quest/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/timur312S/devops-quest/actions/workflows/ci.yml)
 

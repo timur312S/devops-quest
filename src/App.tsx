@@ -207,13 +207,13 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
         <button
           className="brand"
           onClick={() => setView('today')}
-          aria-label="DevOps Quest — Сегодня"
+          aria-label="DevOps Practice — Сегодня"
         >
           <img src="/icon.svg" alt="" />
           <span>
             DevOps
             <br />
-            Quest<span className="brand-dot">.</span>
+            Practice
           </span>
         </button>
         <div className="sidebar-caption">ПРАКТИКА, КОТОРАЯ ОСТАЁТСЯ</div>
@@ -287,7 +287,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
               aria-label="Настройки и прогресс"
               onClick={() => setView('progress')}
             >
-              DQ
+              DP
             </button>
           </div>
         </header>
@@ -1005,7 +1005,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
           </>
         )}
         <footer className="footer">
-          <span>DevOps Quest · библиотека практики</span>
+          <span>DevOps Practice · библиотека практики</span>
           <span>Основы → Middle · русский + English B1–B2</span>
         </footer>
       </main>
@@ -1207,7 +1207,7 @@ function About() {
     <div className="prose">
       <h2>Инструмент для осмысленной практики</h2>
       <p>
-        DevOps Quest соединяет основу, вопросы Middle, английский и диагностику. Материалы
+        DevOps Practice соединяет основу, вопросы Middle, английский и диагностику. Материалы
         происходят из редакции 3.0 книги «Как пройти DevOps-интервью»; базовые карточки и словарь
         добавлены для постепенного обучения.
       </p>

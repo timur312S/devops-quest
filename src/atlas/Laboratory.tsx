@@ -243,7 +243,7 @@ export function Laboratory({ state, update, navigate }: Shared) {
                   >
                     {lab.history.length === 0 ? (
                       <div className="atlas-terminal-intro">
-                        <span>DEVOPS QUEST / TRAINING SHELL</span>
+                        <span>DEVOPS PRACTICE / TRAINING SHELL</span>
                         <p>
                           Начни с наблюдения.
                           <br />

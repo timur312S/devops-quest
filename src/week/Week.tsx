@@ -238,7 +238,7 @@ export function Week({
         <span>{saved ? 'Сохранено в этом браузере' : 'Сохранение недоступно'}</span>
       </div>
       <header className="week-heading">
-        <span className="atlas-eyebrow">DEVOPS QUEST / УЧЕБНЫЙ МАРШРУТ</span>
+        <span className="atlas-eyebrow">DEVOPS PRACTICE / УЧЕБНЫЙ МАРШРУТ</span>
         <h2>Практика понимания.</h2>
         <p>90 занятий: объяснение, практика и английский. Проходи в своём темпе.</p>
       </header>
