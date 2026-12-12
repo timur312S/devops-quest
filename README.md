@@ -30,6 +30,10 @@ http://127.0.0.1:8080/. Progress stays in this browser; export JSON before movin
 - Original SVG system diagrams and an interactive lesson/lab/interview practicum.
 - Real local HTTP/proxy, Git/Bash/Python/SQLite and recovery capstone exercises.
 - Docker, Terraform static-hosting sources and credential-free CI checks.
+- One versioned backup for all four progress sections, import preview and persistent undo.
+- Partial RU/EN interface localization and an English pilot for day 1; the remaining
+  lessons and several tools/diagrams are still Russian. Both languages share progress.
+- A final capstone assessment and a downloadable three-role interview practice guide.
 
 ## Practice honestly
 
@@ -41,6 +45,14 @@ the README in each practice directory before running commands.
 Course progress includes self-reported practice and a learner-written answer.
 There is no automatic AI grading of free speech, no three-year experience
 claim, and no guaranteed Middle readiness or job outcome.
+
+## Editing course content
+
+The ten files in `src/week/chapters` are the authored Russian source. Build runs
+`scripts/sync-course-content.mjs` to update the aggregate and answer index before
+building search. `scripts/author-complete-course.py` is a historical bootstrap
+script and would replace later editorial improvements; do not use it for normal
+content edits. Pilot translations live separately in `src/week/chapters-en`.
 
 ## Engineering checks
 

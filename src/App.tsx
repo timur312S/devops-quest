@@ -31,7 +31,14 @@ import { Empty, Modal, Pill, Speak } from './ui';
 import { Session } from './Session';
 import { CourseRoute, CourseLesson, lessons } from './Course';
 import { Grammar } from './Grammar';
-import { loadProgress, RECOVERY_KEY } from './storage';
+import {
+  loadProgress,
+  RECOVERY_KEY,
+  replaceProgress,
+  undoProgressImport,
+  BEFORE_IMPORT_KEY,
+  ProgressImportError,
+} from './storage';
 import { CaseExercise, CodeExercise, MockInterview } from './Practice';
 type View = 'today' | 'route' | 'practice' | 'english' | 'interview' | 'progress';
 const nav: { id: View; label: string; icon: string }[] = [
@@ -72,7 +79,15 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
     [englishTab, setEnglishTab] = useState('words');
   const importRef = useRef<HTMLInputElement>(null),
     headingRef = useRef<HTMLHeadingElement>(null);
+  const [importBlocked, setImportBlocked] = useState('');
   const today = dayKey();
+  const [canUndoImport, setCanUndoImport] = useState(() => {
+    try {
+      return !!localStorage.getItem(BEFORE_IMPORT_KEY);
+    } catch {
+      return false;
+    }
+  });
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
@@ -151,12 +166,26 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
       const next = parseProgress(await file.text());
       if (!window.confirm('Импорт заменит текущий прогресс на этом устройстве. Продолжить?'))
         return;
-      setProgress(next);
-      setNotice('Прогресс восстановлен.');
+      setProgress(replaceProgress(localStorage, progress, next));
+      setCanUndoImport(true);
+      setNotice('Прогресс восстановлен. Предыдущую запись можно вернуть в разделе «Прогресс».');
     } catch (e) {
+      if (e instanceof ProgressImportError) setImportBlocked(e.message);
       setNotice(e instanceof Error ? e.message : 'Не удалось прочитать файл.');
     } finally {
       if (importRef.current) importRef.current.value = '';
+    }
+  }
+  function undoImport() {
+    try {
+      setProgress(undoProgressImport(localStorage));
+      setCanUndoImport(false);
+      setNotice('Запись до импорта восстановлена.');
+    } catch (error) {
+      if (error instanceof ProgressImportError) setImportBlocked(error.message);
+      setNotice(
+        error instanceof Error ? error.message : 'Не удалось восстановить резервную запись.',
+      );
     }
   }
   const techIds = questions.map((q) => q.id),
@@ -198,6 +227,19 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
       (filter === 'all' || filter === w.category) &&
       `${w.term} ${w.ru}`.toLowerCase().includes(query.toLowerCase()),
   );
+  if (importBlocked)
+    return (
+      <main className="workspace-load-error" role="alert">
+        <h1>Не удалось безопасно восстановить данные</h1>
+        <p>{importBlocked}</p>
+        <button className="button" onClick={exportProgress}>
+          Скачать прежний прогресс из памяти
+        </button>
+        <button className="button secondary" onClick={() => window.location.reload()}>
+          Перезагрузить приложение
+        </button>
+      </main>
+    );
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main">
@@ -971,6 +1013,11 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                 </p>
               </div>
               <div className="backup-actions">
+                {canUndoImport && (
+                  <button className="button secondary" onClick={undoImport}>
+                    Отменить последний импорт
+                  </button>
+                )}
                 {hasRecovery && (
                   <button className="button secondary" onClick={downloadRecovery}>
                     Исходная запись

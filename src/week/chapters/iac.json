@@ -168,7 +168,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Let me separate the desired configuration from the current state. — Давайте разделю желаемую конфигурацию и текущее состояние. Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://developer.hashicorp.com/terraform/language/state/purpose",
       "https://developer.hashicorp.com/terraform/language/backend/s3",
@@ -350,7 +350,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "This input is required because the module needs… — Этот входной параметр обязателен, потому что модулю нужен… Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://developer.hashicorp.com/terraform/language/state/purpose",
       "https://developer.hashicorp.com/terraform/language/backend/s3",
@@ -532,7 +532,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Before applying this plan, I would review… — Перед применением этого плана я проверил бы… Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://developer.hashicorp.com/terraform/language/state/purpose",
       "https://developer.hashicorp.com/terraform/language/backend/s3",
@@ -548,48 +548,57 @@
   {
     "day": 58,
     "title": "State, backend и locking",
-    "lead": "Объяснить связь ресурса со state и совместную работу. Разберём механизм, конкретное условие и способ проверки.",
-    "goal": "Объяснить связь ресурса со state и совместную работу",
-    "prerequisite": "Предыдущие дни программы, особенно день 57. Для модели достаточно Node.js или браузера.",
+    "lead": "Разделить state, backend и lock; по наблюдениям определить, когда ждать чужую операцию, а когда исследовать оставшуюся блокировку.",
+    "goal": "Объяснить границы state locking и составить безопасный план диагностики конкурирующих Terraform-операций",
+    "prerequisite": "Дни 55–57: configuration, plan и apply. Модель: браузер или Node.js 24–26. Облачный аккаунт и запуск Terraform для этого занятия не требуются.",
     "minutes": "60–90 минут с практикой и английским",
     "sections": [
       {
-        "title": "backend locking",
+        "title": "State — связь адреса в коде с реальным объектом",
         "body": [
-          "Locking координирует поддерживаемые конкурирующие операции над одним state.",
-          "Backend задаёт хранение и механизм координации согласно своей конфигурации. S3 backend native lock нужно включать и проверять; он не запрещает console drift. Разные state keys не должны одновременно владеть одним remote object. Force-unlock без выяснения живого run может повредить координацию."
+          "Configuration описывает желаемые ресурсы. State — служебные данные Terraform: они связывают адрес ресурса в конфигурации с объектом провайдера и сохраняют нужные метаданные. Поэтому наличие bucket в AWS и наличие записи о нём в state — разные факты. Потеря state не удаляет bucket автоматически, но лишает Terraform прежней связи с ним.",
+          "Backend — способ хранения state и выполнения связанных операций. Он отвечает на вопрос «где и как хранится состояние», а не «какие ресурсы создаёт приложение». Изменение backend, изменение infrastructure и восстановление пользовательской базы — три отдельные задачи. Не публикуй state: в нём могут находиться чувствительные атрибуты."
         ]
       },
       {
-        "title": "Механизм и место в системе",
+        "title": "Что именно защищает lock",
         "body": [
-          "Lock запрещает поддерживаемые конкурирующие операции с одним state в рамках backend-процедуры. Он не запрещает человеку менять облако в console и не координирует автоматически два разных states с общими ресурсами.",
-          "State содержит важные атрибуты и может содержать секреты. Это не backup пользовательских данных. Remote backend хранит state вне рабочей машины; locking, если backend поддерживает и включает его, ограничивает конфликтующих писателей. Git review, backend-доступ и рабочая identity — отдельные уровни контроля."
+          "Lock — блокировка от конфликтующих операций с одним state, если используемый backend поддерживает и включает этот механизм. Сначала операция получает lock, затем работает с состоянием и освобождает блокировку. Второй писатель должен ждать или завершиться ошибкой получения lock. Иначе оба могли бы принять решения по разным версиям одних служебных данных.",
+          "S3 backend хранит state по bucket/key; workspace также может менять путь. В актуальной документации use_lockfile = true включает S3 lockfile, по умолчанию эта опция false. Для самого state и файла .tflock нужны соответствующие права. DynamoDB-based locking отмечен deprecated. Это версионные особенности backend: проверяй документацию и terraform version своей команды, а не переноси настройку из старого примера вслепую.",
+          "Lock одного state не запрещает ручное изменение ресурса в AWS Console. Два разных state тоже могут получить каждый свой lock и при этом ошибочно управлять одним bucket. Следовательно, защита от параллельной записи state и единственный владелец реального объекта решают разные проблемы."
         ]
       },
       {
-        "title": "Разбираем наблюдения и доказательства",
+        "title": "Разберём диагностику: второй plan не получает lock",
         "body": [
-          "Не снимай живой lock и обеспечь единственного владельца remote object.",
-          "Подтверждены backend/key, живой владелец run и граница ownership. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+          "Учебное наблюдение: pipeline A ещё выполняет apply. Pipeline B сообщает Error acquiring the state lock. В диагностических данных совпадают backend bucket, фактический state key и workspace. Гипотеза: B встретил нормальную блокировку действующей операции, а не неисправность инфраструктуры. Подтверждение ищем в статусе и журнале A, а не только в возрасте lock.",
+          "Действие: не обходить блокировку и не расширять IAM права наугад. Дождаться штатного завершения A, проверить его результат и выполнить новый plan для актуального состояния. Если B по-прежнему не получает lock, заново исследовать владельца и исходную операцию. В реальной системе force-unlock рассматривают для собственного оставшегося lock после сбоя автоматического освобождения, когда подтверждено отсутствие действующего писателя. Знание lock ID само по себе не доказывает безопасность.",
+          "Теперь другое наблюдение: root configuration A и B используют разные keys, но оба содержат привязку к одному remote bucket. Это конфликт ownership. Нельзя просто удалить bucket или вслепую править state. Сначала остановить конкурирующие изменения, определить единственный источник управления и отдельно подготовить проверяемый перенос привязки. Учебный JSON ниже фиксирует решение, но не выполняет этот перенос."
+        ]
+      },
+      {
+        "title": "Что проверить в реальной системе",
+        "body": [
+          "Сохрани пять фактов: используемая версия Terraform; backend и фактический путь state; workspace; владелец и состояние операции; каким root configuration управляется спорный ресурс. Секретные значения state в отчёт не копируй. Ожидаемое доказательство — согласованный владелец, штатно завершившаяся операция и новый plan, а не исчезновение одной ошибки.",
+          "Проверка понимания: объясни, почему два независимых locks не гарантируют единственного владельца bucket и почему state backup не восстанавливает записи приложения. Если проверял только модель, так и напиши: «Решение модели проверено; реальный backend и AWS не проверялись»."
         ]
       }
     ],
     "diagram": {
       "nodes": [
-        "Исходное наблюдение",
-        "backend locking",
-        "Ограниченное изменение",
-        "Проверяемый результат"
+        "Операция Terraform",
+        "Backend и путь state",
+        "Блокировка этого state",
+        "Запись состояния"
       ],
       "labels": [
-        "построить гипотезу",
-        "выбрать действие",
-        "повторить проверку"
+        "выбирает область",
+        "получает при поддержке",
+        "разрешает одному писателю"
       ],
-      "caption": "Рисунок дня 58: логика диагностики, не физическая топология. Не снимай живой lock и обеспечь единственного владельца remote object. Границы локальной модели и реального runtime различаются."
+      "caption": "Схема ответственности, не физический трафик: операция выбирает backend и фактический путь state, получает поддерживаемую блокировку и затем может записывать состояние. Другая операция над тем же state ждёт. У отдельного state своя область координации: она не предотвращает двойное управление одним remote object."
     },
-    "example": "Учебный сценарий: {\"lockOwnerActive\": true, \"decision\": \"force_unlock\", \"sameRemoteInTwoStates\": true}. Не снимай живой lock и обеспечь единственного владельца remote object. Проверять в реальной системе: Подтверждены backend/key, живой владелец run и граница ownership.",
+    "example": "Учебный разбор: A активно выполняет apply; B получает ошибку lock для того же state. Правильный первый шаг — подтвердить A по журналу, дождаться завершения и построить свежий plan. Затем выясняется, что ещё один state управляет тем же bucket: ожидание первого lock не устраняет этот второй конфликт. В модели это отражено полями lockOwnerActive, decision и sameRemoteInTwoStates; их изменение не является реальным Terraform run.",
     "commands": [
       {
         "code": "node practice/cases/cli.mjs create 58",
@@ -606,12 +615,14 @@
         "verify": "Подтверждены backend/key, живой владелец run и граница ownership. Внешняя среда этим checker не подтверждается."
       }
     ],
-    "task": "Исследуй сценарий дня 58 в редакторе ниже или создай его CLI-командой. Цель: Объяснить связь ресурса со state и совместную работу. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
-    "variant": "Dва state используют разные keys, но один bucket. Решает ли locking каждого этот конфликт?",
-    "solution": "В локальной модели необходимые изменения: {\"decision\": \"wait_and_investigate\", \"sameRemoteInTwoStates\": false}. Не снимай живой lock и обеспечь единственного владельца remote object. Новое условие: Нет: отдельные locks не координируют управление общим объектом между states.",
+    "task": "Сначала без образца запиши гипотезу и минимум два наблюдения для её проверки. Реши модель дня 58 через редактор или CLI, не меняя исходное наблюдение lockOwnerActive. Отдельно составь диагностическую записку: версия/backend/key/workspace → кто держит lock → что сделать до повторного plan → что не доказывает lock. Для конфликта двух state укажи, какое организационное и техническое решение потребуется, не выполняя удаление ресурса. Внешний runtime здесь не запускается.",
+    "variant": "Новый случай: pipeline A помечен failed, но статус дочернего процесса неизвестен. Lock существует уже час. Какие данные ты запросишь до любого unlock? Затем уточни: два state лежат в одном S3 bucket, но управляют совершенно разными ресурсами. Доказывает ли сам общий backend bucket конфликт ownership?",
+    "solution": "Модель: decision = wait_and_investigate, sameRemoteInTwoStates = false; lockOwnerActive сохраняется true. Это целевое решение модели, а не выполненная миграция state. В новом случае возраст блокировки и failed у pipeline не исключают живого процесса: нужны статус фактической операции, владелец, backend/key/workspace и подтверждение завершения. Собственный оставшийся lock после сбоя освобождения исследуют отдельно. Общий bucket хранения разных state допустим; ошибка — двойное управление одним remote object, а не сам факт общего хранилища.",
     "errors": [
-      "Снимать чужой lock сразу после ошибки. Возможно, apply ещё выполняется.",
-      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+      "Принять возраст lock за доказательство, что писатель мёртв. Уточни владельца и фактическую операцию.",
+      "Путать S3 bucket для хранения state с bucket, которым управляет конфигурация. Назови назначение каждого объекта.",
+      "Считать force-unlock исправлением облачного ресурса: команда снимает блокировку, а не проверяет желаемую инфраструктуру.",
+      "Назвать PASS JSON-модели успешным AWS apply. Отдельно перечисли выполненные и невыполненные проверки."
     ],
     "questions": [
       {
@@ -679,6 +690,10 @@
         [
           "Can console changes bypass the lock?",
           "Могут console-изменения обойти lock?"
+        ],
+        [
+          "What would you check before considering force-unlock?",
+          "Что ты проверил бы, прежде чем рассматривать force-unlock?"
         ]
       ]
     },
@@ -714,17 +729,12 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Who owns this operation, and is it still running? — Кто отвечает за эту операцию и выполняется ли она ещё? Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/state/locking",
       "https://developer.hashicorp.com/terraform/language/backend/s3",
-      "https://developer.hashicorp.com/terraform/cli/commands/plan",
-      "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
-      "https://developer.hashicorp.com/terraform/language/modules",
-      "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
-      "https://developer.hashicorp.com/terraform/tutorials",
-      "https://developer.hashicorp.com/terraform/language/state",
-      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+      "https://developer.hashicorp.com/terraform/cli/commands/force-unlock"
     ]
   },
   {
@@ -896,7 +906,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would keep these environments separate to reduce… — Я разделил бы эти окружения, чтобы уменьшить… Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://developer.hashicorp.com/terraform/language/state/purpose",
       "https://developer.hashicorp.com/terraform/language/backend/s3",
@@ -1078,7 +1088,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The resource exists, but we still need to confirm its owner. — Ресурс существует, но ещё нужно подтвердить, кто им управляет. Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://developer.hashicorp.com/terraform/language/state/purpose",
       "https://developer.hashicorp.com/terraform/language/backend/s3",
@@ -1260,7 +1270,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "What evidence would confirm that recovery worked? — Какие данные подтвердят, что восстановление удалось? Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
@@ -1444,7 +1454,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Could you clarify which hosts this playbook should target? — Уточните, для каких хостов предназначен этот playbook? Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -1625,7 +1635,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would avoid storing this secret in the repository. — Я бы не хранил этот секрет в репозитории. Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
       "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
@@ -1812,7 +1822,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The change passed these checks; this part remains unverified. — Изменение прошло эти проверки; эта часть пока не проверена. Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",

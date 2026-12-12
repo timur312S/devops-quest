@@ -168,7 +168,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Does this pipeline build an artifact, deploy it, or do both? — Этот pipeline собирает артефакт, развёртывает его или делает и то и другое? Уточни границы этапов.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -351,7 +351,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which event starts this workflow, and which runner executes the job? — Какое событие запускает этот workflow и какой runner выполняет job? Раздели причину запуска и исполнителя.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -534,7 +534,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "A cache hit saves time, but I would still run the required checks. — Попадание в cache экономит время, но я всё равно выполнил бы обязательные проверки. Не называй cache доказательством качества артефакта.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -717,7 +717,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which repository and branch are allowed to assume this role? — Какому репозиторию и какой ветке разрешено использовать эту роль? Уточни trust policy, а не только permissions policy.",
     "sources": [
       "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
       "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
@@ -903,7 +903,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The image was pushed; we still need to confirm that the deployment uses it. — Образ опубликован; ещё нужно подтвердить, что deployment использует именно его. Не объявляй успешный push успешным развёртыванием.",
     "sources": [
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
@@ -1088,7 +1088,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would promote the same tested artifact and keep environment settings separate. — Я продвинул бы тот же проверенный артефакт, сохранив настройки окружений отдельно. Назови, что остаётся тем же, а что меняется между средами.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -1271,7 +1271,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "What would trigger a rollback, and how would we verify recovery? — Что послужит причиной rollback и как мы проверим восстановление? Уточни критерий до начала выпуска.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -1454,7 +1454,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The pipeline finished successfully; now I would test the user-facing route. — Pipeline завершился успешно; теперь я проверил бы путь, которым пользуется пользователь. Отдели результат автоматизации от поведения приложения.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",

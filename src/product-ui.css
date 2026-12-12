@@ -495,3 +495,110 @@
     font-size: 10px;
   }
 }
+/* Workspace tools stay outside lazy content so backups remain reachable on failure. */
+.workspace-utilities {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 10px clamp(16px, 4vw, 64px);
+  border-bottom: 1px solid #e4e4e7;
+  background: #fff;
+  color: #18181b;
+  font-size: 13px;
+}
+.workspace-utilities button,
+.workspace-utilities select {
+  font: inherit;
+}
+.workspace-atlas[hidden] {
+  display: none !important;
+}
+.workspace-load-error {
+  max-width: 65ch;
+  margin: 48px auto;
+  padding: 24px;
+}
+.workspace-load-error h1 {
+  font-size: 28px;
+}
+@media (max-width: 700px) {
+  .workspace-utilities {
+    justify-content: flex-start;
+    gap: 8px 16px;
+  }
+}
+.language-switch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.language-switch [role='group'] {
+  display: flex;
+  gap: 4px;
+}
+.language-switch button,
+.backup-open {
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  padding: 6px 10px;
+  background: white;
+  color: #18181b;
+  cursor: pointer;
+}
+.language-switch button[aria-pressed='true'] {
+  color: white;
+  background: #18181b;
+  border-color: #18181b;
+}
+.language-switch p {
+  margin: 0;
+  color: #626268;
+  font-size: 12px;
+  max-width: 54ch;
+}
+.week-content-language {
+  font-size: 13px !important;
+  color: #626268;
+}
+.modal.all-backup-dialog {
+  margin: auto;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: none;
+  line-height: 1.65;
+}
+.all-backup-dialog .modal-top {
+  position: static;
+  padding: 0 0 16px;
+  background: white;
+  backdrop-filter: none;
+}
+.all-backup-dialog h2 {
+  font-size: 24px;
+  margin: 0;
+}
+.all-backup-dialog p {
+  margin: 16px 0;
+}
+.all-backup-dialog button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  background: white;
+  color: #18181b;
+  cursor: pointer;
+}
+.all-backup-dialog button:hover {
+  background: #f4f4f5;
+}
+.all-backup-dialog button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.all-backup-dialog section > button {
+  margin: 8px 8px 0 0;
+}

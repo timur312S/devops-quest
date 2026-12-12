@@ -1,0 +1,184 @@
+[
+  {
+    "day": 1,
+    "title": "The operating system and the application",
+    "lead": "Before you fix a server, you need to know which environment you are using and what is actually running.",
+    "goal": "Tell the difference between a computer, kernel, operating system, program, process and file. Explain why opening Terminal on a Mac does not mean you are using Linux.",
+    "prerequisite": "You only need a computer and a willingness to observe. Read each command first, then run it in the environment stated in the lesson.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "Who does the work",
+        "body": [
+          "A computer provides a central processing unit (CPU), random-access memory (RAM) and storage devices. The CPU runs instructions. Memory holds data used by running programs. Storage keeps files between runs. A cloud virtual machine also receives computing resources, but a virtualization layer manages them.",
+          "An operating system (OS) manages these resources and gives programs common ways to open a file, create a process and send data over a network. The kernel is the central part of the OS that works with processes, memory and devices. Linux is a kernel. Ubuntu is a distribution: the kernel plus utilities, libraries and rules for organizing the system. The OS is not one large application program."
+        ]
+      },
+      {
+        "title": "A file is not a process",
+        "body": [
+          "A program is a set of instructions, usually saved in a file. A process is one running instance of a program. You can run the same file more than once. This creates different processes, each with its own process identifier (PID). Deleting a configuration file does not stop a process. Changing a file does not guarantee that a process has read the new version.",
+          "A file is named data in a file system. It may contain source code, configuration, logs or an image. Configuration sets parameters. A log records events while a program runs. Networks connect processes, often on different machines. In the next lessons, we will check a file on disk separately from the state of a running program."
+        ]
+      },
+      {
+        "title": "Mac, Linux and containers",
+        "body": [
+          "Terminal is an application with a text interface. A shell is a command interpreter, such as zsh or Bash. When you type a command on a Mac, you usually work with macOS, not Linux. The command uname -s shows Darwin on a Mac and Linux inside a Linux container. The shell name and the kernel name answer different questions.",
+          "A container isolates processes and their view of files and networks. It uses the Linux host kernel. Docker Desktop on a Mac runs a Linux environment in a virtual machine. Inside a container, /etc/os-release may show Ubuntu. This describes the user-space environment; it does not prove that the container has its own kernel. Having the Docker command-line interface (CLI) installed and having a running container are also different states."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Shell command",
+        "Program process",
+        "System call",
+        "Kernel and resources"
+      ],
+      "labels": [
+        "start",
+        "request to the OS",
+        "execute"
+      ],
+      "caption": "This diagram shows responsibilities: the shell starts a program, and the process makes requests to the OS. These are logical relationships, not a sequence of every CPU step. Do not confuse the text of a command with an action that has already happened."
+    },
+    "example": "A training service does not respond. Saying “the server.py file exists” confirms that a file is present, but not that the program is running. First identify the environment, then find the process, and only then investigate the network. Otherwise, you might look for a Linux process in macOS Terminal and reach the wrong conclusion.",
+    "commands": [
+      {
+        "code": "uname -s",
+        "purpose": "Find the kernel name.",
+        "flags": "-s prints the kernel name.",
+        "expect": "Darwin on macOS; Linux in a Linux environment.",
+        "verify": "Compare the output before entering a container and from inside it."
+      },
+      {
+        "code": "printf \"shell process: %s\\n\" \"$$\"\nps -p \"$$\" -o pid=,comm=",
+        "purpose": "Show the PID and program name of the current shell.",
+        "flags": "$$ is the shell PID. -p selects a PID; -o chooses the output columns.",
+        "expect": "A line with the shell PID and program name. Your PID will be different.",
+        "verify": "Compare the PID from printf with the PID from ps. This output alone does not prove the state of your application."
+      },
+      {
+        "code": "cat /etc/os-release",
+        "purpose": "Read information about the Linux distribution.",
+        "flags": "cat reads the file; there are no options. Run this only in Linux, not in macOS Terminal.",
+        "expect": "The NAME and VERSION_ID fields in the prepared Ubuntu environment.",
+        "verify": "Compare this with uname: the distribution and the kernel are different pieces of information."
+      }
+    ],
+    "task": "In the lab, run uname -s, cat /etc/os-release and ps for your shell. Save the kernel name as one line in inventory.txt. In your notes, separate your observations about the host, training environment, shell, process and file. What do the commands actually confirm?",
+    "variant": "You receive a screenshot of an open server.py file, but the service is unavailable. Name two more observations you need. What can you not conclude just because the file exists?",
+    "solution": "Inside the Linux environment, run uname -s > inventory.txt. The output should be Linux. For the independent task, check whether the required process exists and what state it is in, then check its endpoint. A file on disk alone does not confirm that the program is running or working correctly.",
+    "errors": [
+      "Saying “I am in Linux” just because Terminal is open. Instead, state the actual uname output and the environment where you ran the command.",
+      "Treating a container as a complete, separate virtual machine (VM). Instead, distinguish process isolation from having a separate kernel."
+    ],
+    "questions": [
+      {
+        "prompt": "On a Mac, uname -s returns Darwin. What does this mean?",
+        "options": [
+          "The command ran in a macOS environment",
+          "Docker is broken",
+          "The wrong Git branch is selected"
+        ],
+        "answer": 0,
+        "why": "uname describes the kernel of the current environment. Installed tools do not change where the command runs."
+      },
+      {
+        "prompt": "You run the same executable file twice. What is possible?",
+        "options": [
+          "There is always one shared PID",
+          "Two processes with different PIDs",
+          "The file must split into two files"
+        ],
+        "answer": 1,
+        "why": "A process is one running instance. Both processes can use the same program file."
+      },
+      {
+        "prompt": "Which object usually records events while a program runs?",
+        "options": [
+          "Only the CPU",
+          "Configuration",
+          "A log"
+        ],
+        "answer": 2,
+        "why": "A log contains messages from a running program. Configuration sets parameters."
+      },
+      {
+        "prompt": "A file exists. What have you already proved?",
+        "options": [
+          "The application is healthy",
+          "The file was found in this file system",
+          "The application is listening on a port"
+        ],
+        "answer": 1,
+        "why": "The presence of a file does not check a process or network access."
+      },
+      {
+        "prompt": "In an Ubuntu container, uname shows Linux. Must the container have its own kernel?",
+        "options": [
+          "No: it shares the kernel of its Linux host",
+          "Yes, always",
+          "This is impossible on a Mac"
+        ],
+        "answer": 0,
+        "why": "On a Mac, Docker Desktop uses a Linux VM. Containers use the Linux kernel of that VM."
+      }
+    ],
+    "english": {
+      "en": "What is the difference between a program and a process?",
+      "ru": "Чем программа отличается от процесса?",
+      "answer": "A program is a set of instructions. A process is a running instance of a program. In my training project, I would check the process separately from the files on disk.",
+      "translation": "Программа — набор инструкций. Процесс — запущенный экземпляр программы. В учебном проекте я проверил бы процесс отдельно от файлов на диске.",
+      "logic": "The answer defines both concepts and connects them to a check. The phrase “would check” describes an approach; it does not claim past experience.",
+      "follow": [
+        [
+          "Can one program have several processes?",
+          "Может ли одна программа иметь несколько процессов?"
+        ],
+        [
+          "How would you check where a command is running?",
+          "Как бы ты проверил, где выполняется команда?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "kernel",
+        "ru": "ядро",
+        "example": "The kernel manages processes."
+      },
+      {
+        "en": "process",
+        "ru": "процесс",
+        "example": "A process is running."
+      },
+      {
+        "en": "instance",
+        "ru": "экземпляр",
+        "example": "This is one instance of the program."
+      },
+      {
+        "en": "environment",
+        "ru": "окружение",
+        "example": "I checked the environment first."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "This output is useful evidence."
+      },
+      {
+        "en": "separate",
+        "ru": "отдельный; разделять",
+        "example": "I check files and processes separately."
+      }
+    ],
+    "phrase": "I would first check… — Сначала я бы проверил… Use this for a hypothetical approach. Say “I checked” only when you actually performed the action.",
+    "sources": [
+      "https://docs.kernel.org/admin-guide/README.html",
+      "https://docs.docker.com/engine/containers/run/"
+    ]
+  }
+]

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Icon } from './Icons';
+import { useLearningActive } from './activity';
 export function Modal({
   title,
   children,
@@ -36,18 +37,31 @@ export function Modal({
   );
 }
 export function Speak({ text, label = 'Послушать' }: { text: string; label?: string }) {
+  const active = useLearningActive();
   const [speaking, setSpeaking] = useState(false);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const available = typeof window !== 'undefined' && 'speechSynthesis' in window;
   useEffect(
     () => () => {
-      if (available) window.speechSynthesis.cancel();
+      if (available && utteranceRef.current) {
+        window.speechSynthesis.cancel();
+        utteranceRef.current = null;
+      }
     },
     [available],
   );
+  useEffect(() => {
+    if (!active && available && utteranceRef.current) {
+      window.speechSynthesis.cancel();
+      utteranceRef.current = null;
+      setSpeaking(false);
+    }
+  }, [active, available]);
   function speak() {
-    if (!available) return;
+    if (!available || !active) return;
     window.speechSynthesis.cancel();
     if (speaking) {
+      utteranceRef.current = null;
       setSpeaking(false);
       return;
     }
@@ -56,8 +70,15 @@ export function Speak({ text, label = 'Послушать' }: { text: string; la
     utterance.rate = 0.86;
     const voice = window.speechSynthesis.getVoices().find((v) => v.lang === 'en-US');
     if (voice) utterance.voice = voice;
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
+    const finish = () => {
+      if (utteranceRef.current === utterance) {
+        utteranceRef.current = null;
+        setSpeaking(false);
+      }
+    };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    utteranceRef.current = utterance;
     setSpeaking(true);
     window.speechSynthesis.speak(utterance);
   }
@@ -65,7 +86,7 @@ export function Speak({ text, label = 'Послушать' }: { text: string; la
     <button
       className="text-button"
       onClick={speak}
-      disabled={!available}
+      disabled={!available || !active}
       title={available ? 'Голос браузера, English US' : 'Браузер не поддерживает озвучивание'}
     >
       <Icon name={speaking ? 'stop' : 'sound'} size={19} />
@@ -74,6 +95,10 @@ export function Speak({ text, label = 'Послушать' }: { text: string; la
   );
 }
 export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
+  const active = useLearningActive();
+  const activeRef = useRef(active);
+  const audio = useRef<HTMLAudioElement>(null);
+  activeRef.current = active;
   const recorder = useRef<MediaRecorder | null>(null),
     stream = useRef<MediaStream | null>(null),
     audioUrl = useRef(''),
@@ -93,7 +118,17 @@ export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
       if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
     };
   }, []);
+  useEffect(() => {
+    if (active) return;
+    audio.current?.pause();
+    clearTimeout(stopTimer.current);
+    if (recorder.current?.state === 'recording') recorder.current.stop();
+    // onstop still assembles the completed portion while this component remains mounted.
+    stream.current?.getTracks().forEach((track) => track.stop());
+    setRecording(false);
+  }, [active]);
   async function toggle() {
+    if (!activeRef.current) return;
     if (recording) {
       recorder.current?.stop();
       return;
@@ -108,7 +143,7 @@ export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
     setError('');
     try {
       const media = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (!mounted.current) {
+      if (!mounted.current || !activeRef.current) {
         media.getTracks().forEach((t) => t.stop());
         return;
       }
@@ -143,6 +178,8 @@ export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
         if (rec.state === 'recording') rec.stop();
       }, 120000);
     } catch {
+      stream.current?.getTracks().forEach((track) => track.stop());
+      setRecording(false);
       setError('Микрофон недоступен или доступ не разрешён. Ответ текстом тоже подходит.');
     } finally {
       if (mounted.current) setBusy(false);
@@ -153,7 +190,7 @@ export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
       <button
         className={recording ? 'button recording' : 'button secondary'}
         onClick={toggle}
-        disabled={busy}
+        disabled={busy || !active}
       >
         <Icon name={recording ? 'stop' : 'mic'} />
         {busy ? 'Подключаем микрофон…' : recording ? 'Завершить запись' : 'Записать ответ'}
@@ -163,7 +200,7 @@ export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
           Запись · максимум 2 минуты
         </span>
       )}
-      {url && <audio src={url} controls aria-label="Мой ответ" />}
+      {url && <audio ref={audio} src={url} controls aria-label="Мой ответ" />}
       {error && (
         <p className="notice" role="status">
           {error}

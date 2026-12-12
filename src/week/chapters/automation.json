@@ -168,7 +168,7 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Is this change staged, or is it only in the working tree? — Это изменение уже добавлено в index или пока только в рабочих файлах? Уточни, какие изменения войдут в commit.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -349,7 +349,7 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Could you explain the reason for this change in the pull request? — Можешь объяснить причину этого изменения в pull request? Вопрос относится к цели изменения, а не только к строкам кода.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -530,7 +530,7 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would check whether this commit has been shared before choosing how to undo it. — Прежде чем выбирать способ отмены, я проверил бы, опубликован ли этот commit. I would обозначает предложенный шаг, а не выполненную работу.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -711,7 +711,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would quote this variable so that the path stays one argument. — Я заключил бы эту переменную в кавычки, чтобы путь оставался одним аргументом. Назови конкретный путь с пробелом как пример.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -892,7 +892,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "What should the script do if this command fails? — Что должен делать скрипт, если эта команда завершится ошибкой? Уточни ожидаемое поведение до написания обработки ошибки.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -1073,7 +1073,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would make the script safe to run again before scheduling it. — Прежде чем запускать скрипт по расписанию, я сделал бы повторный запуск безопасным. Объясни, какое нежелательное повторное действие нужно исключить.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -1254,7 +1254,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "This value is a string; I would validate it before treating it as a number. — Это значение — строка; я проверил бы его, прежде чем использовать как число. Свяжи тип входа с дальнейшим действием.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -1435,7 +1435,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would catch the specific error and keep enough context to investigate it. — Я обработал бы конкретную ошибку и сохранил достаточно контекста для разбора. Назови полезный контекст без секретных данных.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -1616,7 +1616,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Before parsing the response, I would check the status and the expected format. — Перед разбором ответа я проверил бы статус и ожидаемый формат. Успешное чтение JSON не заменяет проверку результата операции.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -1797,7 +1797,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The test covers this input; we still need to check a failure case. — Тест проверяет этот вход; ещё нужно проверить случай ошибки. Укажи, что именно проверено, а что пока нет.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",

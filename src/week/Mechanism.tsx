@@ -184,7 +184,9 @@ export function WeekDiagram({
 }) {
   return (
     <figure className="week-figure">
-      <p className="week-figure-hint">На узком экране прокрути схему по горизонтали →</p>
+      <p className="week-figure-hint" lang="ru">
+        На узком экране прокрути схему по горизонтали →
+      </p>
       <svg viewBox="0 0 600 350" role="img" aria-labelledby={`week-figure-${day}`}>
         <title id={`week-figure-${day}`}>{nodes.join(' · ')}</title>
         <defs>
@@ -250,7 +252,7 @@ export function WeekDiagram({
         )}
       </svg>
       <figcaption>
-        <strong>Логика занятия {day}.</strong> {caption}
+        <strong lang="ru">Логика занятия {day}.</strong> {caption}
       </figcaption>
     </figure>
   );

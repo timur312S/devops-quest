@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocale } from '../i18n';
 import lessons from '../curriculum/lesson-index.json';
 type CourseLesson = (typeof import('./content.json'))[number];
 const chapterLoaders = import.meta.glob<CourseLesson[]>('./chapters/*.json', { import: 'default' });
+const englishLoaders = import.meta.glob<CourseLesson[]>('./chapters-en/*.json', {
+  import: 'default',
+});
 import { WEEK_KEY, newWeek, parseWeek, passed, gradeDay, emptyDay, lessonId } from './model';
 import type { WeekState, DayWork, WeekSection } from './model';
 import { dayKey } from '../core';
@@ -77,6 +81,8 @@ export function Week({
   entry?: CourseEntry;
   onOpenReview?: (day: number, words: string[]) => void;
 }) {
+  const { locale, t } = useLocale();
+  const displaySteps = steps.map((step) => ({ ...step, title: t(`course.${step.id}`) }));
   const [initial] = useState(loadWeek);
   const [state, setState] = useState(() =>
     entry ? enterCourse(initial.state, entry) : initial.state,
@@ -95,30 +101,54 @@ export function Week({
   const [loaded, setLoaded] = useState<CourseLesson[]>([]);
   const [loadError, setLoadError] = useState('');
   const [retryLoad, setRetryLoad] = useState(0);
-  const chapterCache = useRef(new Map<string, CourseLesson[]>());
+  const [translatedDays, setTranslatedDays] = useState<number[]>([]);
+  const chapterCache = useRef(new Map<string, { lessons: CourseLesson[]; translated: number[] }>());
   const phase = blueprint.phases.find((p) => p.startDay <= state.day && p.endDay >= state.day)!;
   const lesson = loaded.find((l) => l.day === state.day);
+  const lessonLocale = translatedDays.includes(state.day) ? 'en' : 'ru';
   const work = state.days[state.day - 1];
   useEffect(() => {
     let active = true;
     setLoadError('');
-    const cached = chapterCache.current.get(phase.id);
+    const cacheKey = `${locale}:${phase.id}`;
+    const cached = chapterCache.current.get(cacheKey);
     if (cached) {
-      setLoaded(cached);
+      setLoaded(cached.lessons);
+      setTranslatedDays(cached.translated);
       return;
     }
-    chapterLoaders[`./chapters/${phase.id}.json`]()
-      .then((data) => {
-        chapterCache.current.set(phase.id, data);
-        if (active) setLoaded(data);
+    setLoaded([]);
+    setTranslatedDays([]);
+    const englishLoader =
+      locale === 'en' ? englishLoaders[`./chapters-en/${phase.id}.json`] : undefined;
+    Promise.all([
+      chapterLoaders[`./chapters/${phase.id}.json`](),
+      englishLoader ? englishLoader() : Promise.resolve([] as CourseLesson[]),
+    ])
+      .then(([russian, english]) => {
+        const translations = new Map(english.map((item) => [item.day, item]));
+        const data = {
+          lessons: russian.map((item) => translations.get(item.day) ?? item),
+          translated: english.map((item) => item.day),
+        };
+        chapterCache.current.set(cacheKey, data);
+        if (active) {
+          setLoaded(data.lessons);
+          setTranslatedDays(data.translated);
+        }
       })
       .catch(() => {
-        if (active) setLoadError('Не удалось открыть раздел. Проверь локальный сервер и повтори.');
+        if (active)
+          setLoadError(
+            locale === 'en'
+              ? 'Could not open this chapter. Check the local server and try again.'
+              : 'Не удалось открыть раздел. Проверь локальный сервер и повтори.',
+          );
       });
     return () => {
       active = false;
     };
-  }, [phase.id, retryLoad]);
+  }, [locale, phase.id, retryLoad]);
   const correct = lessons[state.day - 1].answers,
     ok = passed(work, correct);
   const due = lessons.filter((l) => state.progress.reviews[lessonId(l.day)]?.due <= dayKey());
@@ -320,9 +350,14 @@ export function Week({
           </button>
         </div>
       )}
-      <div className="week-lesson-header">
+      <div className="week-lesson-header" lang={lessonLocale}>
+        <p className="week-content-language" lang={locale} role="status">
+          {t(
+            translatedDays.includes(state.day) ? 'course.contentEnglish' : 'course.contentRussian',
+          )}
+        </p>
         <span className="atlas-eyebrow">
-          ДЕНЬ {state.day} · {lesson.minutes}
+          {locale === 'en' ? 'DAY' : 'ДЕНЬ'} {state.day} · {lesson.minutes}
         </span>
         <h2 ref={title} tabIndex={-1}>
           {lesson.title}
@@ -330,7 +365,7 @@ export function Week({
         <p>{lesson.lead}</p>
       </div>
       <nav className="week-tabs" aria-label="Этапы занятия">
-        {steps.map((s, i) => (
+        {displaySteps.map((s, i) => (
           <button
             key={s.id}
             aria-current={state.section === s.id ? 'step' : undefined}
@@ -342,20 +377,22 @@ export function Week({
         ))}
       </nav>
       <div className="lesson-workspace">
-        <article className="week-reading" key={`${state.day}-${state.section}`}>
+        <article className="week-reading" lang="ru" key={`${state.day}-${state.section}`}>
           {state.section === 'read' && (
             <>
               <div className="week-objective">
                 <strong>После занятия ты сможешь</strong>
-                <p>{lesson.goal}</p>
-                <small>Перед началом: {lesson.prerequisite}</small>
+                <p lang={lessonLocale}>{lesson.goal}</p>
+                <small>
+                  Перед началом: <span lang={lessonLocale}>{lesson.prerequisite}</span>
+                </small>
               </div>
               <p className="week-pacing">
                 Три подхода по 20–30 минут: объяснение → практика → проверка и английский. Не спеши
                 к следующему дню, если не можешь объяснить текущий.
               </p>
               {lesson.sections.map((s) => (
-                <section key={s.title}>
+                <section key={s.title} lang={lessonLocale}>
                   <h3>{s.title}</h3>
                   {s.body.map((p) => (
                     <p key={p}>{p}</p>
@@ -363,7 +400,9 @@ export function Week({
                 </section>
               ))}
               <LessonPhoto key={state.day} day={state.day} />
-              <WeekDiagram day={state.day} {...lesson.diagram} />
+              <div lang={lessonLocale}>
+                <WeekDiagram day={state.day} {...lesson.diagram} />
+              </div>
               {figure && (
                 <figure className="week-technical-figure">
                   <img src={`/illustrations/${figure.key}.svg`} alt={figure.title} />
@@ -380,13 +419,15 @@ export function Week({
               <Mechanism key={state.day} day={state.day} />
               <section className="week-worked">
                 <span className="atlas-eyebrow">РАЗБЕРЁМ ПРИМЕР</span>
-                <p>{lesson.example}</p>
+                <p lang={lessonLocale}>{lesson.example}</p>
               </section>
               <section>
                 <h3>Типичные ошибки</h3>
                 <ul>
                   {lesson.errors.map((e) => (
-                    <li key={e}>{e}</li>
+                    <li lang={lessonLocale} key={e}>
+                      {e}
+                    </li>
                   ))}
                 </ul>
               </section>
@@ -522,28 +563,28 @@ export function Week({
                 </>
               )}
               {lesson.commands.map((c, i) => (
-                <section className="week-command" key={c.code}>
-                  <span className="atlas-eyebrow">
+                <section className="week-command" key={c.code} lang={lessonLocale}>
+                  <span className="atlas-eyebrow" lang="ru">
                     КОМАНДА {state.day}.{i + 1}
                   </span>
                   <h3>{c.purpose}</h3>
                   <Code code={c.code} />
                   <p>
-                    <strong>Как читать:</strong> {c.flags}
+                    <strong lang="ru">Как читать:</strong> {c.flags}
                   </p>
                   <p>
-                    <strong>Ожидаем:</strong> {c.expect}
+                    <strong lang="ru">Ожидаем:</strong> {c.expect}
                   </p>
                   <p>
-                    <strong>Проверяем:</strong> {c.verify}
+                    <strong lang="ru">Проверяем:</strong> {c.verify}
                   </p>
                 </section>
               ))}
               <section className="week-assignment">
                 <h3>Твоя задача</h3>
-                <p>{lesson.task}</p>
+                <p lang={lessonLocale}>{lesson.task}</p>
                 <h4>Новое условие — попробуй самостоятельно</h4>
-                <p>{lesson.variant}</p>
+                <p lang={lessonLocale}>{lesson.variant}</p>
               </section>
               <label className="week-field">
                 Наблюдения и вывод (минимум 40 символов)
@@ -575,7 +616,7 @@ export function Week({
                 }}
               >
                 <summary>Ответ и разбор — после своей попытки</summary>
-                <p>{lesson.solution}</p>
+                <p lang={lessonLocale}>{lesson.solution}</p>
               </details>
               <Action onClick={() => go(state.day, 'check')}>Проверить понимание</Action>
             </>
@@ -589,9 +630,10 @@ export function Week({
                 поддержкой.
               </p>
               {lesson.questions.map((q, i) => (
-                <fieldset className="week-question" key={q.prompt}>
+                <fieldset className="week-question" lang={lessonLocale} key={q.prompt}>
                   <legend>
-                    {i === 4 ? 'Новое условие' : `Вопрос ${i + 1}`}. {q.prompt}
+                    <span lang="ru">{i === 4 ? 'Новое условие' : `Вопрос ${i + 1}`}.</span>{' '}
+                    {q.prompt}
                   </legend>
                   {q.options.map((o, j) => (
                     <label key={o}>
@@ -618,7 +660,9 @@ export function Week({
                       }
                     >
                       <strong>
-                        {work.answers[i] === q.answer ? 'Верно.' : 'Нужно исправить.'}
+                        <span lang="ru">
+                          {work.answers[i] === q.answer ? 'Верно.' : 'Нужно исправить.'}
+                        </span>
                       </strong>{' '}
                       {q.why}
                     </div>
@@ -643,7 +687,7 @@ export function Week({
           {state.section === 'english' && (
             <>
               <span className="atlas-eyebrow">INTERVIEW · СВОЯ МЫСЛЬ ПРЕЖДЕ ОБРАЗЦА</span>
-              <h3>{lesson.english.en}</h3>
+              <h3 lang="en">{lesson.english.en}</h3>
               <Speak text={lesson.english.en} />
               <details>
                 <summary>Перевод вопроса</summary>
@@ -678,7 +722,7 @@ export function Week({
                   <Speak text={lesson.english.answer} />
                   <p>{lesson.english.translation}</p>
                   <strong>Почему подходит</strong>
-                  <p>{lesson.english.logic}</p>
+                  <p lang={lessonLocale}>{lesson.english.logic}</p>
                 </div>
               )}
               <section>
@@ -740,7 +784,9 @@ export function Week({
             <>
               <h3>Подтверди понимание, затем вернись позже</h3>
               <ul>
-                <li>Могу своими словами объяснить: {lesson.goal}</li>
+                <li>
+                  Могу своими словами объяснить: <span lang={lessonLocale}>{lesson.goal}</span>
+                </li>
                 <li>Могу назвать наблюдение, которое подтверждает вывод, и его границы.</li>
                 <li>Могу решить новое условие и ответить на два уточнения.</li>
               </ul>
@@ -861,9 +907,9 @@ export function Week({
                 <div className="week-objective">
                   <h3>Все 90 занятий доступны</h3>
                   <p>
-                    Пройди все девяносто маршрутов и повтори ошибки. Затем вернись к сетевому
-                    практикуму в атласе. Следующие 72 дня пока спроектированы, но не представлены
-                    такими полными занятиями.
+                    Все девяносто занятий доступны. Повтори ошибки и выполни итоговую защиту на
+                    реальном локальном проекте. Конфигурационные модели помогают разобраться в
+                    механизме; они не заменяют самостоятельную работу с работающей системой.
                   </p>
                   <Action onClick={onBack}>К практике пути запроса</Action>
                 </div>
@@ -890,7 +936,7 @@ export function Week({
         </article>
         <aside className="lesson-compass" aria-label="Ориентир занятия">
           <span className="compass-label">СЕЙЧАС</span>
-          <h3>{steps.find((s) => s.id === state.section)?.title}</h3>
+          <h3>{displaySteps.find((s) => s.id === state.section)?.title}</h3>
           <p>{stageGuide[state.section].action}</p>
           <hr />
           <span className="compass-label">ПЕРЕД СЛЕДУЮЩИМ ШАГОМ</span>

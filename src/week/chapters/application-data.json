@@ -168,7 +168,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Let me follow one request from the client to the application. — Давайте прослежу один запрос от клиента до приложения. Опиши действующих участников, а не только названия сервисов.",
     "sources": [
       "https://man7.org/linux/man-pages/man8/ss.8.html",
       "https://www.rfc-editor.org/rfc/rfc9110.html",
@@ -351,7 +351,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which records should this query return, and which should it leave out? — Какие записи должен вернуть этот запрос, а какие исключить? Сначала определи смысл результата, затем SQL.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
@@ -534,7 +534,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would check the query plan before assuming that another index will help. — Я проверил бы план запроса, прежде чем считать, что ещё один индекс поможет. Назови наблюдение, которое поддержит решение.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
@@ -713,7 +713,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "How will we confirm that the restored data is complete enough for this task? — Как мы подтвердим, что восстановленных данных достаточно для этой задачи? Не приравнивай сообщение об успехе к проверке содержимого.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
@@ -896,7 +896,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Can the old and new application versions use this schema during the release? — Могут ли старая и новая версии приложения работать с этой схемой во время выпуска? Уточни совместимость миграции и порядок действий.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -1079,7 +1079,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would test a new write as well as reading the restored records. — Я проверил бы новую запись, а также чтение восстановленных записей. Раздели проверку сохранённых данных и дальнейшей работы приложения.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { Icon } from './Icons';
+import { useLocale } from './i18n';
 import { ATLAS_KEY, newAtlas, parseAtlas } from './atlas-model';
 import type { AtlasState, AtlasView } from './atlas-model';
 import { Action, downloadFile } from './atlas/ui';
@@ -16,12 +17,6 @@ const LearningTools = lazy(() =>
   import('./learning/LearningTools').then((m) => ({ default: m.LearningTools })),
 );
 const Week = lazy(() => import('./week/Week').then((m) => ({ default: m.Week })));
-const navigation: { id: AtlasView; label: string; icon: string }[] = [
-  { id: 'today', label: 'Учиться', icon: 'home' },
-  { id: 'lesson', label: 'Урок', icon: 'book' },
-  { id: 'lab', label: 'Практика', icon: 'terminal' },
-  { id: 'interview', label: 'Интервью', icon: 'mic' },
-];
 function readAtlas(): { data: AtlasState; warning: string } {
   try {
     const raw = localStorage.getItem(ATLAS_KEY);
@@ -44,6 +39,13 @@ function readAtlas(): { data: AtlasState; warning: string } {
   }
 }
 export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void }) {
+  const { t } = useLocale();
+  const navigation: { id: AtlasView; label: string; icon: string }[] = [
+    { id: 'today', label: t('shell.learn'), icon: 'home' },
+    { id: 'lesson', label: t('shell.lesson'), icon: 'book' },
+    { id: 'lab', label: t('shell.practice'), icon: 'terminal' },
+    { id: 'interview', label: t('shell.interview'), icon: 'mic' },
+  ];
   const [initial] = useState(readAtlas);
   const [state, setState] = useState(initial.data);
   const [notice, setNotice] = useState(initial.warning);
@@ -79,7 +81,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     heading.current?.focus({ preventScroll: true });
-  }, [state.view, weekOpen]);
+  }, [state.view, weekOpen, toolsOpen]);
   useEffect(() => {
     if (planOpen) planDialog.current?.showModal();
     else planDialog.current?.close();
@@ -140,7 +142,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
   return (
     <div className={`atlas ${state.motion ? '' : 'atlas-reduce-motion'}`}>
       <a className="atlas-skip" href="#atlas-content">
-        К содержанию
+        {t('shell.skipToContent')}
       </a>
       <input
         ref={importInput}
@@ -158,7 +160,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
         <button
           className="atlas-brand"
           onClick={() => navigate('today')}
-          aria-label="DevOps Practice — на главную"
+          aria-label={t('shell.home')}
         >
           <span className="atlas-brand-mark">
             <img src="/brand/mark.svg" alt="" width={38} height={38} />
@@ -168,8 +170,8 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
             <span className="atlas-brand-second">Practice</span>
           </span>
         </button>
-        <div className="atlas-sidebar-caption">УЧИТЬСЯ. ДЕЛАТЬ. ОБЪЯСНЯТЬ.</div>
-        <nav className="atlas-nav" aria-label="Разделы обучения">
+        <div className="atlas-sidebar-caption">{t('shell.motto')}</div>
+        <nav className="atlas-nav" aria-label={t('shell.learningSections')}>
           {navigation
             .filter((n) => n.id !== 'lesson')
             .map((n) => (
@@ -212,21 +214,22 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
             setWeekOpen(false);
           }}
         >
-          Поиск и повторение <span>↗</span>
+          {t('shell.searchReview')} <span>↗</span>
         </button>
         <div className="atlas-sidebar-divider" />
         <button className="atlas-library-link" onClick={() => onOpenLibrary()}>
           <Icon name="route" size={20} />
           <span>
-            Библиотека<small>Темы, словарь и тренировки</small>
+            {t('shell.library')}
+            <small>{t('shell.librarySubtitle')}</small>
           </span>
           <span>↗</span>
         </button>
         <button className="atlas-plan-link" onClick={() => setPlanOpen(true)}>
-          План курса <span>↗</span>
+          {t('shell.coursePlan')} <span>↗</span>
         </button>
         <details className="atlas-sidebar-bottom">
-          <summary>Мои данные</summary>
+          <summary>{t('shell.myData')}</summary>
           <div className="atlas-mini-orbit" aria-hidden="true">
             <span />
             <span />
@@ -268,17 +271,17 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
           <div>
             <span className="atlas-breadcrumb">
               {weekOpen
-                ? 'DEVOPS · 90 ЗАНЯТИЙ'
+                ? t('shell.fullCourse')
                 : state.view === 'today'
                   ? 'DEVOPS PRACTICE'
-                  : 'СЕТЕВОЙ ПРАКТИКУМ'}
+                  : t('shell.networkPracticum')}
             </span>
             <span className="atlas-topbar-dot">/</span>
             <span>
               {weekOpen
-                ? 'Полный учебный маршрут'
+                ? t('shell.learningRoute')
                 : state.view === 'today'
-                  ? 'Курс, практика и интервью'
+                  ? t('shell.coursePracticeInterviews')
                   : navigation.find((n) => n.id === state.view)?.label}
             </span>
           </div>
@@ -287,19 +290,19 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
               <>
                 <span className="atlas-save-state">
                   <i />
-                  {saveOk ? 'Локально сохранено' : 'Сохранение недоступно'}
+                  {saveOk ? t('shell.saved') : t('shell.unsaved')}
                 </span>
               </>
             )}
             <button
               className="atlas-motion-toggle"
-              aria-label={state.motion ? 'Отключить анимацию' : 'Включить анимацию'}
+              aria-label={state.motion ? t('shell.motionOff') : t('shell.motionOn')}
               aria-pressed={state.motion}
               onClick={() => update((s) => ({ ...s, motion: !s.motion }))}
             >
               <Icon name={state.motion ? 'spark' : 'stop'} size={18} />
             </button>
-            <span className="atlas-avatar" aria-label="Личный практикум">
+            <span className="atlas-avatar" aria-label={t('shell.personalPractice')}>
               DP
             </span>
           </div>
@@ -312,14 +315,14 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
                 Отменить восстановление
               </button>
             )}
-            <button aria-label="Закрыть сообщение" onClick={() => setNotice('')}>
+            <button aria-label={t('shell.dismiss')} onClick={() => setNotice('')}>
               <Icon name="close" size={17} />
             </button>
           </div>
         )}
         <div className="atlas-page" key={weekOpen ? 'week' : state.view}>
           {toolsOpen ? (
-            <Suspense fallback={<p role="status">Открываем инструменты…</p>}>
+            <Suspense fallback={<p role="status">{t('shell.openingTools')}</p>}>
               <LearningTools
                 key={toolsEntry?.day ?? 'all'}
                 entry={toolsEntry}
@@ -332,7 +335,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
               />
             </Suspense>
           ) : weekOpen ? (
-            <Suspense fallback={<p role="status">Открываем учебный маршрут…</p>}>
+            <Suspense fallback={<p role="status">{t('shell.openingCourse')}</p>}>
               <Week
                 onBack={() => navigate('today')}
                 entry={weekEntry}
@@ -392,10 +395,8 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
               </>
             )}
           </div>
-          <span>DevOps Practice · живой учебник</span>
-          <span>
-            90 занятий DevOps + сетевой практикум · модели и реальные задания обозначены отдельно
-          </span>
+          <span>DevOps Practice</span>
+          <span>{t('shell.footer')}</span>
         </footer>
       </main>
       <dialog

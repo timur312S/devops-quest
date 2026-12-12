@@ -168,7 +168,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The image is the packaged artifact; the container is a running instance of it. — Image — упакованный артефакт; container — запущенный экземпляр на его основе. После определения приведи один конкретный пример.",
     "sources": [
       "https://docs.docker.com/learn/content/what-is-a-container/",
       "https://docs.docker.com/build/building/multi-stage/",
@@ -347,7 +347,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which inputs can change the result of this build? — Какие входные данные могут изменить результат этой сборки? Уточни зависимости и контекст сборки.",
     "sources": [
       "https://docs.docker.com/learn/content/what-is-a-container/",
       "https://docs.docker.com/build/building/multi-stage/",
@@ -526,7 +526,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would compare the image digest, not only the tag. — Я сравнил бы digest образа, а не только tag. Укажи, какой именно артефакт требуется проверить.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -705,7 +705,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which port is published on the host, and which port does the process listen on? — Какой порт опубликован на хосте и какой порт слушает процесс? Назови обе стороны сопоставления и среду процесса.",
     "sources": [
       "https://docs.docker.com/learn/content/what-is-a-container/",
       "https://docs.docker.com/build/building/multi-stage/",
@@ -884,7 +884,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Will these files survive if we replace the container? — Сохранятся ли эти файлы, если мы заменим контейнер? Уточни место хранения до удаления или пересоздания.",
     "sources": [
       "https://docs.docker.com/learn/content/what-is-a-container/",
       "https://docs.docker.com/build/building/multi-stage/",
@@ -1063,7 +1063,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Starting first does not prove readiness; I would check the dependency itself. — Более ранний запуск не доказывает готовность; я проверил бы саму зависимость. Объясни разницу между порядком старта и работающей функцией.",
     "sources": [
       "https://docs.docker.com/learn/content/what-is-a-container/",
       "https://docs.docker.com/build/building/multi-stage/",
@@ -1242,7 +1242,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which privileges does this process actually need? — Какие привилегии действительно нужны этому процессу? Предложи минимально обоснованный доступ.",
     "sources": [
       "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html",
       "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html",
@@ -1425,7 +1425,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would reproduce the issue in a fresh session before calling the fix repeatable. — Прежде чем назвать исправление воспроизводимым, я повторил бы проблему в свежей сессии. Отдели единичный успех от повторяемой процедуры.",
     "sources": [
       "https://docs.docker.com/learn/content/what-is-a-container/",
       "https://docs.docker.com/build/building/multi-stage/",

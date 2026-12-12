@@ -168,7 +168,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which controller is responsible for bringing this resource back to the desired state? — Какой controller отвечает за приведение этого ресурса к желаемому состоянию? Назови наблюдаемый объект и ответственный механизм.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -360,7 +360,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would inspect the owning Deployment instead of editing a managed Pod directly. — Я проверил бы управляющий Deployment вместо прямого изменения управляемого Pod. Объясни, что controller может пересоздать.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -552,7 +552,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Do the Service selector and Pod labels match? — Совпадают ли selector у Service и labels у Pod? Сопоставь конкретные значения, затем проверь endpoints.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -744,7 +744,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Should this failure stop traffic, restart the container, or allow more startup time? — При этом отказе нужно убрать трафик, перезапустить контейнер или дать больше времени на запуск? Раздели задачи readiness, liveness и startup.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -936,7 +936,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which identity needs access: the runner, the node, or the application? — Какой identity нужен доступ: runner, node или самому приложению? Привяжи разрешение к исполнителю запроса.",
     "sources": [
       "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
       "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
@@ -1123,7 +1123,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would read the Pod events before deciding that we need another node. — Прежде чем решить, что нужен ещё один node, я прочитал бы события Pod. Назови причину Pending, а не только статус.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -1315,7 +1315,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which volume contains the data, and what happens if the Pod is replaced? — В каком volume находятся данные и что произойдёт при замене Pod? Раздели жизненный цикл workload и хранилища.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -1507,7 +1507,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "At which hop do we first observe the 503 response? — На каком переходе мы впервые наблюдаем ответ 503? Не назначай причину только по коду статуса.",
     "sources": [
       "https://man7.org/linux/man-pages/man8/ss.8.html",
       "https://www.rfc-editor.org/rfc/rfc9110.html",
@@ -1691,7 +1691,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Do we need more Pods, more node capacity, or a change in the application? — Нужно больше Pods, больше ресурсов nodes или изменение приложения? Свяжи масштабирование с измеренным ограничением.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -1883,7 +1883,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would inspect the rendered manifest before applying the chart change. — Перед применением изменения chart я проверил бы получившийся manifest. Раздели шаблон, значения и конечную конфигурацию.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -2067,7 +2067,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Is Git the source of this change, or was it made directly in the cluster? — Источник этого изменения — Git или его внесли прямо в cluster? Уточни направление reconciliation и причину drift.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -2251,7 +2251,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I can explain this model; I have not verified the same behavior in a real cluster yet. — Я могу объяснить эту модель; такое же поведение в реальном cluster я пока не проверял. Честно обозначь границу опыта и предложи следующую проверку.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",

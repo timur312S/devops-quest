@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Icon } from '../Icons';
 import { Speak, Recorder } from '../ui';
+import { useLearningActive } from '../activity';
 import { Action, Tag, downloadFile } from './ui';
 import type { Shared } from './ui';
 import type { AtlasState } from '../atlas-model';
@@ -13,6 +14,7 @@ import {
   wordCards,
 } from './content';
 export function Interview({ state, update, navigate }: Shared) {
+  const activeScreen = useLearningActive();
   const interview = state.interview;
   const [translation, setTranslation] = useState(false);
   const [showExample, setShowExample] = useState(false);
@@ -22,10 +24,10 @@ export function Interview({ state, update, navigate }: Shared) {
   const [recorded, setRecorded] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
-    if (!started || interview.complete) return;
+    if (!activeScreen || !started || interview.complete) return;
     const t = setInterval(() => setElapsed((x) => x + 1), 1000);
     return () => clearInterval(t);
-  }, [started, interview.complete]);
+  }, [activeScreen, started, interview.complete]);
   const prompts = [interviewStart, followups[interview.approach], interviewEnd];
   const followupExample = {
     ports: commonAnswerExamples[1],
@@ -96,6 +98,11 @@ export function Interview({ state, update, navigate }: Shared) {
           <span className="atlas-eyebrow">СФОРМУЛИРУЙ СВОЮ МЫСЛЬ</span>
           <h2>Теперь объясни это инженеру.</h2>
           <p>Три вопроса. Свой ответ. Понятные критерии разбора.</p>
+          <p>
+            <a href="/resources/three-role-mock-interviews.ru.md" download>
+              Три тренировочных интервью · пособие (Markdown)
+            </a>
+          </p>
         </div>
         <Tag tone="lilac">Technical English · B1–B2</Tag>
       </div>

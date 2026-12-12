@@ -1,6 +1,6 @@
 {
   "name": "devops-quest",
-  "version": "1.4.3",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,7 +16,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/*.mjs\" \"tests/*.mjs\" \"*.mjs\" \".github/**/*.yml\" \"practice/**/*.mjs\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"scripts/*.mjs\" \"tests/*.mjs\" \"*.mjs\" \".github/**/*.yml\" \"practice/**/*.mjs\"",
     "catalog": "node scripts/build-learning-catalog.mjs",
-    "prebuild": "npm run catalog"
+    "prebuild": "node scripts/sync-course-content.mjs && npm run catalog"
   },
   "dependencies": {
     "@monaco-editor/react": "4.7.0",

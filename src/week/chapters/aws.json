@@ -168,7 +168,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which account and Region are we working in? — В каком аккаунте и регионе мы работаем? Уточни границы среды до любого изменения.",
     "sources": [
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
@@ -352,7 +352,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which role is making this request, and how does it receive credentials? — Какая роль выполняет этот запрос и как она получает учётные данные? Раздели identity, доверие и разрешение конкретного действия.",
     "sources": [
       "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
       "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
@@ -538,7 +538,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would follow the route for this destination from the subnet outward. — Я проследил бы маршрут к этому адресу, начиная с подсети. Назови destination и следующий переход.",
     "sources": [
       "https://man7.org/linux/man-pages/man8/ss.8.html",
       "https://www.rfc-editor.org/rfc/rfc9110.html",
@@ -721,7 +721,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would check the exact source, destination, port, and protocol before changing a rule. — Перед изменением правила я проверил бы точные источник, назначение, порт и протокол. Обоснуй узкое правило вместо широкого открытия доступа.",
     "sources": [
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
@@ -905,7 +905,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Is this permission needed by the instance or by the person connecting to it? — Это разрешение нужно самой виртуальной машине или человеку, который к ней подключается? Не смешивай identity оператора и instance role.",
     "sources": [
       "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
       "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
@@ -1091,7 +1091,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "What does the target health check test, and what does it leave untested? — Что проверяет health check цели и что остаётся вне его проверки? Свяжи проверку с конкретным endpoint и пользовательской функцией.",
     "sources": [
       "https://man7.org/linux/man-pages/man8/ss.8.html",
       "https://www.rfc-editor.org/rfc/rfc9110.html",
@@ -1274,7 +1274,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would check where the application stores session data before adding instances. — Перед добавлением instances я проверил бы, где приложение хранит данные сессий. Назови ограничение масштабирования stateful-компонента.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
@@ -1452,7 +1452,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Does the file go through our API, or does the client upload it directly to S3? — Файл проходит через наш API или клиент загружает его прямо в S3? Раздели выдачу разрешения и передачу байтов.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
@@ -1630,7 +1630,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Do we need faster failover, data recovery, or both? — Нам нужно более быстрое переключение при отказе, восстановление данных или и то и другое? Это разные требования; уточни каждое.",
     "sources": [
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
@@ -1814,7 +1814,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would check the secret reference without printing the secret value. — Я проверил бы ссылку на секрет, не выводя само секретное значение. Объясни, какие безопасные метаданные помогут диагностике.",
     "sources": [
       "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
       "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
@@ -2000,7 +2000,7 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The instance is stopped, but I would check which other resources still create charges. — Виртуальная машина остановлена, но я проверил бы, какие другие ресурсы продолжают создавать расходы. Не называй стоимость нулевой без отдельного инвентаря.",
     "sources": [
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
@@ -2184,7 +2184,7 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Given these requirements, I would start with the simpler design and explain its limits. — При этих требованиях я начал бы с более простой архитектуры и объяснил её ограничения. Свяжи решение с требованиями, а не с количеством AWS-сервисов.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",

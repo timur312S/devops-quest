@@ -30,3 +30,9 @@ The private printable book is outside this public source release.
 Machine-readable job evidence: ci-verification.json. Later documentation-only
 changes do not alter the tested code. Current workflow status is visible on the
 repository Actions tab.
+
+## Local iteration 1.5.0
+
+See [release evidence and remaining checks](releases/1.5.0.ru.md).
+79 local tests and the application build passed; this does not claim a new
+GitHub CI run or a complete browser/accessibility audit.

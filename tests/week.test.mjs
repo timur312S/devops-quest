@@ -56,7 +56,16 @@ test('ninety authored lessons align with the Linux and networking blocks and con
         assert.ok(c[key]?.length > 5);
     for (const key of ['en', 'ru', 'answer', 'translation', 'logic'])
       assert.ok(l.english[key].length > 20);
-    assert.equal(l.english.follow.length, 2);
+    assert.ok(
+      l.english.follow.length >= 2 && l.english.follow.length <= 3,
+      `day ${l.day}: 2–3 follow-up questions`,
+    );
+    assert.ok(
+      l.english.follow.every(
+        (pair) =>
+          pair.length === 2 && pair.every((text) => typeof text === 'string' && text.length > 0),
+      ),
+    );
     assert.ok(l.solution.length > 70);
     assert.ok(l.sources.every((u) => u.startsWith('https://')));
   });

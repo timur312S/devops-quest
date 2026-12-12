@@ -113,13 +113,19 @@ export function LearningTools({
     setClock(Date.now());
     setRevealed(false);
   };
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, [tab]);
   return (
     <section className="learning-tools">
       <button className="atlas-inline-link" onClick={onBack}>
         ← К обучению
       </button>
       <span className="atlas-eyebrow">DEVOPS PRACTICE / ИНСТРУМЕНТЫ ОБУЧЕНИЯ</span>
-      <h1>{tab === 'review' ? 'Повторить английский' : 'Найти учебный материал'}</h1>
+      <h1 ref={heading} tabIndex={-1}>
+        {tab === 'review' ? 'Повторить английский' : 'Найти учебный материал'}
+      </h1>
       <p>
         {tab === 'review'
           ? 'Термины из курса, рабочие фразы и интервальное повторение.'

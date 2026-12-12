@@ -3371,7 +3371,7 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Is this change staged, or is it only in the working tree? — Это изменение уже добавлено в index или пока только в рабочих файлах? Уточни, какие изменения войдут в commit.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -3552,7 +3552,7 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Could you explain the reason for this change in the pull request? — Можешь объяснить причину этого изменения в pull request? Вопрос относится к цели изменения, а не только к строкам кода.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -3733,7 +3733,7 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would check whether this commit has been shared before choosing how to undo it. — Прежде чем выбирать способ отмены, я проверил бы, опубликован ли этот commit. I would обозначает предложенный шаг, а не выполненную работу.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -3914,7 +3914,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would quote this variable so that the path stays one argument. — Я заключил бы эту переменную в кавычки, чтобы путь оставался одним аргументом. Назови конкретный путь с пробелом как пример.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -4095,7 +4095,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "What should the script do if this command fails? — Что должен делать скрипт, если эта команда завершится ошибкой? Уточни ожидаемое поведение до написания обработки ошибки.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -4276,7 +4276,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would make the script safe to run again before scheduling it. — Прежде чем запускать скрипт по расписанию, я сделал бы повторный запуск безопасным. Объясни, какое нежелательное повторное действие нужно исключить.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -4457,7 +4457,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "This value is a string; I would validate it before treating it as a number. — Это значение — строка; я проверил бы его, прежде чем использовать как число. Свяжи тип входа с дальнейшим действием.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -4638,7 +4638,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would catch the specific error and keep enough context to investigate it. — Я обработал бы конкретную ошибку и сохранил достаточно контекста для разбора. Назови полезный контекст без секретных данных.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -4819,7 +4819,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Before parsing the response, I would check the status and the expected format. — Перед разбором ответа я проверил бы статус и ожидаемый формат. Успешное чтение JSON не заменяет проверку результата операции.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -5000,7 +5000,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The test covers this input; we still need to check a failure case. — Тест проверяет этот вход; ещё нужно проверить случай ошибки. Укажи, что именно проверено, а что пока нет.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -5181,7 +5181,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Let me follow one request from the client to the application. — Давайте прослежу один запрос от клиента до приложения. Опиши действующих участников, а не только названия сервисов.",
     "sources": [
       "https://man7.org/linux/man-pages/man8/ss.8.html",
       "https://www.rfc-editor.org/rfc/rfc9110.html",
@@ -5364,7 +5364,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which records should this query return, and which should it leave out? — Какие записи должен вернуть этот запрос, а какие исключить? Сначала определи смысл результата, затем SQL.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
@@ -5547,7 +5547,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would check the query plan before assuming that another index will help. — Я проверил бы план запроса, прежде чем считать, что ещё один индекс поможет. Назови наблюдение, которое поддержит решение.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
@@ -5726,7 +5726,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "How will we confirm that the restored data is complete enough for this task? — Как мы подтвердим, что восстановленных данных достаточно для этой задачи? Не приравнивай сообщение об успехе к проверке содержимого.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
@@ -5909,7 +5909,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Can the old and new application versions use this schema during the release? — Могут ли старая и новая версии приложения работать с этой схемой во время выпуска? Уточни совместимость миграции и порядок действий.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -6092,7 +6092,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would test a new write as well as reading the restored records. — Я проверил бы новую запись, а также чтение восстановленных записей. Раздели проверку сохранённых данных и дальнейшей работы приложения.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
@@ -6275,7 +6275,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which account and Region are we working in? — В каком аккаунте и регионе мы работаем? Уточни границы среды до любого изменения.",
     "sources": [
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
@@ -6459,7 +6459,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which role is making this request, and how does it receive credentials? — Какая роль выполняет этот запрос и как она получает учётные данные? Раздели identity, доверие и разрешение конкретного действия.",
     "sources": [
       "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
       "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
@@ -6645,7 +6645,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would follow the route for this destination from the subnet outward. — Я проследил бы маршрут к этому адресу, начиная с подсети. Назови destination и следующий переход.",
     "sources": [
       "https://man7.org/linux/man-pages/man8/ss.8.html",
       "https://www.rfc-editor.org/rfc/rfc9110.html",
@@ -6828,7 +6828,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would check the exact source, destination, port, and protocol before changing a rule. — Перед изменением правила я проверил бы точные источник, назначение, порт и протокол. Обоснуй узкое правило вместо широкого открытия доступа.",
     "sources": [
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
@@ -7012,7 +7012,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Is this permission needed by the instance or by the person connecting to it? — Это разрешение нужно самой виртуальной машине или человеку, который к ней подключается? Не смешивай identity оператора и instance role.",
     "sources": [
       "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
       "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
@@ -7198,7 +7198,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "What does the target health check test, and what does it leave untested? — Что проверяет health check цели и что остаётся вне его проверки? Свяжи проверку с конкретным endpoint и пользовательской функцией.",
     "sources": [
       "https://man7.org/linux/man-pages/man8/ss.8.html",
       "https://www.rfc-editor.org/rfc/rfc9110.html",
@@ -7381,7 +7381,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would check where the application stores session data before adding instances. — Перед добавлением instances я проверил бы, где приложение хранит данные сессий. Назови ограничение масштабирования stateful-компонента.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
@@ -7559,7 +7559,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Does the file go through our API, or does the client upload it directly to S3? — Файл проходит через наш API или клиент загружает его прямо в S3? Раздели выдачу разрешения и передачу байтов.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
@@ -7737,7 +7737,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Do we need faster failover, data recovery, or both? — Нам нужно более быстрое переключение при отказе, восстановление данных или и то и другое? Это разные требования; уточни каждое.",
     "sources": [
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
@@ -7921,7 +7921,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would check the secret reference without printing the secret value. — Я проверил бы ссылку на секрет, не выводя само секретное значение. Объясни, какие безопасные метаданные помогут диагностике.",
     "sources": [
       "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
       "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
@@ -8107,7 +8107,7 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The instance is stopped, but I would check which other resources still create charges. — Виртуальная машина остановлена, но я проверил бы, какие другие ресурсы продолжают создавать расходы. Не называй стоимость нулевой без отдельного инвентаря.",
     "sources": [
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
@@ -8291,7 +8291,7 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Given these requirements, I would start with the simpler design and explain its limits. — При этих требованиях я начал бы с более простой архитектуры и объяснил её ограничения. Свяжи решение с требованиями, а не с количеством AWS-сервисов.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
@@ -8469,7 +8469,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The image is the packaged artifact; the container is a running instance of it. — Image — упакованный артефакт; container — запущенный экземпляр на его основе. После определения приведи один конкретный пример.",
     "sources": [
       "https://docs.docker.com/learn/content/what-is-a-container/",
       "https://docs.docker.com/build/building/multi-stage/",
@@ -8648,7 +8648,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which inputs can change the result of this build? — Какие входные данные могут изменить результат этой сборки? Уточни зависимости и контекст сборки.",
     "sources": [
       "https://docs.docker.com/learn/content/what-is-a-container/",
       "https://docs.docker.com/build/building/multi-stage/",
@@ -8827,7 +8827,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would compare the image digest, not only the tag. — Я сравнил бы digest образа, а не только tag. Укажи, какой именно артефакт требуется проверить.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -9006,7 +9006,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which port is published on the host, and which port does the process listen on? — Какой порт опубликован на хосте и какой порт слушает процесс? Назови обе стороны сопоставления и среду процесса.",
     "sources": [
       "https://docs.docker.com/learn/content/what-is-a-container/",
       "https://docs.docker.com/build/building/multi-stage/",
@@ -9185,7 +9185,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Will these files survive if we replace the container? — Сохранятся ли эти файлы, если мы заменим контейнер? Уточни место хранения до удаления или пересоздания.",
     "sources": [
       "https://docs.docker.com/learn/content/what-is-a-container/",
       "https://docs.docker.com/build/building/multi-stage/",
@@ -9364,7 +9364,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Starting first does not prove readiness; I would check the dependency itself. — Более ранний запуск не доказывает готовность; я проверил бы саму зависимость. Объясни разницу между порядком старта и работающей функцией.",
     "sources": [
       "https://docs.docker.com/learn/content/what-is-a-container/",
       "https://docs.docker.com/build/building/multi-stage/",
@@ -9543,7 +9543,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which privileges does this process actually need? — Какие привилегии действительно нужны этому процессу? Предложи минимально обоснованный доступ.",
     "sources": [
       "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html",
       "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html",
@@ -9726,7 +9726,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would reproduce the issue in a fresh session before calling the fix repeatable. — Прежде чем назвать исправление воспроизводимым, я повторил бы проблему в свежей сессии. Отдели единичный успех от повторяемой процедуры.",
     "sources": [
       "https://docs.docker.com/learn/content/what-is-a-container/",
       "https://docs.docker.com/build/building/multi-stage/",
@@ -9905,7 +9905,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Let me separate the desired configuration from the current state. — Давайте разделю желаемую конфигурацию и текущее состояние. Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://developer.hashicorp.com/terraform/language/state/purpose",
       "https://developer.hashicorp.com/terraform/language/backend/s3",
@@ -10087,7 +10087,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "This input is required because the module needs… — Этот входной параметр обязателен, потому что модулю нужен… Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://developer.hashicorp.com/terraform/language/state/purpose",
       "https://developer.hashicorp.com/terraform/language/backend/s3",
@@ -10269,7 +10269,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Before applying this plan, I would review… — Перед применением этого плана я проверил бы… Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://developer.hashicorp.com/terraform/language/state/purpose",
       "https://developer.hashicorp.com/terraform/language/backend/s3",
@@ -10285,48 +10285,57 @@
   {
     "day": 58,
     "title": "State, backend и locking",
-    "lead": "Объяснить связь ресурса со state и совместную работу. Разберём механизм, конкретное условие и способ проверки.",
-    "goal": "Объяснить связь ресурса со state и совместную работу",
-    "prerequisite": "Предыдущие дни программы, особенно день 57. Для модели достаточно Node.js или браузера.",
+    "lead": "Разделить state, backend и lock; по наблюдениям определить, когда ждать чужую операцию, а когда исследовать оставшуюся блокировку.",
+    "goal": "Объяснить границы state locking и составить безопасный план диагностики конкурирующих Terraform-операций",
+    "prerequisite": "Дни 55–57: configuration, plan и apply. Модель: браузер или Node.js 24–26. Облачный аккаунт и запуск Terraform для этого занятия не требуются.",
     "minutes": "60–90 минут с практикой и английским",
     "sections": [
       {
-        "title": "backend locking",
+        "title": "State — связь адреса в коде с реальным объектом",
         "body": [
-          "Locking координирует поддерживаемые конкурирующие операции над одним state.",
-          "Backend задаёт хранение и механизм координации согласно своей конфигурации. S3 backend native lock нужно включать и проверять; он не запрещает console drift. Разные state keys не должны одновременно владеть одним remote object. Force-unlock без выяснения живого run может повредить координацию."
+          "Configuration описывает желаемые ресурсы. State — служебные данные Terraform: они связывают адрес ресурса в конфигурации с объектом провайдера и сохраняют нужные метаданные. Поэтому наличие bucket в AWS и наличие записи о нём в state — разные факты. Потеря state не удаляет bucket автоматически, но лишает Terraform прежней связи с ним.",
+          "Backend — способ хранения state и выполнения связанных операций. Он отвечает на вопрос «где и как хранится состояние», а не «какие ресурсы создаёт приложение». Изменение backend, изменение infrastructure и восстановление пользовательской базы — три отдельные задачи. Не публикуй state: в нём могут находиться чувствительные атрибуты."
         ]
       },
       {
-        "title": "Механизм и место в системе",
+        "title": "Что именно защищает lock",
         "body": [
-          "Lock запрещает поддерживаемые конкурирующие операции с одним state в рамках backend-процедуры. Он не запрещает человеку менять облако в console и не координирует автоматически два разных states с общими ресурсами.",
-          "State содержит важные атрибуты и может содержать секреты. Это не backup пользовательских данных. Remote backend хранит state вне рабочей машины; locking, если backend поддерживает и включает его, ограничивает конфликтующих писателей. Git review, backend-доступ и рабочая identity — отдельные уровни контроля."
+          "Lock — блокировка от конфликтующих операций с одним state, если используемый backend поддерживает и включает этот механизм. Сначала операция получает lock, затем работает с состоянием и освобождает блокировку. Второй писатель должен ждать или завершиться ошибкой получения lock. Иначе оба могли бы принять решения по разным версиям одних служебных данных.",
+          "S3 backend хранит state по bucket/key; workspace также может менять путь. В актуальной документации use_lockfile = true включает S3 lockfile, по умолчанию эта опция false. Для самого state и файла .tflock нужны соответствующие права. DynamoDB-based locking отмечен deprecated. Это версионные особенности backend: проверяй документацию и terraform version своей команды, а не переноси настройку из старого примера вслепую.",
+          "Lock одного state не запрещает ручное изменение ресурса в AWS Console. Два разных state тоже могут получить каждый свой lock и при этом ошибочно управлять одним bucket. Следовательно, защита от параллельной записи state и единственный владелец реального объекта решают разные проблемы."
         ]
       },
       {
-        "title": "Разбираем наблюдения и доказательства",
+        "title": "Разберём диагностику: второй plan не получает lock",
         "body": [
-          "Не снимай живой lock и обеспечь единственного владельца remote object.",
-          "Подтверждены backend/key, живой владелец run и граница ownership. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+          "Учебное наблюдение: pipeline A ещё выполняет apply. Pipeline B сообщает Error acquiring the state lock. В диагностических данных совпадают backend bucket, фактический state key и workspace. Гипотеза: B встретил нормальную блокировку действующей операции, а не неисправность инфраструктуры. Подтверждение ищем в статусе и журнале A, а не только в возрасте lock.",
+          "Действие: не обходить блокировку и не расширять IAM права наугад. Дождаться штатного завершения A, проверить его результат и выполнить новый plan для актуального состояния. Если B по-прежнему не получает lock, заново исследовать владельца и исходную операцию. В реальной системе force-unlock рассматривают для собственного оставшегося lock после сбоя автоматического освобождения, когда подтверждено отсутствие действующего писателя. Знание lock ID само по себе не доказывает безопасность.",
+          "Теперь другое наблюдение: root configuration A и B используют разные keys, но оба содержат привязку к одному remote bucket. Это конфликт ownership. Нельзя просто удалить bucket или вслепую править state. Сначала остановить конкурирующие изменения, определить единственный источник управления и отдельно подготовить проверяемый перенос привязки. Учебный JSON ниже фиксирует решение, но не выполняет этот перенос."
+        ]
+      },
+      {
+        "title": "Что проверить в реальной системе",
+        "body": [
+          "Сохрани пять фактов: используемая версия Terraform; backend и фактический путь state; workspace; владелец и состояние операции; каким root configuration управляется спорный ресурс. Секретные значения state в отчёт не копируй. Ожидаемое доказательство — согласованный владелец, штатно завершившаяся операция и новый plan, а не исчезновение одной ошибки.",
+          "Проверка понимания: объясни, почему два независимых locks не гарантируют единственного владельца bucket и почему state backup не восстанавливает записи приложения. Если проверял только модель, так и напиши: «Решение модели проверено; реальный backend и AWS не проверялись»."
         ]
       }
     ],
     "diagram": {
       "nodes": [
-        "Исходное наблюдение",
-        "backend locking",
-        "Ограниченное изменение",
-        "Проверяемый результат"
+        "Операция Terraform",
+        "Backend и путь state",
+        "Блокировка этого state",
+        "Запись состояния"
       ],
       "labels": [
-        "построить гипотезу",
-        "выбрать действие",
-        "повторить проверку"
+        "выбирает область",
+        "получает при поддержке",
+        "разрешает одному писателю"
       ],
-      "caption": "Рисунок дня 58: логика диагностики, не физическая топология. Не снимай живой lock и обеспечь единственного владельца remote object. Границы локальной модели и реального runtime различаются."
+      "caption": "Схема ответственности, не физический трафик: операция выбирает backend и фактический путь state, получает поддерживаемую блокировку и затем может записывать состояние. Другая операция над тем же state ждёт. У отдельного state своя область координации: она не предотвращает двойное управление одним remote object."
     },
-    "example": "Учебный сценарий: {\"lockOwnerActive\": true, \"decision\": \"force_unlock\", \"sameRemoteInTwoStates\": true}. Не снимай живой lock и обеспечь единственного владельца remote object. Проверять в реальной системе: Подтверждены backend/key, живой владелец run и граница ownership.",
+    "example": "Учебный разбор: A активно выполняет apply; B получает ошибку lock для того же state. Правильный первый шаг — подтвердить A по журналу, дождаться завершения и построить свежий plan. Затем выясняется, что ещё один state управляет тем же bucket: ожидание первого lock не устраняет этот второй конфликт. В модели это отражено полями lockOwnerActive, decision и sameRemoteInTwoStates; их изменение не является реальным Terraform run.",
     "commands": [
       {
         "code": "node practice/cases/cli.mjs create 58",
@@ -10343,12 +10352,14 @@
         "verify": "Подтверждены backend/key, живой владелец run и граница ownership. Внешняя среда этим checker не подтверждается."
       }
     ],
-    "task": "Исследуй сценарий дня 58 в редакторе ниже или создай его CLI-командой. Цель: Объяснить связь ресурса со state и совместную работу. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
-    "variant": "Dва state используют разные keys, но один bucket. Решает ли locking каждого этот конфликт?",
-    "solution": "В локальной модели необходимые изменения: {\"decision\": \"wait_and_investigate\", \"sameRemoteInTwoStates\": false}. Не снимай живой lock и обеспечь единственного владельца remote object. Новое условие: Нет: отдельные locks не координируют управление общим объектом между states.",
+    "task": "Сначала без образца запиши гипотезу и минимум два наблюдения для её проверки. Реши модель дня 58 через редактор или CLI, не меняя исходное наблюдение lockOwnerActive. Отдельно составь диагностическую записку: версия/backend/key/workspace → кто держит lock → что сделать до повторного plan → что не доказывает lock. Для конфликта двух state укажи, какое организационное и техническое решение потребуется, не выполняя удаление ресурса. Внешний runtime здесь не запускается.",
+    "variant": "Новый случай: pipeline A помечен failed, но статус дочернего процесса неизвестен. Lock существует уже час. Какие данные ты запросишь до любого unlock? Затем уточни: два state лежат в одном S3 bucket, но управляют совершенно разными ресурсами. Доказывает ли сам общий backend bucket конфликт ownership?",
+    "solution": "Модель: decision = wait_and_investigate, sameRemoteInTwoStates = false; lockOwnerActive сохраняется true. Это целевое решение модели, а не выполненная миграция state. В новом случае возраст блокировки и failed у pipeline не исключают живого процесса: нужны статус фактической операции, владелец, backend/key/workspace и подтверждение завершения. Собственный оставшийся lock после сбоя освобождения исследуют отдельно. Общий bucket хранения разных state допустим; ошибка — двойное управление одним remote object, а не сам факт общего хранилища.",
     "errors": [
-      "Снимать чужой lock сразу после ошибки. Возможно, apply ещё выполняется.",
-      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+      "Принять возраст lock за доказательство, что писатель мёртв. Уточни владельца и фактическую операцию.",
+      "Путать S3 bucket для хранения state с bucket, которым управляет конфигурация. Назови назначение каждого объекта.",
+      "Считать force-unlock исправлением облачного ресурса: команда снимает блокировку, а не проверяет желаемую инфраструктуру.",
+      "Назвать PASS JSON-модели успешным AWS apply. Отдельно перечисли выполненные и невыполненные проверки."
     ],
     "questions": [
       {
@@ -10416,6 +10427,10 @@
         [
           "Can console changes bypass the lock?",
           "Могут console-изменения обойти lock?"
+        ],
+        [
+          "What would you check before considering force-unlock?",
+          "Что ты проверил бы, прежде чем рассматривать force-unlock?"
         ]
       ]
     },
@@ -10451,17 +10466,12 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Who owns this operation, and is it still running? — Кто отвечает за эту операцию и выполняется ли она ещё? Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/state/locking",
       "https://developer.hashicorp.com/terraform/language/backend/s3",
-      "https://developer.hashicorp.com/terraform/cli/commands/plan",
-      "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
-      "https://developer.hashicorp.com/terraform/language/modules",
-      "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
-      "https://developer.hashicorp.com/terraform/tutorials",
-      "https://developer.hashicorp.com/terraform/language/state",
-      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+      "https://developer.hashicorp.com/terraform/cli/commands/force-unlock"
     ]
   },
   {
@@ -10633,7 +10643,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would keep these environments separate to reduce… — Я разделил бы эти окружения, чтобы уменьшить… Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://developer.hashicorp.com/terraform/language/state/purpose",
       "https://developer.hashicorp.com/terraform/language/backend/s3",
@@ -10815,7 +10825,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The resource exists, but we still need to confirm its owner. — Ресурс существует, но ещё нужно подтвердить, кто им управляет. Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://developer.hashicorp.com/terraform/language/state/purpose",
       "https://developer.hashicorp.com/terraform/language/backend/s3",
@@ -10997,7 +11007,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "What evidence would confirm that recovery worked? — Какие данные подтвердят, что восстановление удалось? Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
@@ -11181,7 +11191,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Could you clarify which hosts this playbook should target? — Уточните, для каких хостов предназначен этот playbook? Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
       "https://git-scm.com/docs/git-revert",
@@ -11362,7 +11372,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would avoid storing this secret in the repository. — Я бы не хранил этот секрет в репозитории. Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
       "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
@@ -11549,7 +11559,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The change passed these checks; this part remains unverified. — Изменение прошло эти проверки; эта часть пока не проверена. Произнеси фразу и добавь конкретное условие своего примера. I would описывает гипотетическое действие; I did используй только для реально выполненного.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
@@ -11733,7 +11743,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Does this pipeline build an artifact, deploy it, or do both? — Этот pipeline собирает артефакт, развёртывает его или делает и то и другое? Уточни границы этапов.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -11916,7 +11926,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which event starts this workflow, and which runner executes the job? — Какое событие запускает этот workflow и какой runner выполняет job? Раздели причину запуска и исполнителя.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -12099,7 +12109,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "A cache hit saves time, but I would still run the required checks. — Попадание в cache экономит время, но я всё равно выполнил бы обязательные проверки. Не называй cache доказательством качества артефакта.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -12282,7 +12292,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which repository and branch are allowed to assume this role? — Какому репозиторию и какой ветке разрешено использовать эту роль? Уточни trust policy, а не только permissions policy.",
     "sources": [
       "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
       "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
@@ -12468,7 +12478,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The image was pushed; we still need to confirm that the deployment uses it. — Образ опубликован; ещё нужно подтвердить, что deployment использует именно его. Не объявляй успешный push успешным развёртыванием.",
     "sources": [
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
       "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
@@ -12653,7 +12663,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would promote the same tested artifact and keep environment settings separate. — Я продвинул бы тот же проверенный артефакт, сохранив настройки окружений отдельно. Назови, что остаётся тем же, а что меняется между средами.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -12836,7 +12846,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "What would trigger a rollback, and how would we verify recovery? — Что послужит причиной rollback и как мы проверим восстановление? Уточни критерий до начала выпуска.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -13019,7 +13029,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The pipeline finished successfully; now I would test the user-facing route. — Pipeline завершился успешно; теперь я проверил бы путь, которым пользуется пользователь. Отдели результат автоматизации от поведения приложения.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -13202,7 +13212,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which controller is responsible for bringing this resource back to the desired state? — Какой controller отвечает за приведение этого ресурса к желаемому состоянию? Назови наблюдаемый объект и ответственный механизм.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -13394,7 +13404,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would inspect the owning Deployment instead of editing a managed Pod directly. — Я проверил бы управляющий Deployment вместо прямого изменения управляемого Pod. Объясни, что controller может пересоздать.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -13586,7 +13596,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Do the Service selector and Pod labels match? — Совпадают ли selector у Service и labels у Pod? Сопоставь конкретные значения, затем проверь endpoints.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -13778,7 +13788,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Should this failure stop traffic, restart the container, or allow more startup time? — При этом отказе нужно убрать трафик, перезапустить контейнер или дать больше времени на запуск? Раздели задачи readiness, liveness и startup.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -13970,7 +13980,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which identity needs access: the runner, the node, or the application? — Какой identity нужен доступ: runner, node или самому приложению? Привяжи разрешение к исполнителю запроса.",
     "sources": [
       "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
       "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
@@ -14157,7 +14167,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would read the Pod events before deciding that we need another node. — Прежде чем решить, что нужен ещё один node, я прочитал бы события Pod. Назови причину Pending, а не только статус.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -14349,7 +14359,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which volume contains the data, and what happens if the Pod is replaced? — В каком volume находятся данные и что произойдёт при замене Pod? Раздели жизненный цикл workload и хранилища.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -14541,7 +14551,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "At which hop do we first observe the 503 response? — На каком переходе мы впервые наблюдаем ответ 503? Не назначай причину только по коду статуса.",
     "sources": [
       "https://man7.org/linux/man-pages/man8/ss.8.html",
       "https://www.rfc-editor.org/rfc/rfc9110.html",
@@ -14725,7 +14735,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Do we need more Pods, more node capacity, or a change in the application? — Нужно больше Pods, больше ресурсов nodes или изменение приложения? Свяжи масштабирование с измеренным ограничением.",
     "sources": [
       "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
       "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
@@ -14917,7 +14927,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I would inspect the rendered manifest before applying the chart change. — Перед применением изменения chart я проверил бы получившийся manifest. Раздели шаблон, значения и конечную конфигурацию.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -15101,7 +15111,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Is Git the source of this change, or was it made directly in the cluster? — Источник этого изменения — Git или его внесли прямо в cluster? Уточни направление reconciliation и причину drift.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -15285,7 +15295,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I can explain this model; I have not verified the same behavior in a real cluster yet. — Я могу объяснить эту модель; такое же поведение в реальном cluster я пока не проверял. Честно обозначь границу опыта и предложи следующую проверку.",
     "sources": [
       "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
       "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
@@ -15469,7 +15479,7 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Which user operation does this metric represent? — Какую пользовательскую операцию отражает эта метрика? Подставь факты своего случая. Прошедшее время используй после реальной проверки; для предложенного действия скажи I would.",
     "sources": [
       "https://prometheus.io/docs/alerting/latest/alertmanager/",
       "https://sre.google/sre-book/monitoring-distributed-systems/",
@@ -15650,7 +15660,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Here is what we know so far, and what remains unclear. — Вот что мы пока знаем и что остаётся неясным. Подставь факты своего случая. Прошедшее время используй после реальной проверки; для предложенного действия скажи I would.",
     "sources": [
       "https://prometheus.io/docs/alerting/latest/alertmanager/",
       "https://sre.google/sre-book/monitoring-distributed-systems/",
@@ -15831,7 +15841,7 @@
         "example": "The evidence points to an authorization problem."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "This backup covers data up to this point; later changes may be missing. — Эта резервная копия содержит данные до этого момента; более поздних изменений может не быть. Подставь факты своего случая. Прошедшее время используй после реальной проверки; для предложенного действия скажи I would.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
@@ -16014,7 +16024,7 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "The trade-off is lower cost versus slower recovery. — Компромисс — меньшая стоимость, но более медленное восстановление. Подставь факты своего случая. Прошедшее время используй после реальной проверки; для предложенного действия скажи I would.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
@@ -16193,7 +16203,7 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "Let me focus on the part that matters for your team. — Позвольте сосредоточиться на части, которая важна для вашей команды. Подставь факты своего случая. Прошедшее время используй после реальной проверки; для предложенного действия скажи I would.",
     "sources": [
       "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
@@ -16206,48 +16216,55 @@
   {
     "day": 90,
     "title": "Итоговая защита и незнакомая задача",
-    "lead": "Соединить самостоятельную практику и объяснение решения. Разберём механизм, конкретное условие и способ проверки.",
-    "goal": "Соединить самостоятельную практику и объяснение решения",
-    "prerequisite": "Предыдущие дни программы, особенно день 89. Для модели достаточно Node.js или браузера.",
-    "minutes": "60–90 минут с практикой и английским",
+    "lead": "Защитить решение на реальном локальном сервисе: воспроизвести отказ, отделить rollback кода от восстановления данных и объяснить границы проверки.",
+    "goal": "Показать проверяемые результаты локального capstone и перенести диагностику на новое условие",
+    "prerequisite": "Дни 85–89 и practice/capstone/README_RU.md. Для настоящей практики нужны Python 3 с sqlite3, curl и два окна Terminal; AWS, Docker и платные API не требуются. JSON-модель доступна отдельно.",
+    "minutes": "60–90 минут; незавершённую практику продолжи отдельной попыткой",
     "sections": [
       {
-        "title": "engineering readiness",
+        "title": "Что именно защищаем",
         "body": [
-          "Инженерная готовность оценивается наблюдаемыми задачами и объяснением, а не числом пройденных экранов.",
-          "Итоговая защита соединяет незнакомое условие, самостоятельную попытку, проверку и рассказ. Для локального capstone используй версию приложения, данные/backup, выпуск/rollback и диагностический handoff. Облачная configuration case не даёт подтверждения реального AWS apply. План дальнейшей практики опирается на ошибки, а не обещание offer."
+          "Итог — не титул Middle и не количество закрытых экранов. Ты показываешь конкретный результат: можешь воспроизвести пользовательскую проблему, выбрать проверку, восстановить функцию и объяснить оставшийся риск. Прочитанный разбор, выполненная с подсказкой работа и самостоятельный перенос на новое условие фиксируются отдельно.",
+          "Здесь два независимых задания. JSON-модель дня 90 проверяет согласованность заявления о результатах. Реальный capstone запускает локальный HTTP-сервис и SQLite — встроенную файловую базу данных. HTTP — протокол запросов и ответов; SQLite хранит записи приложения. Успех первого задания не доказывает выполнение второго."
         ]
       },
       {
-        "title": "Механизм и место в системе",
+        "title": "Почему зелёный health не означает работающую запись",
         "body": [
-          "Сначала определите основные операции и пользователей. Затем non-functional requirements: измеримые требования к качеству, например latency и recovery. Явно зафиксируйте assumptions — допущения. Только после этого выбирайте компоненты и обсуждайте альтернативы.",
-          "System design — проектирование системы под заданные требования. На интервью сначала выясните функции, объём работы, latency, доступность, допустимую потерю данных и ограничения. Необходимая оценка важнее точности выдуманного числа. Учебные числа ниже обозначены как допущения, а не статистика рынка."
+          "Путь запроса: curl отправляет POST /records → HTTP handler приложения проверяет текущую конфигурацию выпуска → при разрешённой записи выполняется INSERT в SQLite → клиент получает 201 и созданную запись. GET /healthz в этом учебном приложении возвращает 200 отдельно от проверки записи. Поэтому он не является достаточной проверкой всей пользовательской функции.",
+          "Release — переключение кода или конфигурации выпуска. В учебном v2 настройка failWrites блокирует POST с 503. Rollback возвращает v1 и разрешает новые записи. Но удалённые строки базы он не создаёт заново: для них требуется отдельный restore из backup. Backup — резервная копия данных; restore — восстановление из неё. Их проверяют сравнением конкретных записей и новой записью после восстановления."
         ]
       },
       {
-        "title": "Разбираем наблюдения и доказательства",
+        "title": "Разберём диагностический случай",
         "body": [
-          "Заверши задачу объяснением и точными границами; курс не присваивает производственный стаж.",
-          "Самостоятельный новый case, понятное объяснение, фактические результаты и план закрытия пробелов. Это целевое внешнее доказательство для реальной системы. В локальном сценарии проверяется только согласованность заданной модели. Если нужный runtime отсутствует, статус остаётся «не выполнено», а не PASS."
+          "Учебные наблюдения: /healthz = 200, POST /records = 503, /version показывает v2. Сначала уточни, какая операция не работает: чтение, запись или обе. Сравни тот же POST до и после изменения версии. В этой реализации 503 с training_release_regression указывает на искусственно внесённый отказ выпуска; этот вывод основан на коде нашего lab, а не является универсальной расшифровкой любого HTTP 503.",
+          "После rollback проверь /version, повтори POST и найди созданную запись через GET. Теперь добавим потерю данных: сервер отвечает, новые записи возможны, но контрольной старой записи нет. Это другая неисправность. Повторный rollback сам по себе её не исправит. Восстанови собственную учебную копию при остановленных параллельных writers и проверь содержимое. Этот lab не реализует промышленную процедуру согласованного восстановления."
+        ]
+      },
+      {
+        "title": "Самостоятельная защита и критерии",
+        "body": [
+          "Подробное задание без готового решения находится в practice/capstone/final-assessment.md. Сначала сохрани начальные наблюдения, затем выбери действие и укажи ожидаемый результат до запуска команды. После действия выполни новую проверку. Не переписывай исходную гипотезу задним числом: если она не подтвердилась, объясни изменение решения.",
+          "Rubric — явные критерии разбора. Оцени отдельно: 1) воспроизведение и исходные данные; 2) связь гипотезы с механизмом; 3) ограниченное исправление; 4) подтверждение пользовательской функции и данных; 5) перенос на новое условие; 6) ясный английский и честные границы. Для каждого пункта приложи наблюдение или напиши «не проверено». Автоматическая проверка известного примера проверяет реализацию lab, а не твою самостоятельность."
         ]
       }
     ],
     "diagram": {
       "nodes": [
-        "Исходное наблюдение",
-        "engineering readiness",
-        "Ограниченное изменение",
-        "Проверяемый результат"
+        "Клиент: POST /records",
+        "Приложение: версия и write gate",
+        "SQLite: INSERT и commit",
+        "Ответ: 201 или ошибка"
       ],
       "labels": [
-        "построить гипотезу",
-        "выбрать действие",
-        "повторить проверку"
+        "HTTP-запрос",
+        "при разрешённой записи",
+        "результат операции"
       ],
-      "caption": "Рисунок дня 90: логика диагностики, не физическая топология. Заверши задачу объяснением и точными границами; курс не присваивает производственный стаж. Границы локальной модели и реального runtime различаются."
+      "caption": "Упрощённый путь записи в локальном capstone: запрос проходит через приложение к SQLite и возвращает результат клиенту. При искусственном отказе v2 путь прекращается до INSERT. Отдельный GET /healthz не проходит этот путь, поэтому его 200 не доказывает успешную запись. В этом lab нет reverse proxy, кластера и облачной базы."
     },
-    "example": "Учебный сценарий: {\"caseSolved\": true, \"explanationRecorded\": false, \"limitsNamed\": false, \"claim\": \"guaranteed_middle_offer\"}. Заверши задачу объяснением и точными границами; курс не присваивает производственный стаж. Проверять в реальной системе: Самостоятельный новый case, понятное объяснение, фактические результаты и план закрытия пробелов.",
+    "example": "Выпуск v2: health возвращает 200, но POST возвращает 503. Сравнение /version и тела ошибки связывает отказ с учебным write gate. После rollback v1 новый POST даёт 201, а GET подтверждает запись. После отдельного удаления строк нужен restore, а не ещё один rollback. Фактические статусы и содержимое запиши из собственного запуска; этот разобранный пример не является отчётом о выполненной работе.",
     "commands": [
       {
         "code": "node practice/cases/cli.mjs create 90",
@@ -16262,14 +16279,30 @@
         "flags": "check проверяет заданные поля и неизменность остальных наблюдений. Ничего не исполняет из JSON и не вызывает provider API.",
         "expect": "PASS/FAIL по каждому условию. Exit 0 только при всех выполненных условиях, иначе 1.",
         "verify": "Самостоятельный новый case, понятное объяснение, фактические результаты и план закрытия пробелов. Внешняя среда этим checker не подтверждается."
+      },
+      {
+        "code": "python3 practice/capstone/app.py serve",
+        "purpose": "Запустить настоящий локальный lab. Первое окно Terminal, корень проекта; Python 3 с модулем sqlite3.",
+        "flags": "serve запускает сервер только на 127.0.0.1. Оставь процесс открытым; остановка Control+C.",
+        "expect": "Напечатаны url с фактическим портом и sessionFile. При занятом 8093 используй QUEST_CAPSTONE_PORT=0 перед этой командой.",
+        "verify": "Сохрани оба значения. Во втором окне выполняй запросы к напечатанному URL; порядок и значения приведены в practice/capstone/README_RU.md."
+      },
+      {
+        "code": "curl -i http://127.0.0.1:8093/version",
+        "purpose": "Узнать версию своей запущенной сессии. Второе окно Terminal; подставь напечатанный сервером порт вместо 8093.",
+        "flags": "-i выводит HTTP status и заголовки вместе с телом ответа.",
+        "expect": "HTTP 200 и JSON с version и failWrites. Эти значения меняются учебными release/rollback.",
+        "verify": "Сопоставь версию с результатом POST /records; GET /version сам не доказывает работоспособность записи."
       }
     ],
-    "task": "Исследуй сценарий дня 90 в редакторе ниже или создай его CLI-командой. Цель: Соединить самостоятельную практику и объяснение решения. Начальные значения показаны как наблюдения. Измени только необходимые поля, проверь результат и объясни, почему правка обоснована. Сохрани: гипотеза → изменение → подтверждение → границы проверки. Не выдавай успех модели за выполнение действий в AWS/cluster.",
-    "variant": "Все тесты известного примера проходят, новое условие не решается. Что повторять?",
-    "solution": "В локальной модели необходимые изменения: {\"explanationRecorded\": true, \"limitsNamed\": true, \"claim\": \"specific_training_outcomes_verified\"}. Заверши задачу объяснением и точными границами; курс не присваивает производственный стаж. Новое условие: Механизм и перенос навыка на другой вход, не заучивание одной последовательности команд.",
+    "task": "Сначала реши JSON-модель дня 90 и явно подпиши её границы. Затем отдельно выполни реальную защиту по practice/capstone/final-assessment.md: исходная запись → выпуск с отказом → диагностика → rollback → сравнение данных → восстановление → новая запись. Сохрани команды, статусы и ожидаемый/фактический результат. Ответь по-английски за 60–90 секунд: проблема, гипотеза, проверка, изменение, результат, оставшийся риск. Для технической мысли и английского используй отдельные критерии.",
+    "variant": "Новое условие: резервная копия сделана до записи B; затем потеряны данные. Какая запись вернётся после restore, а какая не обязана вернуться? Сначала предскажи результат, потом проверь на свежей учебной сессии. Затем объясни, почему HTTP 400 на пустом name не является той же неисправностью, что учебный 503 выпуска v2.",
+    "solution": "Модель сохраняет caseSolved = true; исправляются explanationRecorded = true, limitsNamed = true, claim = specific_training_outcomes_verified. Поля модели не являются доказательством реального запуска. В capstone rollback восстанавливает возможность записи v1, restore возвращает содержимое выбранного backup. В новом условии запись A из backup должна вернуться; B после момента backup не гарантируется и в этой учебной копии отсутствует. Это ограничение точки восстановления, а не неуспех rollback. После restore нужна новая успешная запись. HTTP 400 на некорректном теле требует исправить вход, тогда как 503 из write gate требует другого исследования. Отдельный разбор rubric — в конце final-assessment.md.",
     "errors": [
-      "Начать рисовать десятки AWS-сервисов до определения операции и нагрузки.",
-      "Путать результат конфигурационного тренажёра с реальным runtime: называй источник наблюдения и оставшиеся проверки."
+      "Проверить только /healthz и объявить приложение исправным. Повтори пользовательскую операцию записи и чтения.",
+      "Использовать rollback для возвращения удалённых строк. Раздели выпуск приложения и восстановление данных.",
+      "Считать DONE restore достаточным. Сравни контрольные записи, возраст backup и возможность новой записи.",
+      "Выдать verify известного примера или три изменённых поля JSON за самостоятельную защиту. Приложи данные своей попытки и отдельно отметь подсказки."
     ],
     "questions": [
       {
@@ -16324,19 +16357,23 @@
       }
     ],
     "english": {
-      "en": "How would you start designing a new service?",
-      "ru": "С чего начать проектирование нового сервиса?",
-      "answer": "I would clarify the main user operations, expected traffic, data size, latency, availability, and recovery needs. I would make assumptions explicit and confirm the scope. Then I would propose a simple design, walk through a request, and examine failure cases. I would add complexity only when a requirement or measured limitation justifies it.",
-      "translation": "Я уточнил бы пользовательские операции, ожидаемый traffic, размеры данных, latency, доступность и recovery. Зафиксировал бы допущения и границы. Затем предложил бы простую схему, проследил запрос и рассмотрел отказы. Добавлял бы сложность, когда её оправдывает требование или измеренное ограничение.",
-      "logic": "Компоненты следуют из задачи. Пример речи не является биографией читателя. Прошедшее время используй только после реально выполненной работы.",
+      "en": "How did you verify your fix and recovery in the training project?",
+      "ru": "Как ты проверил исправление и восстановление в учебном проекте?",
+      "answer": "In this training scenario, the health check passed, but writes failed after a release. I would compare the version and the response body, then test a rollback. I would verify a new write and read it back. Data recovery is a separate step: I would restore the backup and compare the expected records. I have not done this in production yet.",
+      "translation": "В этом учебном сценарии health-проверка проходила, но после выпуска запись не работала. Я сравнил бы версию и тело ответа, затем проверил бы rollback. Подтвердил бы новую запись и прочитал её обратно. Восстановление данных — отдельный шаг: я восстановил бы backup и сравнил ожидаемые записи. В production я этого пока не делал.",
+      "logic": "Начало описывает условие учебного сценария, далее I would обозначает предложенные действия. После собственного запуска замени соответствующие фразы на I compared / I verified и назови фактический результат. Не говори о выполненном restore, если только прочитал пример.",
       "follow": [
         [
-          "Which requirement changes the design most?",
-          "Какое требование сильнее всего меняет design?"
+          "What does a successful health check fail to prove?",
+          "Чего не доказывает успешная health-проверка?"
         ],
         [
-          "What is out of scope?",
-          "Что вне задачи?"
+          "Which records can be missing after a restore?",
+          "Каких записей может не быть после восстановления?"
+        ],
+        [
+          "What would you change in a production recovery procedure?",
+          "Что ты изменил бы в процедуре восстановления для production?"
         ]
       ]
     },
@@ -16372,14 +16409,12 @@
         "example": "Verify the running version through the real route."
       }
     ],
-    "phrase": "My current hypothesis is…; I would verify it by… — Моя текущая гипотеза…; я проверил бы её следующим образом… Назови конкретное наблюдение. Для своего выполненного lab используй In my local training project, I…",
+    "phrase": "I verified this part with a real request; this part is still untested. — Эту часть я проверил реальным запросом; эта часть пока не проверена. Подставь факты своего случая. Прошедшее время используй после реальной проверки; для предложенного действия скажи I would.",
     "sources": [
-      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
-      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
-      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
-      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
-      "https://opentelemetry.io/docs/concepts/observability-primer/",
-      "https://sre.google/workbook/table-of-contents/"
+      "https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.backup",
+      "https://docs.python.org/3/library/http.server.html",
+      "https://docs.python.org/3/library/urllib.request.html",
+      "https://sre.google/workbook/implementing-slos/"
     ]
   }
 ]
