@@ -17,6 +17,28 @@ import { CaseLab } from '../curriculum/CaseLab';
 import { checkScenario } from '../curriculum/case-core';
 import type { Scenario } from '../curriculum/case-core';
 import figures from '../figures.json';
+const stageGuide: Record<WeekSection, { action: string; result: string }> = {
+  read: {
+    action: 'Прочитай объяснение и разберись в схеме.',
+    result: 'Объясни главную мысль без подсказки.',
+  },
+  practice: {
+    action: 'Сформулируй гипотезу, затем выполни задание.',
+    result: 'Сохрани наблюдение и способ проверки.',
+  },
+  check: {
+    action: 'Сначала ответь сам, затем проверь результат.',
+    result: 'Разбери причину каждой ошибки.',
+  },
+  english: {
+    action: 'Расскажи о решении простыми английскими фразами.',
+    result: 'Отдели свои действия от гипотетического примера.',
+  },
+  review: {
+    action: 'Вернись к трудным вопросам после перерыва.',
+    result: 'Проверь, что можешь вспомнить самостоятельно.',
+  },
+};
 const steps: { id: WeekSection; title: string }[] = [
   { id: 'read', title: 'Понять' },
   { id: 'practice', title: 'Сделать' },
@@ -310,522 +332,545 @@ export function Week({ onBack, entry }: { onBack: () => void; entry?: CourseEntr
           </button>
         ))}
       </nav>
-      <article className="week-reading" key={`${state.day}-${state.section}`}>
-        {state.section === 'read' && (
-          <>
-            <div className="week-objective">
-              <strong>После занятия ты сможешь</strong>
-              <p>{lesson.goal}</p>
-              <small>Перед началом: {lesson.prerequisite}</small>
-            </div>
-            <p className="week-pacing">
-              Три подхода по 20–30 минут: объяснение → практика → проверка и английский. Не спеши к
-              следующему дню, если не можешь объяснить текущий.
-            </p>
-            {lesson.sections.map((s) => (
-              <section key={s.title}>
-                <h3>{s.title}</h3>
-                {s.body.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-              </section>
-            ))}
-            <WeekDiagram day={state.day} {...lesson.diagram} />
-            {figure && (
-              <figure className="week-technical-figure">
-                <img src={`/illustrations/${figure.key}.svg`} alt={figure.title} />
-                <figcaption>
-                  <strong>
-                    Схема {state.day}.1 · {figure.title}
-                  </strong>
-                  <p>{figure.shown}</p>
-                  <p>Как читать: {figure.how}</p>
-                  <p>Ошибка, которой избегаем: {figure.error}</p>
-                </figcaption>
-              </figure>
-            )}
-            <Mechanism key={state.day} day={state.day} />
-            <section className="week-worked">
-              <span className="atlas-eyebrow">РАЗБЕРЁМ ПРИМЕР</span>
-              <p>{lesson.example}</p>
-            </section>
-            <section>
-              <h3>Типичные ошибки</h3>
-              <ul>
-                {lesson.errors.map((e) => (
-                  <li key={e}>{e}</li>
-                ))}
-              </ul>
-            </section>
-            <Action onClick={() => go(state.day, 'practice')}>Перейти к практике</Action>
-          </>
-        )}
-        {state.section === 'practice' && (
-          <>
-            <h3>Настоящие команды — в своей среде</h3>
-            {state.day >= 19 ? (
-              <>
-                <p>
-                  Это проверяемая конфигурационная задача в браузере или Terminal. Она не выполняет
-                  команды из JSON и не создаёт облачные ресурсы. Для самостоятельных
-                  Git/Bash/Python/SQL упражнений дополнительно используй practice/automation;
-                  реальные локальные проверки и модели отмечены отдельно.
-                </p>
-                <details>
-                  <summary>Команды для самостоятельной локальной практики</summary>
-                  <p>
-                    Terminal, корень проекта devops-quest. Python 3 и Git требуются для упражнений;
-                    команды не запускают AWS. Не вставляй слово WORKSPACE буквально — замени
-                    напечатанным путём в кавычках.
-                  </p>
-                  {state.day <= 34 ? (
-                    <>
-                      <Code code="python3 practice/automation/lab.py prepare" />
-                      <p>
-                        Открой report.py в созданной папке, исправь обработку списка сервисов.
-                        Проверяй:
-                      </p>
-                      <Code code={'python3 practice/automation/lab.py check "WORKSPACE"'} />
-                      <p>
-                        Инструкция и отдельные задания Git/Bash/SQL:
-                        practice/automation/README_RU.md. verify проверяет эталон и инструменты, а
-                        не твоё умение.
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <Code code={`node practice/cases/cli.mjs create ${state.day}`} />
-                      <Code code={`node practice/cases/cli.mjs check ${state.day} "INPUT_FILE"`} />
-                      <p>
-                        Проверяется модель из JSON. Права, сеть и поведение настоящего provider или
-                        cluster проверяются отдельно.
-                      </p>
-                    </>
-                  )}
-                  {state.day === 90 && (
-                    <>
-                      <p>
-                        Итоговый реальный HTTP/SQLite-проект: запуск → регрессия release → rollback
-                        → восстановление данных.
-                      </p>
-                      <Code code="python3 practice/capstone/app.py serve" />
-                      <p>
-                        Вторая вкладка Terminal: команды из practice/capstone/README_RU.md с SESSION
-                        из вывода сервера. Учебный сервер доступен только на loopback.
-                      </p>
-                    </>
-                  )}
-                </details>
-                <CaseLab
-                  key={state.day}
-                  day={state.day}
-                  draft={state.progress.drafts[lessonId(state.day)]}
-                  onHint={() => update((d) => ({ ...d, helped: true }))}
-                  onDraft={(raw) =>
-                    setState((s) => ({
-                      ...s,
-                      progress: {
-                        ...s.progress,
-                        drafts: { ...s.progress.drafts, [lessonId(s.day)]: raw },
-                      },
-                      days: s.days.map((d, i) => (i === s.day - 1 ? { ...d, practice: false } : d)),
-                    }))
-                  }
-                />
-              </>
-            ) : state.day <= 10 ? (
-              <>
-                <p>
-                  Веб-страница не исполняет эти команды и не получает доступ к Terminal. Приложенный
-                  комплект practice/week-one запускается отдельно в Docker. Все задания выполняются
-                  из /work внутри контейнера. На Mac не вводи пути /opt/quest и /work в обычном
-                  Terminal.
-                </p>
-                <details>
-                  <summary>Подготовить лабораторию на Mac</summary>
-                  <p>
-                    Открой Docker Desktop. В Terminal перейди в корень проекта devops-quest. Первый
-                    запуск собирает образ; нужен доступ к официальному registry и apt-репозиторию
-                    Ubuntu. Затем:
-                  </p>
-                  <Code code={'bash practice/week-one/run.sh'} />
-                  <p>Откроется Bash внутри изолированной Linux-среды. Для проверки дня:</p>
-                  <Code code={`cd /work\nbash /opt/quest/check.sh ${state.day}`} />
-                  <p>
-                    Проверяются файлы и отдельные результаты, а не весь ход работы. Выход exit
-                    удаляет временную среду; перед ним скопируй наблюдения в заметку. Полная
-                    инструкция — practice/week-one/README_RU.md. Для дня 7 systemd не запускается.
-                  </p>
-                </details>
-              </>
-            ) : (
-              <>
-                <p>
-                  Команды ниже выполняются в Terminal Mac из корня проекта, отдельно от браузера.
-                  Для сетевого lab нужны установленный Node.js и curl. Docker, AWS, sudo, публичные
-                  порты и реальные ключи не требуются.
-                </p>
-                <details>
-                  <summary>Подготовить сетевую практику на Mac</summary>
-                  <p>В первом окне Terminal запусти:</p>
-                  <Code code="node practice/network/lab.mjs" />
-                  <p>
-                    Оставь окно открытым. Во втором выполняй запросы. По умолчанию app слушает
-                    127.0.0.1:8091, proxy — 127.0.0.1:8092. Если порты заняты, не останавливай чужие
-                    процессы: выбери динамические порты по README.
-                  </p>
-                  <p>
-                    SESSION_FILE в примерах замени точным путём sessionFile из startup. Если путь
-                    содержит пробелы, заключи его в кавычки. Фактические порты тоже смотри там.
-                    Остановить свои серверы: Control+C в первом окне. Дни 12, 13, 15, 17 используют
-                    fixtures; реальные DNS/TLS/SSH-инфраструктура и nginx этим lab не
-                    развёртываются. Для дня 18 запусти свежую сессию, чтобы увидеть исходный 502.
-                  </p>
-                </details>
-              </>
-            )}
-            {lesson.commands.map((c, i) => (
-              <section className="week-command" key={c.code}>
-                <span className="atlas-eyebrow">
-                  КОМАНДА {state.day}.{i + 1}
-                </span>
-                <h3>{c.purpose}</h3>
-                <Code code={c.code} />
-                <p>
-                  <strong>Как читать:</strong> {c.flags}
-                </p>
-                <p>
-                  <strong>Ожидаем:</strong> {c.expect}
-                </p>
-                <p>
-                  <strong>Проверяем:</strong> {c.verify}
-                </p>
-              </section>
-            ))}
-            <section className="week-assignment">
-              <h3>Твоя задача</h3>
-              <p>{lesson.task}</p>
-              <h4>Новое условие — попробуй самостоятельно</h4>
-              <p>{lesson.variant}</p>
-            </section>
-            <label className="week-field">
-              Наблюдения и вывод (минимум 40 символов)
-              <textarea
-                maxLength={6000}
-                value={work.notes}
-                onChange={(e) => update((d) => ({ ...d, notes: e.target.value, practice: false }))}
-                placeholder="Среда → команда → наблюдение → что это доказывает → ограничение"
-              />
-            </label>
-            <button
-              className="atlas-small-button"
-              disabled={work.notes.trim().length < 40 || !casePass}
-              onClick={() => update((d) => ({ ...d, practice: true }))}
-            >
-              {work.practice ? 'Выполнение отмечено тобой ✓' : 'Сохранить своё выполнение практики'}
-            </button>
-            <p className="atlas-caption">
-              Для дней 19–90 сначала исправь конфигурационную задачу. Это твоя отметка о практике.
-              Приложение не проверяет Terminal и не выдаёт её за автоматический результат.
-            </p>
-            <details
-              onToggle={(e) => {
-                if (e.currentTarget.open) update((d) => ({ ...d, helped: true }));
-              }}
-            >
-              <summary>Ответ и разбор — после своей попытки</summary>
-              <p>{lesson.solution}</p>
-            </details>
-            <Action onClick={() => go(state.day, 'check')}>Проверить понимание</Action>
-          </>
-        )}
-        {state.section === 'check' && (
-          <>
-            <h3>Вспомни без текста урока</h3>
-            <p>
-              Четыре вопроса и одно новое условие. Выбери ответы, затем проверь. После ошибки тема
-              вернётся в повторение; правильный ответ после разбора отмечается как работа с
-              поддержкой.
-            </p>
-            {lesson.questions.map((q, i) => (
-              <fieldset className="week-question" key={q.prompt}>
-                <legend>
-                  {i === 4 ? 'Новое условие' : `Вопрос ${i + 1}`}. {q.prompt}
-                </legend>
-                {q.options.map((o, j) => (
-                  <label key={o}>
-                    <input
-                      type="radio"
-                      name={`week-${state.day}-${i}`}
-                      checked={work.answers[i] === j}
-                      onChange={() =>
-                        update((d) => ({
-                          ...d,
-                          answers: d.answers.map((a, k) => (k === i ? j : a)),
-                          checked: false,
-                          checkedOn: '',
-                        }))
-                      }
-                    />
-                    {o}
-                  </label>
-                ))}
-                {work.checked && (
-                  <div
-                    className={
-                      work.answers[i] === q.answer ? 'week-feedback good' : 'week-feedback'
-                    }
-                  >
-                    <strong>{work.answers[i] === q.answer ? 'Верно.' : 'Нужно исправить.'}</strong>{' '}
-                    {q.why}
-                  </div>
-                )}
-              </fieldset>
-            ))}
-            <Action disabled={work.answers.some((a) => a < 0)} onClick={check}>
-              Проверить пять ответов
-            </Action>
-            {ok && (
+      <div className="lesson-workspace">
+        <article className="week-reading" key={`${state.day}-${state.section}`}>
+          {state.section === 'read' && (
+            <>
               <div className="week-objective">
-                <h3>Тест пройден</h3>
-                <p>
-                  Теперь объясни тему вслух и своими словами на английском. Выбор вариантов — только
-                  часть навыка.
-                </p>
-                <Action onClick={() => go(state.day, 'english')}>Сформулировать ответ</Action>
+                <strong>После занятия ты сможешь</strong>
+                <p>{lesson.goal}</p>
+                <small>Перед началом: {lesson.prerequisite}</small>
               </div>
-            )}
-          </>
-        )}
-        {state.section === 'english' && (
-          <>
-            <span className="atlas-eyebrow">INTERVIEW · СВОЯ МЫСЛЬ ПРЕЖДЕ ОБРАЗЦА</span>
-            <h3>{lesson.english.en}</h3>
-            <Speak text={lesson.english.en} />
-            <details>
-              <summary>Перевод вопроса</summary>
-              <p>{lesson.english.ru}</p>
-            </details>
-            <label className="week-field">
-              Твой ответ на английском
-              <textarea
-                maxLength={4000}
-                value={work.english}
-                onChange={(e) => update((d) => ({ ...d, english: e.target.value }))}
-                placeholder="I would first… / In my training lab, I…"
-              />
-            </label>
-            <p>
-              Ориентир: 3–5 предложений. Определение → действие → наблюдение → проверка. Текст
-              сохраняется автоматически. Автоматической оценки свободной речи здесь нет.
-            </p>
-            <button
-              className="atlas-small-button"
-              onClick={() => {
-                setShowExample((x) => !x);
-                update((d) => ({ ...d, helped: true }));
-              }}
-            >
-              {showExample ? 'Скрыть образец' : 'Посмотреть образец и перевод'}
-            </button>
-            {showExample && (
-              <div className="week-answer">
-                <h4>Пример B1–B2</h4>
-                <p lang="en">{lesson.english.answer}</p>
-                <Speak text={lesson.english.answer} />
-                <p>{lesson.english.translation}</p>
-                <strong>Почему подходит</strong>
-                <p>{lesson.english.logic}</p>
-              </div>
-            )}
-            <section>
-              <h3>Будь готов к уточнениям</h3>
-              {lesson.english.follow.map(([en, ru]) => (
-                <div className="week-follow" key={en}>
-                  <strong lang="en">{en}</strong>
-                  <p>{ru}</p>
-                </div>
+              <p className="week-pacing">
+                Три подхода по 20–30 минут: объяснение → практика → проверка и английский. Не спеши
+                к следующему дню, если не можешь объяснить текущий.
+              </p>
+              {lesson.sections.map((s) => (
+                <section key={s.title}>
+                  <h3>{s.title}</h3>
+                  {s.body.map((p) => (
+                    <p key={p}>{p}</p>
+                  ))}
+                </section>
               ))}
-              <p>
-                Ответь на оба вопроса без образца. Если не уверен, уточни условие: “Could you
-                clarify which environment we are talking about?” — «Уточните, о каком окружении идёт
-                речь?»
-              </p>
-            </section>
-            <section className="week-phrase">
-              <h3>Естественная рабочая фраза</h3>
-              <p>{lesson.phrase}</p>
-            </section>
-            <h3>Шесть слов в контексте</h3>
-            <p>
-              Послушай, произнеси вслух и используй каждое слово в своём предложении. Голос зависит
-              от браузера и ОС.
-            </p>
-            <div className="week-vocabulary">
-              {lesson.words.map((w) => (
-                <article key={w.en}>
-                  <h4 lang="en">{w.en}</h4>
-                  <span>{w.ru}</span>
-                  <p lang="en">{w.example}</p>
-                  <Speak text={`${w.en}. ${w.example}`} />
-                </article>
-              ))}
-            </div>
-            <Action onClick={() => go(state.day, 'review')}>Составить повторение</Action>
-          </>
-        )}
-        {state.section === 'review' && (
-          <>
-            <h3>Подтверди понимание, затем вернись позже</h3>
-            <ul>
-              <li>Могу своими словами объяснить: {lesson.goal}</li>
-              <li>Могу назвать наблюдение, которое подтверждает вывод, и его границы.</li>
-              <li>Могу решить новое условие и ответить на два уточнения.</li>
-            </ul>
-            <div className="week-status">
-              <p>
-                Тест: <strong>{ok ? '5 из 5 верно' : 'ещё не подтверждён'}</strong>
-              </p>
-              <p>
-                Практика:{' '}
-                <strong>
-                  {work.practice ? 'отмечена тобой' : 'нужна заметка и своё выполнение'}
-                </strong>
-              </p>
-              <p>
-                Английский:{' '}
-                <strong>
-                  {work.english.trim().length >= 40 ? 'свой ответ сохранён' : 'добавь свой ответ'}
-                </strong>
-              </p>
-            </div>
-            <p>
-              Сначала вспомни, затем оцени себя. Самостоятельная оценка требует верного теста,
-              проверенного сегодня. Для нового повторения используй кнопку новой попытки ниже. При
-              успешных проверках в разные дни интервалы составляют 1, 3, 7, 14 и 30 дней от
-              очередной проверки. Ошибка возвращает тему на сегодня; подсказка — на завтра.
-              Повторные нажатия сегодня не продвигают этап.
-            </p>
-            <div className="week-switch">
-              <button
-                onClick={() => {
-                  setState((s) => gradeDay(s, correct, 'again'));
-                  setNotice('Тема назначена на сегодня.');
-                }}
-              >
-                Пока не могу объяснить
-              </button>
-              <button
-                onClick={() => {
-                  setState((s) => gradeDay(s, correct, 'hint'));
-                  setNotice('Повторение завтра: была нужна поддержка.');
-                }}
-              >
-                Нужна поддержка
-              </button>
-              <button
-                disabled={!ok || work.checkedOn !== dayKey()}
-                onClick={() => {
-                  setState((s) => gradeDay(s, correct, 'good'));
-                  setNotice(
-                    work.helped
-                      ? 'Подсказка учтена: повторение завтра.'
-                      : 'Самопроверка сохранена. Следующая дата показана ниже.',
-                  );
-                }}
-              >
-                Вспомнил самостоятельно
-              </button>
-            </div>
-            {work.helped && (
-              <p className="atlas-caption">
-                В этой попытке был разбор/образец. Для новой самостоятельной попытки сбрось только
-                ответы теста кнопкой ниже, затем отвечай без поддержки.
-              </p>
-            )}
-            <button
-              className="atlas-small-button"
-              onClick={() => {
-                update((d) => ({
-                  ...d,
-                  answers: emptyDay().answers,
-                  checked: false,
-                  checkedOn: '',
-                  helped: false,
-                }));
-                go(state.day, 'check');
-              }}
-            >
-              Новая попытка теста без подсказок
-            </button>
-            <p>
-              <strong>Следующее повторение:</strong> {review?.due ?? 'выбери оценку выше'}
-              {review && ` · этап ${review.stage}`}
-            </p>
-            {due.length > 0 && (
-              <div>
-                <h4>Сейчас к повторению</h4>
-                {due.map((l) => (
-                  <button
-                    className="atlas-small-button"
-                    key={l.day}
-                    onClick={() => {
+              <WeekDiagram day={state.day} {...lesson.diagram} />
+              {figure && (
+                <figure className="week-technical-figure">
+                  <img src={`/illustrations/${figure.key}.svg`} alt={figure.title} />
+                  <figcaption>
+                    <strong>
+                      Схема {state.day}.1 · {figure.title}
+                    </strong>
+                    <p>{figure.shown}</p>
+                    <p>Как читать: {figure.how}</p>
+                    <p>Ошибка, которой избегаем: {figure.error}</p>
+                  </figcaption>
+                </figure>
+              )}
+              <Mechanism key={state.day} day={state.day} />
+              <section className="week-worked">
+                <span className="atlas-eyebrow">РАЗБЕРЁМ ПРИМЕР</span>
+                <p>{lesson.example}</p>
+              </section>
+              <section>
+                <h3>Типичные ошибки</h3>
+                <ul>
+                  {lesson.errors.map((e) => (
+                    <li key={e}>{e}</li>
+                  ))}
+                </ul>
+              </section>
+              <Action onClick={() => go(state.day, 'practice')}>Перейти к практике</Action>
+            </>
+          )}
+          {state.section === 'practice' && (
+            <>
+              <h3>Настоящие команды — в своей среде</h3>
+              {state.day >= 19 ? (
+                <>
+                  <p>
+                    Это проверяемая конфигурационная задача в браузере или Terminal. Она не
+                    выполняет команды из JSON и не создаёт облачные ресурсы. Для самостоятельных
+                    Git/Bash/Python/SQL упражнений дополнительно используй practice/automation;
+                    реальные локальные проверки и модели отмечены отдельно.
+                  </p>
+                  <details>
+                    <summary>Команды для самостоятельной локальной практики</summary>
+                    <p>
+                      Terminal, корень проекта devops-quest. Python 3 и Git требуются для
+                      упражнений; команды не запускают AWS. Не вставляй слово WORKSPACE буквально —
+                      замени напечатанным путём в кавычках.
+                    </p>
+                    {state.day <= 34 ? (
+                      <>
+                        <Code code="python3 practice/automation/lab.py prepare" />
+                        <p>
+                          Открой report.py в созданной папке, исправь обработку списка сервисов.
+                          Проверяй:
+                        </p>
+                        <Code code={'python3 practice/automation/lab.py check "WORKSPACE"'} />
+                        <p>
+                          Инструкция и отдельные задания Git/Bash/SQL:
+                          practice/automation/README_RU.md. verify проверяет эталон и инструменты, а
+                          не твоё умение.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <Code code={`node practice/cases/cli.mjs create ${state.day}`} />
+                        <Code
+                          code={`node practice/cases/cli.mjs check ${state.day} "INPUT_FILE"`}
+                        />
+                        <p>
+                          Проверяется модель из JSON. Права, сеть и поведение настоящего provider
+                          или cluster проверяются отдельно.
+                        </p>
+                      </>
+                    )}
+                    {state.day === 90 && (
+                      <>
+                        <p>
+                          Итоговый реальный HTTP/SQLite-проект: запуск → регрессия release →
+                          rollback → восстановление данных.
+                        </p>
+                        <Code code="python3 practice/capstone/app.py serve" />
+                        <p>
+                          Вторая вкладка Terminal: команды из practice/capstone/README_RU.md с
+                          SESSION из вывода сервера. Учебный сервер доступен только на loopback.
+                        </p>
+                      </>
+                    )}
+                  </details>
+                  <CaseLab
+                    key={state.day}
+                    day={state.day}
+                    draft={state.progress.drafts[lessonId(state.day)]}
+                    onHint={() => update((d) => ({ ...d, helped: true }))}
+                    onDraft={(raw) =>
                       setState((s) => ({
                         ...s,
-                        day: l.day,
-                        section: 'check',
+                        progress: {
+                          ...s.progress,
+                          drafts: { ...s.progress.drafts, [lessonId(s.day)]: raw },
+                        },
                         days: s.days.map((d, i) =>
-                          i === l.day - 1
-                            ? {
-                                ...d,
-                                answers: emptyDay().answers,
-                                checked: false,
-                                checkedOn: '',
-                                helped: false,
-                              }
-                            : d,
+                          i === s.day - 1 ? { ...d, practice: false } : d,
                         ),
-                      }));
-                    }}
-                  >
-                    День {l.day}: {l.title}
-                  </button>
+                      }))
+                    }
+                  />
+                </>
+              ) : state.day <= 10 ? (
+                <>
+                  <p>
+                    Веб-страница не исполняет эти команды и не получает доступ к Terminal.
+                    Приложенный комплект practice/week-one запускается отдельно в Docker. Все
+                    задания выполняются из /work внутри контейнера. На Mac не вводи пути /opt/quest
+                    и /work в обычном Terminal.
+                  </p>
+                  <details>
+                    <summary>Подготовить лабораторию на Mac</summary>
+                    <p>
+                      Открой Docker Desktop. В Terminal перейди в корень проекта devops-quest.
+                      Первый запуск собирает образ; нужен доступ к официальному registry и
+                      apt-репозиторию Ubuntu. Затем:
+                    </p>
+                    <Code code={'bash practice/week-one/run.sh'} />
+                    <p>Откроется Bash внутри изолированной Linux-среды. Для проверки дня:</p>
+                    <Code code={`cd /work\nbash /opt/quest/check.sh ${state.day}`} />
+                    <p>
+                      Проверяются файлы и отдельные результаты, а не весь ход работы. Выход exit
+                      удаляет временную среду; перед ним скопируй наблюдения в заметку. Полная
+                      инструкция — practice/week-one/README_RU.md. Для дня 7 systemd не запускается.
+                    </p>
+                  </details>
+                </>
+              ) : (
+                <>
+                  <p>
+                    Команды ниже выполняются в Terminal Mac из корня проекта, отдельно от браузера.
+                    Для сетевого lab нужны установленный Node.js и curl. Docker, AWS, sudo,
+                    публичные порты и реальные ключи не требуются.
+                  </p>
+                  <details>
+                    <summary>Подготовить сетевую практику на Mac</summary>
+                    <p>В первом окне Terminal запусти:</p>
+                    <Code code="node practice/network/lab.mjs" />
+                    <p>
+                      Оставь окно открытым. Во втором выполняй запросы. По умолчанию app слушает
+                      127.0.0.1:8091, proxy — 127.0.0.1:8092. Если порты заняты, не останавливай
+                      чужие процессы: выбери динамические порты по README.
+                    </p>
+                    <p>
+                      SESSION_FILE в примерах замени точным путём sessionFile из startup. Если путь
+                      содержит пробелы, заключи его в кавычки. Фактические порты тоже смотри там.
+                      Остановить свои серверы: Control+C в первом окне. Дни 12, 13, 15, 17
+                      используют fixtures; реальные DNS/TLS/SSH-инфраструктура и nginx этим lab не
+                      развёртываются. Для дня 18 запусти свежую сессию, чтобы увидеть исходный 502.
+                    </p>
+                  </details>
+                </>
+              )}
+              {lesson.commands.map((c, i) => (
+                <section className="week-command" key={c.code}>
+                  <span className="atlas-eyebrow">
+                    КОМАНДА {state.day}.{i + 1}
+                  </span>
+                  <h3>{c.purpose}</h3>
+                  <Code code={c.code} />
+                  <p>
+                    <strong>Как читать:</strong> {c.flags}
+                  </p>
+                  <p>
+                    <strong>Ожидаем:</strong> {c.expect}
+                  </p>
+                  <p>
+                    <strong>Проверяем:</strong> {c.verify}
+                  </p>
+                </section>
+              ))}
+              <section className="week-assignment">
+                <h3>Твоя задача</h3>
+                <p>{lesson.task}</p>
+                <h4>Новое условие — попробуй самостоятельно</h4>
+                <p>{lesson.variant}</p>
+              </section>
+              <label className="week-field">
+                Наблюдения и вывод (минимум 40 символов)
+                <textarea
+                  maxLength={6000}
+                  value={work.notes}
+                  onChange={(e) =>
+                    update((d) => ({ ...d, notes: e.target.value, practice: false }))
+                  }
+                  placeholder="Среда → команда → наблюдение → что это доказывает → ограничение"
+                />
+              </label>
+              <button
+                className="atlas-small-button"
+                disabled={work.notes.trim().length < 40 || !casePass}
+                onClick={() => update((d) => ({ ...d, practice: true }))}
+              >
+                {work.practice
+                  ? 'Выполнение отмечено тобой ✓'
+                  : 'Сохранить своё выполнение практики'}
+              </button>
+              <p className="atlas-caption">
+                Для дней 19–90 сначала исправь конфигурационную задачу. Это твоя отметка о практике.
+                Приложение не проверяет Terminal и не выдаёт её за автоматический результат.
+              </p>
+              <details
+                onToggle={(e) => {
+                  if (e.currentTarget.open) update((d) => ({ ...d, helped: true }));
+                }}
+              >
+                <summary>Ответ и разбор — после своей попытки</summary>
+                <p>{lesson.solution}</p>
+              </details>
+              <Action onClick={() => go(state.day, 'check')}>Проверить понимание</Action>
+            </>
+          )}
+          {state.section === 'check' && (
+            <>
+              <h3>Вспомни без текста урока</h3>
+              <p>
+                Четыре вопроса и одно новое условие. Выбери ответы, затем проверь. После ошибки тема
+                вернётся в повторение; правильный ответ после разбора отмечается как работа с
+                поддержкой.
+              </p>
+              {lesson.questions.map((q, i) => (
+                <fieldset className="week-question" key={q.prompt}>
+                  <legend>
+                    {i === 4 ? 'Новое условие' : `Вопрос ${i + 1}`}. {q.prompt}
+                  </legend>
+                  {q.options.map((o, j) => (
+                    <label key={o}>
+                      <input
+                        type="radio"
+                        name={`week-${state.day}-${i}`}
+                        checked={work.answers[i] === j}
+                        onChange={() =>
+                          update((d) => ({
+                            ...d,
+                            answers: d.answers.map((a, k) => (k === i ? j : a)),
+                            checked: false,
+                            checkedOn: '',
+                          }))
+                        }
+                      />
+                      {o}
+                    </label>
+                  ))}
+                  {work.checked && (
+                    <div
+                      className={
+                        work.answers[i] === q.answer ? 'week-feedback good' : 'week-feedback'
+                      }
+                    >
+                      <strong>
+                        {work.answers[i] === q.answer ? 'Верно.' : 'Нужно исправить.'}
+                      </strong>{' '}
+                      {q.why}
+                    </div>
+                  )}
+                </fieldset>
+              ))}
+              <Action disabled={work.answers.some((a) => a < 0)} onClick={check}>
+                Проверить пять ответов
+              </Action>
+              {ok && (
+                <div className="week-objective">
+                  <h3>Тест пройден</h3>
+                  <p>
+                    Теперь объясни тему вслух и своими словами на английском. Выбор вариантов —
+                    только часть навыка.
+                  </p>
+                  <Action onClick={() => go(state.day, 'english')}>Сформулировать ответ</Action>
+                </div>
+              )}
+            </>
+          )}
+          {state.section === 'english' && (
+            <>
+              <span className="atlas-eyebrow">INTERVIEW · СВОЯ МЫСЛЬ ПРЕЖДЕ ОБРАЗЦА</span>
+              <h3>{lesson.english.en}</h3>
+              <Speak text={lesson.english.en} />
+              <details>
+                <summary>Перевод вопроса</summary>
+                <p>{lesson.english.ru}</p>
+              </details>
+              <label className="week-field">
+                Твой ответ на английском
+                <textarea
+                  maxLength={4000}
+                  value={work.english}
+                  onChange={(e) => update((d) => ({ ...d, english: e.target.value }))}
+                  placeholder="I would first… / In my training lab, I…"
+                />
+              </label>
+              <p>
+                Ориентир: 3–5 предложений. Определение → действие → наблюдение → проверка. Текст
+                сохраняется автоматически. Автоматической оценки свободной речи здесь нет.
+              </p>
+              <button
+                className="atlas-small-button"
+                onClick={() => {
+                  setShowExample((x) => !x);
+                  update((d) => ({ ...d, helped: true }));
+                }}
+              >
+                {showExample ? 'Скрыть образец' : 'Посмотреть образец и перевод'}
+              </button>
+              {showExample && (
+                <div className="week-answer">
+                  <h4>Пример B1–B2</h4>
+                  <p lang="en">{lesson.english.answer}</p>
+                  <Speak text={lesson.english.answer} />
+                  <p>{lesson.english.translation}</p>
+                  <strong>Почему подходит</strong>
+                  <p>{lesson.english.logic}</p>
+                </div>
+              )}
+              <section>
+                <h3>Будь готов к уточнениям</h3>
+                {lesson.english.follow.map(([en, ru]) => (
+                  <div className="week-follow" key={en}>
+                    <strong lang="en">{en}</strong>
+                    <p>{ru}</p>
+                  </div>
+                ))}
+                <p>
+                  Ответь на оба вопроса без образца. Если не уверен, уточни условие: “Could you
+                  clarify which environment we are talking about?” — «Уточните, о каком окружении
+                  идёт речь?»
+                </p>
+              </section>
+              <section className="week-phrase">
+                <h3>Естественная рабочая фраза</h3>
+                <p>{lesson.phrase}</p>
+              </section>
+              <h3>Шесть слов в контексте</h3>
+              <p>
+                Послушай, произнеси вслух и используй каждое слово в своём предложении. Голос
+                зависит от браузера и ОС.
+              </p>
+              <div className="week-vocabulary">
+                {lesson.words.map((w) => (
+                  <article key={w.en}>
+                    <h4 lang="en">{w.en}</h4>
+                    <span>{w.ru}</span>
+                    <p lang="en">{w.example}</p>
+                    <Speak text={`${w.en}. ${w.example}`} />
+                  </article>
                 ))}
               </div>
-            )}
-            {state.day < lessons.length ? (
-              <Action onClick={() => go(state.day + 1)}>Следующий день</Action>
-            ) : (
-              <div className="week-objective">
-                <h3>Все 90 занятий доступны</h3>
+              <Action onClick={() => go(state.day, 'review')}>Составить повторение</Action>
+            </>
+          )}
+          {state.section === 'review' && (
+            <>
+              <h3>Подтверди понимание, затем вернись позже</h3>
+              <ul>
+                <li>Могу своими словами объяснить: {lesson.goal}</li>
+                <li>Могу назвать наблюдение, которое подтверждает вывод, и его границы.</li>
+                <li>Могу решить новое условие и ответить на два уточнения.</li>
+              </ul>
+              <div className="week-status">
                 <p>
-                  Пройди все девяносто маршрутов и повтори ошибки. Затем вернись к сетевому
-                  практикуму в атласе. Следующие 72 дня пока спроектированы, но не представлены
-                  такими полными занятиями.
+                  Тест: <strong>{ok ? '5 из 5 верно' : 'ещё не подтверждён'}</strong>
                 </p>
-                <Action onClick={onBack}>К практике пути запроса</Action>
+                <p>
+                  Практика:{' '}
+                  <strong>
+                    {work.practice ? 'отмечена тобой' : 'нужна заметка и своё выполнение'}
+                  </strong>
+                </p>
+                <p>
+                  Английский:{' '}
+                  <strong>
+                    {work.english.trim().length >= 40 ? 'свой ответ сохранён' : 'добавь свой ответ'}
+                  </strong>
+                </p>
               </div>
-            )}
-          </>
-        )}
-        <aside className="week-sources">
-          <h4>Основания и границы</h4>
-          <p>
-            Авторские объяснения. Для Linux указана Ubuntu 24.04; сетевой HTTP-lab использует
-            Node.js локально на Mac. DNS/TLS/SSH fixtures и реальные HTTP-запросы отмечены отдельно.
-            Источники:
-          </p>
-          {lesson.sources.map((u) => (
-            <a key={u} href={u} target="_blank" rel="noreferrer">
-              {u.replace('https://', '')}
-            </a>
-          ))}
-          <p>
-            Сравнивай команды с документацией своей версии. Выполняй их только в указанном окружении
-            и проверяй фактический результат.
-          </p>
+              <p>
+                Сначала вспомни, затем оцени себя. Самостоятельная оценка требует верного теста,
+                проверенного сегодня. Для нового повторения используй кнопку новой попытки ниже. При
+                успешных проверках в разные дни интервалы составляют 1, 3, 7, 14 и 30 дней от
+                очередной проверки. Ошибка возвращает тему на сегодня; подсказка — на завтра.
+                Повторные нажатия сегодня не продвигают этап.
+              </p>
+              <div className="week-switch">
+                <button
+                  onClick={() => {
+                    setState((s) => gradeDay(s, correct, 'again'));
+                    setNotice('Тема назначена на сегодня.');
+                  }}
+                >
+                  Пока не могу объяснить
+                </button>
+                <button
+                  onClick={() => {
+                    setState((s) => gradeDay(s, correct, 'hint'));
+                    setNotice('Повторение завтра: была нужна поддержка.');
+                  }}
+                >
+                  Нужна поддержка
+                </button>
+                <button
+                  disabled={!ok || work.checkedOn !== dayKey()}
+                  onClick={() => {
+                    setState((s) => gradeDay(s, correct, 'good'));
+                    setNotice(
+                      work.helped
+                        ? 'Подсказка учтена: повторение завтра.'
+                        : 'Самопроверка сохранена. Следующая дата показана ниже.',
+                    );
+                  }}
+                >
+                  Вспомнил самостоятельно
+                </button>
+              </div>
+              {work.helped && (
+                <p className="atlas-caption">
+                  В этой попытке был разбор/образец. Для новой самостоятельной попытки сбрось только
+                  ответы теста кнопкой ниже, затем отвечай без поддержки.
+                </p>
+              )}
+              <button
+                className="atlas-small-button"
+                onClick={() => {
+                  update((d) => ({
+                    ...d,
+                    answers: emptyDay().answers,
+                    checked: false,
+                    checkedOn: '',
+                    helped: false,
+                  }));
+                  go(state.day, 'check');
+                }}
+              >
+                Новая попытка теста без подсказок
+              </button>
+              <p>
+                <strong>Следующее повторение:</strong> {review?.due ?? 'выбери оценку выше'}
+                {review && ` · этап ${review.stage}`}
+              </p>
+              {due.length > 0 && (
+                <div>
+                  <h4>Сейчас к повторению</h4>
+                  {due.map((l) => (
+                    <button
+                      className="atlas-small-button"
+                      key={l.day}
+                      onClick={() => {
+                        setState((s) => ({
+                          ...s,
+                          day: l.day,
+                          section: 'check',
+                          days: s.days.map((d, i) =>
+                            i === l.day - 1
+                              ? {
+                                  ...d,
+                                  answers: emptyDay().answers,
+                                  checked: false,
+                                  checkedOn: '',
+                                  helped: false,
+                                }
+                              : d,
+                          ),
+                        }));
+                      }}
+                    >
+                      День {l.day}: {l.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {state.day < lessons.length ? (
+                <Action onClick={() => go(state.day + 1)}>Следующий день</Action>
+              ) : (
+                <div className="week-objective">
+                  <h3>Все 90 занятий доступны</h3>
+                  <p>
+                    Пройди все девяносто маршрутов и повтори ошибки. Затем вернись к сетевому
+                    практикуму в атласе. Следующие 72 дня пока спроектированы, но не представлены
+                    такими полными занятиями.
+                  </p>
+                  <Action onClick={onBack}>К практике пути запроса</Action>
+                </div>
+              )}
+            </>
+          )}
+          <aside className="week-sources">
+            <h4>Основания и границы</h4>
+            <p>
+              Авторские объяснения. Для Linux указана Ubuntu 24.04; сетевой HTTP-lab использует
+              Node.js локально на Mac. DNS/TLS/SSH fixtures и реальные HTTP-запросы отмечены
+              отдельно. Источники:
+            </p>
+            {lesson.sources.map((u) => (
+              <a key={u} href={u} target="_blank" rel="noreferrer">
+                {u.replace('https://', '')}
+              </a>
+            ))}
+            <p>
+              Сравнивай команды с документацией своей версии. Выполняй их только в указанном
+              окружении и проверяй фактический результат.
+            </p>
+          </aside>
+        </article>
+        <aside className="lesson-compass" aria-label="Ориентир занятия">
+          <span className="compass-label">СЕЙЧАС</span>
+          <h3>{steps.find((s) => s.id === state.section)?.title}</h3>
+          <p>{stageGuide[state.section].action}</p>
+          <hr />
+          <span className="compass-label">ПЕРЕД СЛЕДУЮЩИМ ШАГОМ</span>
+          <p>{stageGuide[state.section].result}</p>
+          <small>
+            День {state.day} / 90 · {phase.title}
+          </small>
         </aside>
-      </article>
+      </div>
       <footer className="week-backup">
         <strong>Сохрани свою работу</strong>
         <p>

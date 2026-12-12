@@ -112,9 +112,11 @@ export function LearningTools({
         ← К обучению
       </button>
       <span className="atlas-eyebrow">DEVOPS QUEST / ИНСТРУМЕНТЫ ОБУЧЕНИЯ</span>
-      <h1>Найти. Вспомнить. Применить.</h1>
+      <h1>{tab === 'review' ? 'Повторить английский' : 'Найти учебный материал'}</h1>
       <p>
-        Материалы курса и английский для инженерной работы. Прогресс курса сохраняется отдельно.
+        {tab === 'review'
+          ? 'Термины из курса, рабочие фразы и интервальное повторение.'
+          : 'Уроки, вопросы интервью и термины в одном поиске.'}
       </p>
       <div className="week-switch" aria-label="Инструменты">
         <button aria-pressed={tab === 'search'} onClick={() => setTab('search')}>
@@ -199,19 +201,36 @@ export function LearningTools({
         </>
       ) : (
         <>
-          <h2>Сначала вспомни своими словами</h2>
-          <p>
-            Прочитай термин вслух, объясни его значение и составь рабочую фразу. Затем открой ответ.
-            FSRS рассчитывает срок повторения по твоей оценке воспоминания; это не проверка
-            технического навыка.
+          <p className="review-instruction">
+            Сначала произнеси термин, объясни значение и составь свою рабочую фразу. Затем открой
+            ответ.
           </p>
-          <p>
-            К повторению сейчас: <strong>{due.length}</strong> · Изучается:{' '}
-            {Object.keys(deck.cards).length} / {terms.length} · До 10 новых слов в день.
-          </p>
+          <dl className="review-stats">
+            <div>
+              <dt>К повторению</dt>
+              <dd>{due.length}</dd>
+            </div>
+            <div>
+              <dt>В изучении</dt>
+              <dd>
+                {Object.keys(deck.cards).length}
+                <small> / {terms.length}</small>
+              </dd>
+            </div>
+            <div>
+              <dt>Новых сегодня</dt>
+              <dd>
+                {introduced}
+                <small> / 10</small>
+              </dd>
+            </div>
+          </dl>
           {ready && next ? (
             <article className="learning-flashcard" key={next.id}>
-              <small>{deck.cards[next.id] ? 'ПОВТОРЕНИЕ' : 'НОВОЕ СЛОВО'}</small>
+              <div className="review-card-top">
+                <small>{deck.cards[next.id] ? 'ПОВТОРЕНИЕ' : 'НОВОЕ СЛОВО'}</small>
+                <span>{revealed ? '02 / Сверь ответ' : '01 / Вспомни сам'}</span>
+              </div>
               <h2>{next.title}</h2>
               <Speak text={next.title} />
               {!revealed ? (
@@ -220,12 +239,13 @@ export function LearningTools({
                 </button>
               ) : (
                 <>
+                  <div className="review-reveal-label">ЗНАЧЕНИЕ И ПРИМЕР</div>
                   <h3>{next.answer}</h3>
                   <p>{next.logic}</p>
                   {next.translation && <p>{next.translation}</p>}
                   <fieldset>
                     <legend>Насколько уверенно вспомнил до показа ответа?</legend>
-                    <div className="week-switch">
+                    <div className="week-switch review-ratings">
                       {(['Не вспомнил', 'С трудом', 'Вспомнил', 'Легко'] as const).map(
                         (label, i) => (
                           <button
@@ -262,6 +282,10 @@ export function LearningTools({
           )}
           <details>
             <summary>Как работает расписание?</summary>
+            <p>
+              FSRS рассчитывает срок по твоей оценке воспоминания. Это самооценка, а не проверка
+              технического навыка.
+            </p>
             <p>
               Не вспомнил — короткий возврат к слову. Более уверенное воспоминание влияет на
               следующий интервал. Термины из уроков объединены без повторения одинакового

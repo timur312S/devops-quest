@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Atlas } from './Atlas';
 import './styles.css';
 import './editorial.css';
+import './product-ui.css';
 
 const Library = lazy(() => import('./App').then((module) => ({ default: module.App })));
 function Workspace() {
