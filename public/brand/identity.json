@@ -1,5 +1,6 @@
 {
   "name": "DevOps Practice",
+  "symbol": "turtle — steady progress; personal choice of project creator",
   "tagline_en": "Learn. Build. Interview.",
   "tagline_ru": "Обучение, практика и подготовка к интервью.",
   "mark_viewbox": [
@@ -7,8 +8,11 @@
     72
   ],
   "minimum_symbol_pixels": 16,
-  "minimum_wordmark_width": 220,
-  "clear_space": "at least one main stem width (12/88 of symbol width)",
+  "minimum_wordmark_width": {
+    "en": 320,
+    "ru": 400
+  },
+  "clear_space": "at least 12/88 of symbol width",
   "font": "PT Sans",
   "font_license": "SIL OFL 1.1",
   "colors": {

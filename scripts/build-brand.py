@@ -11,8 +11,10 @@ OUT = ROOT / 'public' / 'brand'
 OUT.mkdir(parents=True, exist_ok=True)
 DOC = ROOT / 'docs' / 'brand'
 INK = '#18181b'
-MARK = ('<path fill-rule="evenodd" d="M6 8h18c16 0 24 9 24 24s-8 24-24 24H6V8zm12 12v24h6c8 0 12-4 12-12s-4-12-12-12H18Z"/>'
-        '<path fill-rule="evenodd" d="M42 8h16c14 0 22 8 22 20s-8 20-22 20h-4v16H42V8zm12 12v16h4c7 0 10-3 10-8s-3-8-10-8h-4Z"/>')
+# Turtle seen from above. Separate shell plates leave true transparent seams.
+# No masks, strokes or raster images: the silhouette also exports reliably to PNG.
+MARK = ('<path d="M36 15V9a8 8 0 0 1 16 0v6Z M24 22 13 15q-5-3-5 3v4l14 10Z M64 22l11-7q5-3 5 3v4L66 32Z M24 48 13 57q-4 3-1 7l2 2 15-9Z M64 48l11 9q4 3 1 7l-2 2-15-9Z M39 59l5 12 5-12Z"/>'
+ '<path d="M45.5 12c8 .4 15 4 19 10l-10 6-9-6Z M67 25c2 4 3 9 2 15-.2 5-1 9-3 13l-9-8V31Z M64 56c-4 5-10 8-18.5 8v-9l9-6Z M42.5 64c-8.5 0-14.5-3-18.5-8l9.5-7 9 6Z M22 53c-2-4-2.8-8-3-13-1-6 0-11 2-15l10 6v14Z M23.5 22c4-6 11-9.6 19-10v10l-9 6Z M44 26l9 5.5v13L44 50l-9-5.5v-13Z"/>')
 FONTS = {}
 for weight, name in [('regular','PT_Sans-Web-Regular.ttf'),('bold','PT_Sans-Web-Bold.ttf')]:
     font=TTFont(ROOT/'public'/'fonts'/name)
@@ -44,7 +46,7 @@ def svg(body,width,height,title):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title"><title id="title">{title}</title>{body}</svg>\n'
 
 for name,color in [('mark.svg',INK),('mark-inverse.svg','#ffffff')]:
-    (OUT/name).write_text(svg(mark(0,0,88,color),88,72,'DevOps Practice — DP mark'))
+    (OUT/name).write_text(svg(mark(0,0,88,color),88,72,'DevOps Practice — turtle mark'))
 for language,tagline in [('en','Learn. Build. Interview.'),('ru','Обучение, практика и подготовка к интервью.')]:
     for inverse in [False,True]:
         color='#ffffff' if inverse else INK
@@ -65,12 +67,12 @@ body+=mark(124,478,130,'#ffffff')+label('DevOps Practice',298,542,72,'#ffffff','
 body+=label('ЗНАК / РЕАЛЬНЫЙ РАЗМЕР',80,733,14,'#71717a','bold')
 for x,size in [(84,16),(210,24),(354,32),(530,48),(740,72)]:
     body+=mark(x,782,size)+label(f'{size} px',x,891,15,'#626268')
-body+=label('DP',1010,809,55,INK,'bold')+label('от знания к действию',1013,851,18,'#626268')
+body+=label('ЧЕРЕПАХА',1010,809,31,INK,'bold')+label('устойчивый прогресс',1013,851,18,'#626268')
 body+='<path d="M80 936H1360" stroke="#e4e4e7"/>'
 body+=label('PT Sans · кириллица + Latin · SIL Open Font License 1.1',80,976,16,'#626268')
 body+=label('Чёрный. Белый. Практика.',1050,976,16,'#626268')
 board=DOC/'identity-board.svg';board.write_text(svg(body,1440,1020,'DevOps Practice — знак, надпись RU / EN, инверсия и малые размеры'))
-manifest={"name":"DevOps Practice","tagline_en":"Learn. Build. Interview.","tagline_ru":"Обучение, практика и подготовка к интервью.","mark_viewbox":[88,72],"minimum_symbol_pixels":16,"minimum_wordmark_width":220,"clear_space":"at least one main stem width (12/88 of symbol width)","font":"PT Sans","font_license":"SIL OFL 1.1","colors":{"ink":INK,"white":"#ffffff","neutral":"#71717a"},"production":"hand-authored vector paths and outlined licensed font glyphs; no embedded raster","localization_status":"full RU/EN application localization remains pending"}
+manifest={"name":"DevOps Practice","symbol":"turtle — steady progress; personal choice of project creator","tagline_en":"Learn. Build. Interview.","tagline_ru":"Обучение, практика и подготовка к интервью.","mark_viewbox":[88,72],"minimum_symbol_pixels":16,"minimum_wordmark_width":{"en":320,"ru":400},"clear_space":"at least 12/88 of symbol width","font":"PT Sans","font_license":"SIL OFL 1.1","colors":{"ink":INK,"white":"#ffffff","neutral":"#71717a"},"production":"hand-authored vector paths and outlined licensed font glyphs; no embedded raster","localization_status":"full RU/EN application localization remains pending"}
 (OUT/'identity.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
 try:
     import fitz
