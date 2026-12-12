@@ -1,28 +1,60 @@
-# DevOps Practice
+# DevOps Practice — руководство по айдентике
 
-Public-facing name: **DevOps Practice**.
-English descriptor: **Learn. Build. Interview.**
-Russian descriptor: **Обучение, практика и подготовка к интервью.**
+Название: **DevOps Practice**. Английская подпись: **Learn. Build. Interview.**
+Русская подпись: **Обучение, практика и подготовка к интервью.**
 
-The identity follows the product's monochrome design direction. This name is
-chosen for clarity; it is descriptive and is not claimed to be unique or
-trademark-cleared. Research and the reusable editorial brief are in this folder.
+## Концепция
 
-`devops-practice-concept.png` is an AI-generated visual exploration. The
-production SVG mark is a manually constructed geometric interpretation of the
-DP concept, not an automatically traced or supposedly vector-generated bitmap.
-Editable SVGs: `public/brand/mark.svg`, `mark-inverse.svg`, favicon `public/icon.svg`.
-Web text uses the existing licensed PT Sans font. No third-party logo was copied.
+Компактная плоская монограмма DP объединяет две буквы общей областью.
+Соединение означает связь объяснения с практикой, а повторяемая геометрия —
+последовательную проверку результата. Это знак бренда, а не техническая схема.
+Название выбрано за понятность; оно описательное. Уникальность, доступность
+домена и проверка товарного знака не заявляются. Результаты поиска — в research.ru.md.
 
-The public-facing name, app headers and page title are updated. Package and
-repository names, historical releases, storage keys and exported progress
-formats retain their prior technical identifiers for compatibility. This is
-branding, not a content migration. Old backups must continue to load.
+## Готовые файлы
 
-The RU / EN request is separate and pending full implementation; this change
-does not represent all 90 lessons as translated or independently reviewed.
+- public/brand/mark.svg — основной знак; mark-inverse.svg — белый на прозрачном фоне.
+- public/brand/wordmark-en.svg и wordmark-ru.svg — знак, название и подпись.
+- Версии с суффиксом -inverse — для тёмного фона.
+- PNG рядом с SVG — растровые экспорты, а не исходники.
+- public/icon.svg — favicon; public/brand/favicon-*.png — размеры 16–180 px.
+- docs/brand/identity-board.svg и .png — обзор комплекта.
+- scripts/build-brand.py — воспроизводимый исходник построения.
 
-Validation: 56 tests, TypeScript and production build passed. The new mark and
-name were inspected in the live interface at desktop and 390×844; document
-width equals client width (375 px after scrollbar), without horizontal overflow.
-No progress-storage identifier was renamed. English localization is still pending.
+Все финальные SVG содержат настоящие векторные пути без встроенного растра.
+Надписи построены из лицензированных контуров PT Sans. Тексты и размеры
+редактируются в Python-исходнике. Шрифты и лицензия SIL OFL 1.1 находятся
+в public/fonts. Предыдущий devops-practice-concept.png — генеративный эскиз,
+сохранённый как история поиска, а не финальный знак.
+
+## Применение
+
+Цвета: чёрный #18181b, белый #ffffff, серый #71717a.
+Минимум для отдельного знака — 16 px. При таком размере не добавляйте подпись.
+Для подписи RU используйте ширину композиции от 400 px, EN — от 320 px;
+при меньшей ширине используйте знак и название как текст интерфейса.
+Свободное поле — не меньше толщины основной стойки (12/88 ширины знака).
+Не растягивайте знак, не меняйте взаимное положение букв, не добавляйте тени,
+градиенты, перспективу и декоративные рамки.
+
+## Воспроизведение
+
+Python 3, fonttools 4.69.1 и pymupdf 1.28.2 (или совместимые версии):
+
+```sh
+python3 scripts/build-brand.py
+```
+
+Генератор работает без сети и использует шрифты из репозитория.
+
+## Совместимость
+
+Пользовательские название, favicon и метаданные обновлены согласованно.
+Storage keys, идентификаторы уроков и вопросов, адрес репозитория и архивы
+сохраняются. Переименование не требует сброса прогресса.
+
+Полная локализация RU / EN с общим прогрессом остаётся отдельной незавершённой
+задачей. Две подписи логотипа не означают перевод интерфейса и курса.
+
+Проверка выпуска 1.4.2: 56 тестов, TypeScript и production build прошли.
+Знак и заголовок проверены в работающем приложении; переполнения по ширине нет.

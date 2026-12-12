@@ -1,0 +1,21 @@
+{
+  "name": "DevOps Practice",
+  "tagline_en": "Learn. Build. Interview.",
+  "tagline_ru": "Обучение, практика и подготовка к интервью.",
+  "mark_viewbox": [
+    88,
+    72
+  ],
+  "minimum_symbol_pixels": 16,
+  "minimum_wordmark_width": 220,
+  "clear_space": "at least one main stem width (12/88 of symbol width)",
+  "font": "PT Sans",
+  "font_license": "SIL OFL 1.1",
+  "colors": {
+    "ink": "#18181b",
+    "white": "#ffffff",
+    "neutral": "#71717a"
+  },
+  "production": "hand-authored vector paths and outlined licensed font glyphs; no embedded raster",
+  "localization_status": "full RU/EN application localization remains pending"
+}
