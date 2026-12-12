@@ -8,17 +8,23 @@ import './product-ui.css';
 const Library = lazy(() => import('./App').then((module) => ({ default: module.App })));
 function Workspace() {
   const [library, setLibrary] = useState(false);
+  const [questionId, setQuestionId] = useState<string | undefined>();
   return library ? (
     <>
       <button className="atlas-library-return" onClick={() => setLibrary(false)}>
         ← Вернуться к обучению
       </button>
       <Suspense fallback={<p>Открываем библиотеку…</p>}>
-        <Library />
+        <Library initialQuestionId={questionId} />
       </Suspense>
     </>
   ) : (
-    <Atlas onOpenLibrary={() => setLibrary(true)} />
+    <Atlas
+      onOpenLibrary={(id) => {
+        setQuestionId(id);
+        setLibrary(true);
+      }}
+    />
   );
 }
 createRoot(document.getElementById('root')!).render(

@@ -11,6 +11,7 @@ import { Action, downloadFile } from '../atlas/ui';
 import { Speak } from '../ui';
 import { Mechanism, WeekDiagram } from './Mechanism';
 import './week.css';
+import { LessonPhoto } from '../learning/LessonPhoto';
 import blueprint from '../../docs/curriculum/90-day-blueprint.json';
 import scenarios from '../curriculum/scenarios.json';
 import { CaseLab } from '../curriculum/CaseLab';
@@ -67,7 +68,15 @@ function loadWeek(): { state: WeekState; warning: string } {
     };
   }
 }
-export function Week({ onBack, entry }: { onBack: () => void; entry?: CourseEntry }) {
+export function Week({
+  onBack,
+  entry,
+  onOpenReview,
+}: {
+  onBack: () => void;
+  entry?: CourseEntry;
+  onOpenReview?: (day: number, words: string[]) => void;
+}) {
   const [initial] = useState(loadWeek);
   const [state, setState] = useState(() =>
     entry ? enterCourse(initial.state, entry) : initial.state,
@@ -353,6 +362,7 @@ export function Week({ onBack, entry }: { onBack: () => void; entry?: CourseEntr
                   ))}
                 </section>
               ))}
+              <LessonPhoto key={state.day} day={state.day} />
               <WeekDiagram day={state.day} {...lesson.diagram} />
               {figure && (
                 <figure className="week-technical-figure">
@@ -704,6 +714,25 @@ export function Week({ onBack, entry }: { onBack: () => void; entry?: CourseEntr
                   </article>
                 ))}
               </div>
+              {onOpenReview && (
+                <section className="review-scope">
+                  <p>
+                    Закрепи эти слова отдельно от технической самопроверки. Расписание и оценки
+                    хранятся в английском тренажёре.
+                  </p>
+                  <button
+                    className="atlas-small-button"
+                    onClick={() =>
+                      onOpenReview(
+                        state.day,
+                        lesson.words.map((w) => w.en),
+                      )
+                    }
+                  >
+                    Повторить слова этого урока
+                  </button>
+                </section>
+              )}
               <Action onClick={() => go(state.day, 'review')}>Составить повторение</Action>
             </>
           )}

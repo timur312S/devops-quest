@@ -57,3 +57,61 @@ test('Orama returns Russian and English results with section filtering', async (
   assert.ok(russian.items.every((r) => r.kind === 'lesson'));
   assert.equal((await findMaterials('zzzzzzzzzzzzzzzz')).count, 0);
 });
+
+test('lesson vocabulary stays in its selected scope and global new-word limit survives repeated reviews', async () => {
+  const { reviewSelection } = await import('../src/learning/engine.ts');
+  const now = new Date('2026-12-11T18:00:00Z');
+  let deck = emptyDeck();
+  const ids = terms.slice(2, 5).map((t) => t.id);
+  assert.equal(reviewSelection(deck, now, ids).next.id, ids[0]);
+  for (const word of terms.slice(0, 10)) deck = rateTerm(deck, word.id, Rating.Good, now);
+  const nextTime = new Date('2026-12-11T18:01:00Z');
+  deck = rateTerm(deck, terms[0].id, Rating.Good, nextTime);
+  assert.equal(reviewSelection(deck, nextTime).introduced, 10);
+  assert.equal(reviewSelection(deck, nextTime).next, undefined);
+  const tomorrow = new Date('2026-12-12T18:00:00Z');
+  assert.ok(reviewSelection(deck, tomorrow).next);
+  assert.ok(reviewSelection(deck, nextTime).upcoming);
+  const dueAt = new Date(+deck.cards[terms[0].id].due + 1);
+  assert.ok(reviewSelection(deck, dueAt, [terms[0].id]).due.every((t) => t.id === terms[0].id));
+  assert.equal(reviewSelection(deck, nextTime, []).next, undefined);
+});
+
+test('every lesson term resolves to a stable vocabulary card for the lesson-to-review action', async () => {
+  const { readdirSync } = await import('node:fs');
+  const { termId } = await import('../src/learning/entry.ts');
+  const known = new Set(terms.map((t) => t.id));
+  for (const file of readdirSync('src/week/chapters').filter((f) => f.endsWith('.json'))) {
+    for (const lesson of JSON.parse(readFileSync(`src/week/chapters/${file}`, 'utf8'))) {
+      assert.ok(lesson.words.length > 0);
+      for (const word of lesson.words)
+        assert.ok(known.has(termId(word.en)), `day ${lesson.day}: ${word.en}`);
+    }
+  }
+});
+
+test('saving after corrupted storage retains the original recovery record across later ratings', async () => {
+  const { persistDeck, REVIEW_KEY } = await import('../src/learning/engine.ts');
+  const data = new Map([[REVIEW_KEY, '{broken original']]);
+  const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  const first = rateTerm(emptyDeck(), terms[0].id, Rating.Good, new Date());
+  persistDeck(storage, first);
+  assert.equal(data.get(REVIEW_KEY + '.recovery'), '{broken original');
+  const second = rateTerm(first, terms[1].id, Rating.Good, new Date());
+  persistDeck(storage, second);
+  assert.equal(data.get(REVIEW_KEY + '.recovery'), '{broken original');
+  assert.equal(Object.keys(parseDeck(data.get(REVIEW_KEY)).cards).length, 2);
+});
+test('failure to preserve damaged storage prevents its replacement', async () => {
+  const { persistDeck, REVIEW_KEY } = await import('../src/learning/engine.ts');
+  const data = new Map([[REVIEW_KEY, 'original damaged data']]);
+  const storage = {
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => {
+      if (k.endsWith('.recovery')) throw new Error('quota');
+      data.set(k, v);
+    },
+  };
+  assert.throws(() => persistDeck(storage, emptyDeck()));
+  assert.equal(data.get(REVIEW_KEY), 'original damaged data');
+});

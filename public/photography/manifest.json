@@ -8,5 +8,15 @@
     "file": "vertical-rhythm.webp",
     "bytes": 146370,
     "sha256": "1f99ae83cacd06075ee778707dc1ab67352f07705ba37f1468476853816cfb15"
+  },
+  {
+    "file": "raspberry-pi-and-switch.jpg",
+    "bytes": 167324,
+    "sha256": "0649920d98499b07d883d4bbe84dc97b2fc0dc94e9382f35da0f49cbc823bfc3"
+  },
+  {
+    "file": "network-equipment.jpg",
+    "bytes": 268144,
+    "sha256": "992713ba8e450370f1beb8334617c6f081f2de9628c4b66c759c0bb4c69a8c59"
   }
 ]

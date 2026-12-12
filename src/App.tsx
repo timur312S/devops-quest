@@ -52,10 +52,14 @@ function readInitial() {
 function countWord(n: number, forms: string[]) {
   return `${n} ${forms[n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2]}`;
 }
-export function App() {
+export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) {
   const [progress, setProgress] = useState<Progress>(readInitial),
-    [view, setView] = useState<View>('today'),
-    [session, setSession] = useState<string[] | null>(null),
+    [view, setView] = useState<View>(initialQuestionId ? 'practice' : 'today'),
+    [session, setSession] = useState<string[] | null>(
+      initialQuestionId && questions.some((q) => q.id === initialQuestionId)
+        ? [initialQuestionId]
+        : null,
+    ),
     [caseId, setCaseId] = useState<string | null>(null),
     [code, setCode] = useState<number | null>(null),
     [mockId, setMockId] = useState<string | null>(null),

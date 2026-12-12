@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  dueTerms,
+  reviewSelection,
   emptyDeck,
   findMaterials,
   parseDeck,
+  persistDeck,
   rateTerm,
   REVIEW_KEY,
   terms,
 } from './engine';
 import type { Deck } from './engine';
+import { termId } from './entry';
+import type { LearningEntry } from './entry';
 import type { Grade } from 'ts-fsrs';
 import catalog from './catalog.json';
 import { downloadFile } from '../atlas/ui';
@@ -18,11 +21,16 @@ const labels: Record<string, string> = { lesson: 'Урок', question: 'Инте
 export function LearningTools({
   onBack,
   onLesson,
+  onQuestion,
+  entry,
 }: {
   onBack: () => void;
   onLesson: (day: number) => void;
+  onQuestion: (id: string) => void;
+  entry?: LearningEntry;
 }) {
-  const [tab, setTab] = useState<'search' | 'review'>('search');
+  const [tab, setTab] = useState<'search' | 'review'>(entry?.tab ?? 'search');
+  const [focused, setFocused] = useState(!!entry?.words?.length);
   const [query, setQuery] = useState(''),
     [kind, setKind] = useState('all');
   const [results, setResults] = useState<{ count: number; items: typeof catalog }>({
@@ -39,6 +47,7 @@ export function LearningTools({
   const [pending, setPending] = useState<Deck | null>(null),
     [undo, setUndo] = useState<Deck | null>(null);
   const [clock, setClock] = useState(() => Date.now());
+  const [recoveryRaw, setRecoveryRaw] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const answer = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -47,7 +56,11 @@ export function LearningTools({
   useEffect(() => {
     try {
       const raw = localStorage.getItem(REVIEW_KEY);
-      if (raw) setDeck(parseDeck(raw));
+      if (raw) {
+        setRecoveryRaw(raw);
+        setDeck(parseDeck(raw));
+        setRecoveryRaw('');
+      }
     } catch {
       setNotice(
         'Не удалось прочитать повторения. Прежние данные не заменены. Перед новой попыткой сохрани резервную копию.',
@@ -86,18 +99,12 @@ export function LearningTools({
       clearTimeout(timer);
     };
   }, [query, kind]);
-  const due = dueTerms(deck, new Date(clock));
-  const today = new Date(clock).toLocaleDateString();
-  const introduced = Object.values(deck.introduced).filter(
-    (stamp) => new Date(stamp).toLocaleDateString() === today,
-  ).length;
-  const next = due[0] ?? (introduced < 10 ? terms.find((t) => !deck.cards[t.id]) : undefined);
+  const scope = focused ? entry?.words?.map(termId) : undefined;
+  const { due, introduced, next, upcoming, pool } = reviewSelection(deck, new Date(clock), scope);
   useEffect(() => setRevealed(false), [next?.id]);
   const save = (value: Deck) => {
     try {
-      const previous = localStorage.getItem(REVIEW_KEY);
-      if (previous) localStorage.setItem(REVIEW_KEY + '.before-change', previous);
-      localStorage.setItem(REVIEW_KEY, JSON.stringify(value));
+      persistDeck(localStorage, value);
       setNotice('Повторения сохранены на этом устройстве.');
     } catch {
       setNotice('Браузер не сохранил данные. Скачай JSON перед закрытием.');
@@ -191,9 +198,14 @@ export function LearningTools({
               <p>{selected.translation}</p>
               <p>{selected.logic}</p>
               {selected.kind === 'question' && (
+                <button className="atlas-button" onClick={() => onQuestion(selected.id)}>
+                  Ответить на этот вопрос
+                </button>
+              )}
+              {selected.kind === 'question' && (
                 <p>
-                  Для полной тренировки вопроса открой его номер в библиотеке → Практика. Свободный
-                  ответ оценивается по критериям, а не автоматически.
+                  В тренировке сначала ответь сам. Свободный ответ оценивается по критериям, а не
+                  автоматически.
                 </p>
               )}
             </article>
@@ -201,6 +213,16 @@ export function LearningTools({
         </>
       ) : (
         <>
+          {focused && (
+            <div className="review-scope">
+              <strong>
+                Слова занятия {entry?.day} · {pool.length} терминов
+              </strong>
+              <button className="atlas-inline-link" onClick={() => setFocused(false)}>
+                Перейти ко всем словам
+              </button>
+            </div>
+          )}
           <p className="review-instruction">
             Сначала произнеси термин, объясни значение и составь свою рабочую фразу. Затем открой
             ответ.
@@ -211,7 +233,7 @@ export function LearningTools({
               <dd>{due.length}</dd>
             </div>
             <div>
-              <dt>В изучении</dt>
+              <dt>Всего в изучении</dt>
               <dd>
                 {Object.keys(deck.cards).length}
                 <small> / {terms.length}</small>
@@ -266,8 +288,13 @@ export function LearningTools({
             </article>
           ) : (
             <p role="status">
-              На сейчас всё. Следующий срок появится автоматически. Можно вернуться к уроку или
-              найти нужный термин через поиск.
+              На сейчас всё.{' '}
+              {upcoming
+                ? `Следующее повторение: ${deck.cards[upcoming.id].due.toLocaleString('ru-RU')}.`
+                : introduced >= 10
+                  ? 'Сегодня уже добавлено 10 новых слов. Новые будут доступны завтра по времени этого устройства.'
+                  : 'В этом наборе пока нет доступных слов.'}{' '}
+              Можно вернуться к уроку или выбрать все слова.
             </p>
           )}
           {undo && (
@@ -354,6 +381,15 @@ export function LearningTools({
         </>
       )}
       {notice && <p role="status">{notice}</p>}
+      {recoveryRaw && (
+        <button
+          onClick={() =>
+            downloadFile('devops-quest-english-recovery.json', recoveryRaw, 'application/json')
+          }
+        >
+          Скачать непрочитанные данные
+        </button>
+      )}
     </section>
   );
 }

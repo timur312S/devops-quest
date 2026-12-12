@@ -5,6 +5,7 @@ import type { AtlasState, AtlasView } from './atlas-model';
 import { Action, downloadFile } from './atlas/ui';
 import { Today } from './atlas/Today';
 import type { CourseEntry } from './week/entry';
+import type { LearningEntry } from './learning/entry';
 import { Lesson } from './atlas/Lesson';
 import { Laboratory } from './atlas/Laboratory';
 import { Interview } from './atlas/Interview';
@@ -42,7 +43,7 @@ function readAtlas(): { data: AtlasState; warning: string } {
     };
   }
 }
-export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
+export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void }) {
   const [initial] = useState(readAtlas);
   const [state, setState] = useState(initial.data);
   const [notice, setNotice] = useState(initial.warning);
@@ -50,6 +51,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
   const [planOpen, setPlanOpen] = useState(false);
   const [weekOpen, setWeekOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [toolsEntry, setToolsEntry] = useState<LearningEntry | undefined>();
   const [weekEntry, setWeekEntry] = useState<CourseEntry | undefined>();
   function openCourse(entry?: CourseEntry) {
     setToolsOpen(false);
@@ -207,6 +209,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
           className="atlas-plan-link atlas-tools-link"
           aria-current={toolsOpen ? 'page' : undefined}
           onClick={() => {
+            setToolsEntry(undefined);
             setToolsOpen(true);
             setWeekOpen(false);
           }}
@@ -214,7 +217,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
           Поиск и повторение <span>↗</span>
         </button>
         <div className="atlas-sidebar-divider" />
-        <button className="atlas-library-link" onClick={onOpenLibrary}>
+        <button className="atlas-library-link" onClick={() => onOpenLibrary()}>
           <Icon name="route" size={20} />
           <span>
             Библиотека<small>Темы, словарь и тренировки</small>
@@ -320,13 +323,27 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: () => void }) {
           {toolsOpen ? (
             <Suspense fallback={<p role="status">Открываем инструменты…</p>}>
               <LearningTools
-                onBack={() => setToolsOpen(false)}
+                key={toolsEntry?.day ?? 'all'}
+                entry={toolsEntry}
+                onQuestion={(id) => onOpenLibrary(id)}
+                onBack={() => {
+                  if (toolsEntry?.day) openCourse({ day: toolsEntry.day, section: 'english' });
+                  else setToolsOpen(false);
+                }}
                 onLesson={(day) => openCourse({ day })}
               />
             </Suspense>
           ) : weekOpen ? (
             <Suspense fallback={<p role="status">Открываем учебный маршрут…</p>}>
-              <Week onBack={() => navigate('today')} entry={weekEntry} />
+              <Week
+                onBack={() => navigate('today')}
+                entry={weekEntry}
+                onOpenReview={(day, words) => {
+                  setToolsEntry({ tab: 'review', day, words });
+                  setWeekOpen(false);
+                  setToolsOpen(true);
+                }}
+              />
             </Suspense>
           ) : (
             <>

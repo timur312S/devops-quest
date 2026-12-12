@@ -91,3 +91,5 @@ Russian translations, exercises and commentary adapted for DevOps Quest;
 no endorsement implied. Original third-party PDF collections are not bundled.
 
 Learning tools added in v1.3.0: Orama (Apache-2.0); ts-fsrs, Monaco Editor, @monaco-editor/react, xterm.js and FitAddon (MIT). Exact package versions, dependency license identifiers and original notices are distributed in /licenses/index.json and /licenses/. Monaco 0.53.0 is pinned after auditing the newer dependency tree. No CodeSandbox or LearnHouse runtime is incorporated.
+
+Contextual lesson photographs in v1.4.0: RAIL P (RAIL.PHOTOGRAPHY) and MSDN.WhiteKnight, CC0 1.0, Wikimedia Commons. Full original-file sources, license links, credits and hashes are in /photography/README.md and /photography/manifest.json. These are factual illustrations, without endorsement by the authors or depicted manufacturers. No NASA or museum images are bundled in this iteration.

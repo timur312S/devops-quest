@@ -64,6 +64,38 @@ export function parseDeck(raw: string): Deck {
   }
   return { version: 1, introduced, cards };
 }
+export function persistDeck(
+  storage: { getItem(key: string): string | null; setItem(key: string, value: string): void },
+  deck: Deck,
+) {
+  const encoded = JSON.stringify(deck);
+  parseDeck(encoded);
+  const previous = storage.getItem(REVIEW_KEY);
+  if (previous !== null) {
+    let valid = true;
+    try {
+      parseDeck(previous);
+    } catch {
+      valid = false;
+    }
+    if (valid) storage.setItem(REVIEW_KEY + '.before-change', previous);
+    else if (storage.getItem(REVIEW_KEY + '.recovery') === null)
+      storage.setItem(REVIEW_KEY + '.recovery', previous);
+  }
+  storage.setItem(REVIEW_KEY, encoded);
+}
+export function reviewSelection(deck: Deck, now = new Date(), ids?: string[]) {
+  const pool = ids ? terms.filter((t) => ids.includes(t.id)) : terms;
+  const due = dueTerms(deck, now).filter((t) => !ids || ids.includes(t.id));
+  const introduced = Object.values(deck.introduced).filter(
+    (stamp) => new Date(stamp).toLocaleDateString() === now.toLocaleDateString(),
+  ).length;
+  const next = due[0] ?? (introduced < 10 ? pool.find((t) => !deck.cards[t.id]) : undefined);
+  const upcoming = pool
+    .filter((t) => deck.cards[t.id] && +deck.cards[t.id].due > +now)
+    .sort((a, b) => +deck.cards[a.id].due - +deck.cards[b.id].due)[0];
+  return { pool, due, introduced, next, upcoming };
+}
 export function dueTerms(deck: Deck, now = new Date()) {
   return terms
     .filter((t) => deck.cards[t.id] && +deck.cards[t.id].due <= +now)

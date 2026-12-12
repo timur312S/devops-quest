@@ -412,3 +412,49 @@
 .atlas .learning-tools .learning-flashcard {
   margin-top: 20px;
 }
+.lesson-photo {
+  margin: 32px 0;
+  border: 1px solid var(--dq-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+.lesson-photo > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.lesson-photo > figcaption {
+  padding: 20px 22px;
+}
+.atlas .lesson-photo h3 {
+  margin: 10px 0 12px;
+  font-size: 20px;
+}
+.atlas .lesson-photo p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.lesson-photo .week-switch a,
+.lesson-photo small {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--dq-muted);
+}
+.lesson-photo small {
+  display: block;
+  margin-top: 14px;
+}
+.review-scope {
+  border: 1px solid var(--dq-line);
+  border-radius: 9px;
+  padding: 14px 16px;
+  margin: 20px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
