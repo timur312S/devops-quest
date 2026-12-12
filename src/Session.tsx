@@ -208,6 +208,30 @@ function QuestionCard({
           <p>
             <strong>Почему ответ подходит.</strong> {q.logic}
           </p>
+          {q.extra && (
+            <details>
+              <summary>Уточнения и границы ответа</summary>
+              <p style={{ whiteSpace: 'pre-line' }}>{q.extra}</p>
+            </details>
+          )}
+          {q.sourceIds && (
+            <details>
+              <summary>Источники и редакционная проверка</summary>
+              <p>
+                Проверено: {q.reviewedAt}. {q.sourceQuestion}
+              </p>
+              {q.attribution && <p>{q.attribution}</p>}
+              <ul>
+                {q.sourceIds.map((sourceId) => (
+                  <li key={sourceId}>
+                    <a href={sources[sourceId]?.url} target="_blank" rel="noreferrer">
+                      {sources[sourceId]?.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <p className="mistake">
             <strong>Типичная ошибка.</strong> {q.weak}
           </p>

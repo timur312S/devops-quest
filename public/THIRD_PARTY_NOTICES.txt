@@ -83,3 +83,9 @@ Full source credits: photography/README.md
 
 PT Sans font: SIL Open Font License 1.1
 Full license: fonts/ptsans-OFL.txt
+
+Question-bank adaptations: Priyanka Gupta — DevOps Interview Question Bank.
+Source: https://github.com/ankujuniyal/devops-interview-question-bank
+License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Russian translations, exercises and commentary adapted for DevOps Quest;
+no endorsement implied. Original third-party PDF collections are not bundled.

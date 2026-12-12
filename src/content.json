@@ -446,6 +446,36 @@
         "Q103",
         "Q104"
       ]
+    },
+    {
+      "number": 14,
+      "title": "Knowledge interview: уточнения и ловушки",
+      "goal": "Проверить точность объяснения, а не число заученных терминов.",
+      "outcome": "Различать наблюдение, гипотезу, действие и результат; отвечать на уточнения.",
+      "prereq": "Базовые Linux, Docker, AWS, Terraform и Kubernetes.",
+      "intro": [
+        "Шесть дополнительных разборов подготовлены после анализа внешних банков вопросов. Формулировки, переводы и задания адаптированы под учебный опыт, а технические уточнения сверены с первичными источниками.",
+        "Сначала дай свой ответ. Затем сравни механизм, назови недостающие условия и ответь на уточнение. Просмотр образца не считается проверенной самостоятельностью."
+      ],
+      "sources": [
+        "GQB",
+        "S79",
+        "S80",
+        "S81",
+        "S82",
+        "S83",
+        "S84",
+        "S85"
+      ],
+      "figures": [],
+      "questionIds": [
+        "Q105",
+        "Q106",
+        "Q107",
+        "Q108",
+        "Q109",
+        "Q110"
+      ]
     }
   ],
   "questions": [
@@ -2031,7 +2061,11 @@
       ],
       "task": "Составьте безопасный порядок после потери backend state.",
       "solution": "Остановить конфликтующие операции, определить последнюю согласованную версию, восстановить контролируемо, сверить mapping/реальность и plan; при отсутствии копии проектировать import.",
-      "extra": null
+      "extra": "\n\nУточнение границ state: скрытие значения как sensitive не означает, что его нет в state/plan. Удаление записи из state и удаление ресурса — разные действия. Для Terraform 1.7+ removed с destroy = false позволяет планируемо отказаться от управления объектом. Это не механизм восстановления данных и не совет удалять state для исправления drift.",
+      "sourceIds": [
+        "S80"
+      ],
+      "reviewedAt": "2026-12-11"
     },
     {
       "id": "Q049",
@@ -2130,7 +2164,11 @@
       ],
       "task": "Что изменится в cache, если COPY всего проекта стоит перед установкой dependencies?",
       "solution": "Любое затронувшее этот вход изменение может инвалидировать дальнейшие слои. Разделение dependency manifest и source часто уменьшает лишнюю работу.",
-      "extra": null
+      "extra": "\n\nУточнение после проверки внешнего банка: BuildKit может передавать контекст инкрементально и исключать ненужные файлы; это не всегда полная упаковка каталога при каждой сборке. .dockerignore ограничивает доступный контекст, но не отзывает уже опубликованный секрет из старого image. Для секретов сборки нужен специальный механизм secret mount. Само наличие cache не гарантирует актуальность или повторяемость результата.",
+      "sourceIds": [
+        "S87"
+      ],
+      "reviewedAt": "2026-12-11"
     },
     {
       "id": "Q052",
@@ -2361,7 +2399,11 @@
       ],
       "task": "У Service selector app=api, у Pod app=catalog. Что исправлять?",
       "solution": "После подтверждения правильного замысла согласуйте labels/selector. Перезапуск не изменяет неверный selector.",
-      "extra": "Для глубины различите отсутствие выбранного Pod, выбранный неготовый endpoint и готовый endpoint на неверном порту. Они требуют разных проверок. Port-forward может подтвердить доступ к процессу, обходя обычный route/Service path. Поэтому успешный port-forward не является проверкой public ingress и его target health."
+      "extra": "Для глубины различите отсутствие выбранного Pod, выбранный неготовый endpoint и готовый endpoint на неверном порту. Они требуют разных проверок. Port-forward может подтвердить доступ к процессу, обходя обычный route/Service path. Поэтому успешный port-forward не является проверкой public ingress и его target health.\n\nВерсионное уточнение: Endpoints API deprecated начиная с Kubernetes v1.33. Для современных кластеров проверяй EndpointSlices; это не означает, что старый Endpoints API уже удалён. В учебном кластере: kubectl get endpointslices -n training -l kubernetes.io/service-name=api. Команда только читает: -n выбирает namespace, -l фильтрует slices сервиса api. Ожидай список либо отсутствие объектов; затем отдельно проверь адреса и ready conditions, selector и targetPort.",
+      "sourceIds": [
+        "S86"
+      ],
+      "reviewedAt": "2026-12-11"
     },
     {
       "id": "Q059",
@@ -2922,7 +2964,11 @@
       ],
       "task": "Объясните разницу между trust policy и permissions policy роли.",
       "solution": "Первая отвечает, кто может получить роль при каких условиях; вторая — что разрешено credentials этой роли в применимом контексте.",
-      "extra": null
+      "extra": "\n\nУточнение безопасности: id-token: write в GitHub Actions разрешает запрос OIDC token, но не предоставляет AWS permissions. Trust policy ограничивает доверенные sub и aud; permission policy ограничивает действия и ресурсы. Условия для branch и GitHub Environment могут отличаться. Не подставляй универсальный wildcard вместо проверки фактического контекста запуска.",
+      "sourceIds": [
+        "S88"
+      ],
+      "reviewedAt": "2026-12-11"
     },
     {
       "id": "Q076",
@@ -3880,6 +3926,223 @@
       "task": "Расскажите о restore testing инженеру и руководителю, сохранив факты.",
       "solution": "Инженеру: процедура, keys, target и data validation. Руководителю: какой recovery-риск обнаруживаем, стоимость проверки и измеряемый результат. Факты и границы опыта не меняются.",
       "extra": null
+    },
+    {
+      "id": "Q105",
+      "chapter": 14,
+      "level": "Проверка знаний",
+      "title": "Удалённый файл всё ещё занимает место",
+      "en": "Why can disk space remain used after a large log file is deleted?",
+      "ru": "Почему после удаления большого лог-файла место на диске может не освободиться?",
+      "check": "Различать имя файла, открытый дескриптор и место файловой системы.",
+      "mechanism": "Unlink удаляет имя. Если других жёстких ссылок нет, но процесс держит файл открытым, данные остаются доступны через дескриптор. Поэтому df может показывать занятое место, которого не видно при обходе имён через du. Это одна гипотеза, а не объяснение любого расхождения: важны mount points, snapshots и права просмотра.",
+      "answer": "I would check whether a process still has the deleted file open. Removing the name does not immediately release the data in that case. I would identify the owner and arrange a safe log reopen or restart, then check disk usage again.",
+      "translation": "Я проверил бы, держит ли процесс удалённый файл открытым. В таком случае удаление имени не освобождает данные сразу. Я определил бы владельца и согласовал безопасное переоткрытие журнала или перезапуск, затем снова проверил бы место.",
+      "logic": "Ответ сначала проверяет гипотезу и учитывает влияние перезапуска. Нельзя автоматически обнулять любой /proc/PID/fd: это может уничтожить нужные данные.",
+      "weak": "«Удалю ещё больше файлов». Это не определяет владельца открытого файла и может усугубить потерю данных.",
+      "followups": [
+        [
+          "How would you find the process?",
+          "Как найти процесс?",
+          "При наличии lsof проверь удалённые открытые файлы и сопоставь PID с сервисом."
+        ],
+        [
+          "Would you restart it immediately?",
+          "Вы бы сразу перезапустили процесс?",
+          "Сначала оцени доступность сервиса, владельца, данные и способ безопасного log reopen."
+        ]
+      ],
+      "task": "В учебной Linux VM с установленным lsof выполни только наблюдение: lsof +L1. +L1 выбирает открытые файлы с числом ссылок меньше 1. Для закрытых чужих процессов могут потребоваться дополнительные права. Ожидай строки процессов или пустой результат; пустой вывод без нужных прав не доказывает отсутствие таких файлов. Ничего не обнуляй и не перезапускай.",
+      "solution": "В объяснении должны различаться удалённое имя и открытый дескриптор. Для реального исправления нужны согласованные действия владельца сервиса и сравнение df на той же файловой системе до/после закрытия файла.",
+      "extra": "Это учебный или гипотетический ответ. Для выполненного задания говори: In my training project, I… Для предложенного решения: I would…",
+      "sourceIds": [
+        "GQB",
+        "S79"
+      ],
+      "attribution": "По мотивам DevOps Interview Question Bank, Priyanka Gupta, CC BY 4.0. Формулировки, русский перевод, задания и разбор переработаны для DevOps Quest. Автор исходника не подтверждал эту адаптацию. https://creativecommons.org/licenses/by/4.0/",
+      "sourceQuestion": "01-linux-shell-networking.md · Q62",
+      "reviewedAt": "2026-12-11"
+    },
+    {
+      "id": "Q106",
+      "chapter": 14,
+      "level": "Проверка знаний",
+      "title": "Перестать управлять ресурсом без удаления",
+      "en": "How can Terraform stop managing a resource without destroying it?",
+      "ru": "Как перестать управлять ресурсом через Terraform, не удаляя сам ресурс?",
+      "check": "Различать конфигурацию, state и существующий объект.",
+      "mechanism": "Удаление resource-блока обычно планирует удаление управляемого объекта при apply. Для передачи ответственности можно использовать removed с lifecycle destroy = false и проверить plan. Такой блок поддерживается с Terraform 1.7. В старом workflow применяется terraform state rm: он меняет state, а не удаляет объект. Сохранённая конфигурация может затем предложить создать объект снова.",
+      "answer": "I would first confirm who will manage the resource next. With a supported Terraform version, I would use a removed block with destroy set to false and review the plan. The goal is to remove Terraform ownership, while the real object remains. I would also prevent accidental recreation.",
+      "translation": "Сначала я уточнил бы, кто дальше управляет ресурсом. В поддерживаемой версии Terraform я использовал бы removed с destroy = false и проверил план. Цель — убрать объект из управления Terraform, сохранив настоящий объект. Я также предотвратил бы случайное повторное создание.",
+      "logic": "Ответ предполагает согласованную передачу ответственности. Это не способ исправить любой drift и не операция, которую следует пробовать на рабочем backend.",
+      "weak": "«Удалю блок, и Terraform просто забудет ресурс». Без специального управления state это часто приводит к планируемому уничтожению.",
+      "followups": [
+        [
+          "What if the resource block stays in configuration?",
+          "Что если resource-блок останется в конфигурации?",
+          "После state rm следующая проверка может предложить создать ресурс снова."
+        ],
+        [
+          "How would you verify that nothing is destroyed?",
+          "Как убедиться, что ничего не удаляется?",
+          "Проверь действия в plan и отдельно существование объекта после согласованного изменения."
+        ]
+      ],
+      "task": "На бумаге для Terraform 1.7+ составь removed-блок для условного адреса aws_s3_bucket.demo: from = aws_s3_bucket.demo; lifecycle { destroy = false }. Сравни с простым удалением resource-блока. Это упражнение на конфигурацию: не запускай apply или state rm в существующем AWS backend.",
+      "solution": "Нужно назвать destroy = false, проверить выбранный backend, план и последующего владельца. Удаление записи state не восстанавливает данные и само по себе не переносит управление другому инструменту.",
+      "extra": "Это учебный или гипотетический ответ. Для выполненного задания говори: In my training project, I… Для предложенного решения: I would…",
+      "sourceIds": [
+        "GQB",
+        "S80"
+      ],
+      "attribution": "По мотивам DevOps Interview Question Bank, Priyanka Gupta, CC BY 4.0. Формулировки, русский перевод, задания и разбор переработаны для DevOps Quest. Автор исходника не подтверждал эту адаптацию. https://creativecommons.org/licenses/by/4.0/",
+      "sourceQuestion": "05-terraform-iac.md · Q20, Q40",
+      "reviewedAt": "2026-12-11"
+    },
+    {
+      "id": "Q107",
+      "chapter": 14,
+      "level": "Проверка знаний",
+      "title": "S3 из private subnet без NAT",
+      "en": "Can an application in a private subnet reach S3 without a NAT gateway?",
+      "ru": "Может ли приложение в private subnet обратиться к S3 без NAT gateway?",
+      "check": "Отделять сетевой маршрут от права доступа к AWS.",
+      "mechanism": "Gateway endpoint для S3 связывается с таблицами маршрутизации VPC. Для этого пути NAT не нужен. Это не общий выход в интернет. Endpoint policy, IAM и bucket policy по-прежнему участвуют в авторизации. Gateway endpoint и interface endpoint устроены по-разному: не приписывай gateway endpoint сетевые интерфейсы и security groups interface endpoint.",
+      "answer": "Yes. For the supported S3 path, I could use a gateway endpoint and associate the relevant route tables. I would still check the application role, endpoint policy, and bucket policy. The endpoint provides a network path; it does not automatically grant access to every bucket.",
+      "translation": "Да. Для поддерживаемого пути к S3 я мог бы использовать gateway endpoint и связать нужные таблицы маршрутизации. Я всё равно проверил бы роль приложения, endpoint policy и bucket policy. Endpoint обеспечивает сетевой путь, а не автоматический доступ ко всем bucket.",
+      "logic": "Ответ описывает один конкретный вариант и не делает NAT обязательным условием любого доступа к AWS. Для внешнего package repository решение будет другим.",
+      "weak": "«У private subnet совсем нет исходящих соединений». Она не имеет прямого маршрута к Internet Gateway, но может иметь другие маршруты.",
+      "followups": [
+        [
+          "Will it allow access to an arbitrary website?",
+          "Появится ли доступ к любому веб-сайту?",
+          "Нет: gateway endpoint не является универсальным интернет-шлюзом."
+        ],
+        [
+          "Does a working route prove authorization?",
+          "Доказывает ли работающий маршрут наличие прав?",
+          "Нет: требуется разрешённое действие для конкретного principal и ресурса."
+        ]
+      ],
+      "task": "По учебной схеме нарисуй private subnet → route table → S3 gateway endpoint → S3. На другой линии покажи application IAM role и политики. Назови, где искать ошибку при timeout и при AccessDenied. Ресурсы в AWS для этого задания не создаются.",
+      "solution": "Верно, если network path и IAM authorization разделены. Timeout требует проверки DNS/маршрута/сетевых условий; AccessDenied требует анализа авторизации и политик с учётом точного запроса.",
+      "extra": "Это учебный или гипотетический ответ. Для выполненного задания говори: In my training project, I… Для предложенного решения: I would…",
+      "sourceIds": [
+        "GQB",
+        "S81"
+      ],
+      "attribution": "По мотивам DevOps Interview Question Bank, Priyanka Gupta, CC BY 4.0. Формулировки, русский перевод, задания и разбор переработаны для DevOps Quest. Автор исходника не подтверждал эту адаптацию. https://creativecommons.org/licenses/by/4.0/",
+      "sourceQuestion": "06-aws.md · Q23, Q74",
+      "reviewedAt": "2026-12-11"
+    },
+    {
+      "id": "Q108",
+      "chapter": 14,
+      "level": "Проверка знаний",
+      "title": "Высокий CPU, но HPA не масштабирует",
+      "en": "Why might an HPA not scale when a dashboard shows high CPU?",
+      "ru": "Почему HPA может не увеличивать число Pods, когда dashboard показывает высокий CPU?",
+      "check": "Проверять определение метрики, наблюдение HPA и ограничения масштабирования.",
+      "mechanism": "Для CPU target типа Utilization HPA использует использование CPU относительно requests, а не limits или всего node. Без соответствующего request относительная метрика может быть неопределена. Это не универсальное требование для любого custom metric или ContainerResource target. Также проверяются metrics API, maxReplicas, stabilisation и Pending новых Pods.",
+      "answer": "I would inspect the HPA conditions and its target metric first. CPU utilization may be based on requests, while the dashboard shows another percentage. I would check missing requests, metric availability, and scaling limits. If replicas increased but Pods are Pending, I would investigate scheduling separately.",
+      "translation": "Сначала я посмотрел бы условия HPA и целевую метрику. Utilization CPU может считаться относительно requests, а dashboard — показывать другой процент. Я проверил бы requests, доступность метрик и ограничения. Если replicas увеличились, но Pods в Pending, я отдельно разобрал бы scheduling.",
+      "logic": "Ответ не угадывает единственную причину по числу 90%. Нужно знать metric type и scale target. Решение HPA, планирование Pod и добавление nodes — разные действия.",
+      "weak": "«Добавлю CPU limit и всё заработает». Limit сам по себе не задаёт знаменатель utilization target и не исправляет отсутствие метрик.",
+      "followups": [
+        [
+          "What is the denominator for CPU utilization?",
+          "Что является знаменателем utilization CPU?",
+          "CPU request для учитываемых контейнеров, в зависимости от типа метрики."
+        ],
+        [
+          "Does HPA create nodes?",
+          "Создаёт ли HPA nodes?",
+          "Нет: HPA меняет число replicas; за nodes отвечает отдельный механизм."
+        ]
+      ],
+      "task": "В учебном кластере с kubectl и правом чтения выполни kubectl describe hpa api -n training. api — имя HPA, -n задаёт namespace. Ожидай настройки, conditions и events либо явную ошибку отсутствия объекта/прав. Сопоставь target metric, current value и requests, затем проверь, изменилось ли желаемое число replicas. Команда не создаёт нагрузку и ресурсы.",
+      "solution": "Хороший вывод называет источник метрики и конкретное condition. Unknown, достигнутый maxReplicas и Pending после успешного scale требуют разных действий.",
+      "extra": "Это учебный или гипотетический ответ. Для выполненного задания говори: In my training project, I… Для предложенного решения: I would…",
+      "sourceIds": [
+        "GQB",
+        "S82"
+      ],
+      "attribution": "По мотивам DevOps Interview Question Bank, Priyanka Gupta, CC BY 4.0. Формулировки, русский перевод, задания и разбор переработаны для DevOps Quest. Автор исходника не подтверждал эту адаптацию. https://creativecommons.org/licenses/by/4.0/",
+      "sourceQuestion": "03-kubernetes.md · Q82",
+      "reviewedAt": "2026-12-11"
+    },
+    {
+      "id": "Q109",
+      "chapter": 14,
+      "level": "Проверка знаний",
+      "title": "Кто скачивает image в EKS",
+      "en": "Will giving the application IAM role ECR permissions fix every ImagePullBackOff error?",
+      "ru": "Исправит ли выдача приложению прав ECR любую ошибку ImagePullBackOff?",
+      "check": "Разделять identity приложения и компонентов, скачивающих image.",
+      "mechanism": "Image скачивается до старта приложения. Для типичного EKS managed node group права и credential provider node участвуют в pull; на Fargate используется Pod execution role. IRSA выдаёт приложению права для его AWS API-вызовов и не является универсальным источником pull credentials. Дополнительно возможны imagePullSecrets, иные runtime и ошибки сети/тега/архитектуры.",
+      "answer": "No. I would read the Pod events before changing permissions. On EC2 nodes, I would check the image-pull identity used by the node; on Fargate, the Pod execution role. The application role is a separate identity. I would also verify the image reference, registry access, and architecture.",
+      "translation": "Нет. Прежде чем менять права, я посмотрел бы events Pod. На EC2 nodes проверил бы identity скачивания на node, на Fargate — Pod execution role. Роль приложения — отдельная identity. Также проверил бы ссылку на image, доступ к registry и архитектуру.",
+      "logic": "Ответ предполагает уточнение режима запуска. Нельзя исправлять неверный tag дополнительными IAM-правами или выдавать приложению широкие права вместо диагностики.",
+      "weak": "«Разрешу ECR для service account». Приложение может ещё не запуститься, а проблема быть в node identity, registry policy или сети.",
+      "followups": [
+        [
+          "Which role is used by a Fargate image pull?",
+          "Какая роль участвует в скачивании image на Fargate?",
+          "EKS Pod execution role для компонентов исполнения, а не прикладной IRSA role."
+        ],
+        [
+          "What would a not-found event suggest?",
+          "На что указывает event not found?",
+          "Сначала проверь repository, region, tag или digest; это не доказательство IAM-проблемы."
+        ]
+      ],
+      "task": "В учебном EKS-контексте с правом чтения: kubectl describe pod api -n training. Назови event и кто выполняет pull. -n training ограничивает namespace. Ожидаемый результат — описание Pod/events либо ошибка контекста или доступа. Сам вывод ImagePullBackOff недостаточен: проверь вложенную причину, image и runtime. Роли и политики не изменяй.",
+      "solution": "Нужно связать сообщение not found, unauthorized или timeout с проверяемой гипотезой и нужной identity, отдельно различив EC2 nodes и Fargate.",
+      "extra": "Это учебный или гипотетический ответ. Для выполненного задания говори: In my training project, I… Для предложенного решения: I would…",
+      "sourceIds": [
+        "GQB",
+        "S83",
+        "S84"
+      ],
+      "attribution": "По мотивам DevOps Interview Question Bank, Priyanka Gupta, CC BY 4.0. Формулировки, русский перевод, задания и разбор переработаны для DevOps Quest. Автор исходника не подтверждал эту адаптацию. https://creativecommons.org/licenses/by/4.0/",
+      "sourceQuestion": "03-kubernetes.md · Q83",
+      "reviewedAt": "2026-12-11"
+    },
+    {
+      "id": "Q110",
+      "chapter": 14,
+      "level": "Проверка знаний",
+      "title": "KMS и Secrets Manager выполняют разные задачи",
+      "en": "What is the difference between AWS KMS and Secrets Manager?",
+      "ru": "Чем отличаются AWS KMS и Secrets Manager?",
+      "check": "Отделять ключи шифрования от хранения и получения секретного значения.",
+      "mechanism": "KMS управляет криптографическими ключами и операциями с ними. Secrets Manager хранит версии секретных значений и использует KMS в механизме envelope encryption. Это не означает, что KMS API вообще не может шифровать небольшие данные: смысл в том, что это не полноценный secret store с интерфейсом хранения и ротации паролей. Ротация ключа и ротация пароля базы — разные процессы.",
+      "answer": "KMS manages encryption keys and cryptographic operations. Secrets Manager stores and retrieves secret values and uses KMS to protect them. I would separate permission to read the secret from permission to use the relevant key. Rotating an encryption key does not automatically rotate a database password.",
+      "translation": "KMS управляет ключами шифрования и криптографическими операциями. Secrets Manager хранит и выдаёт секретные значения и использует KMS для их защиты. Я разделил бы право чтения секрета и право использования нужного ключа. Ротация ключа не меняет пароль базы автоматически.",
+      "logic": "Ответ не путает данные и механизм их защиты. Он описывает архитектуру, а не утверждает, что студент уже настраивал production-ротацию.",
+      "weak": "«Буду хранить пароль в KMS». Уточни secret store, способы получения значения, авторизацию и процесс обновления пароля в приложении и базе.",
+      "followups": [
+        [
+          "Does key rotation change the database password?",
+          "Меняет ли ротация ключа пароль базы?",
+          "Нет: password rotation меняет учётные данные и требует согласованного обновления потребителей."
+        ],
+        [
+          "Why can reading an encrypted secret fail?",
+          "Почему чтение зашифрованного секрета может завершиться ошибкой?",
+          "Нужна проверка секретного ресурса, IAM и применимых условий использования KMS key."
+        ]
+      ],
+      "task": "На бумаге опиши путь application role → Secrets Manager GetSecretValue → расшифровка с участием KMS → значение в памяти приложения. Отдельно подпиши secret rotation и key rotation. Не создавай ключи, не выводи значения реальных секретов и не выполняй запись в AWS.",
+      "solution": "Верно, если в схеме есть отдельные данные, ключ, права и потребитель. Пароль не должен попадать в Git, образ, логи или ответ упражнения.",
+      "extra": "Это учебный или гипотетический ответ. Для выполненного задания говори: In my training project, I… Для предложенного решения: I would…",
+      "sourceIds": [
+        "GQB",
+        "S85"
+      ],
+      "attribution": "По мотивам DevOps Interview Question Bank, Priyanka Gupta, CC BY 4.0. Формулировки, русский перевод, задания и разбор переработаны для DevOps Quest. Автор исходника не подтверждал эту адаптацию. https://creativecommons.org/licenses/by/4.0/",
+      "sourceQuestion": "06-aws.md · Q18",
+      "reviewedAt": "2026-12-11"
     }
   ],
   "cases": [
@@ -5051,6 +5314,50 @@
     "S78": {
       "title": "Argo Rollouts canary",
       "url": "https://argoproj.github.io/argo-rollouts/features/canary/"
+    },
+    "GQB": {
+      "title": "Priyanka Gupta — DevOps Interview Question Bank · CC BY 4.0",
+      "url": "https://github.com/ankujuniyal/devops-interview-question-bank"
+    },
+    "S79": {
+      "title": "Linux manual: unlink and open file descriptors",
+      "url": "https://man7.org/linux/man-pages/man2/unlink.2.html"
+    },
+    "S80": {
+      "title": "Terraform removed block",
+      "url": "https://developer.hashicorp.com/terraform/language/block/removed"
+    },
+    "S81": {
+      "title": "AWS VPC gateway endpoints",
+      "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
+    },
+    "S82": {
+      "title": "Kubernetes Horizontal Pod Autoscaling",
+      "url": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"
+    },
+    "S83": {
+      "title": "Amazon EKS Pod execution role",
+      "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-execution-role.html"
+    },
+    "S84": {
+      "title": "Amazon EKS IAM roles for service accounts",
+      "url": "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html"
+    },
+    "S85": {
+      "title": "AWS Secrets Manager encryption and KMS",
+      "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-encryption.html"
+    },
+    "S86": {
+      "title": "Kubernetes Endpoints deprecation since v1.33",
+      "url": "https://kubernetes.io/blog/2025/04/24/endpoints-deprecation/"
+    },
+    "S87": {
+      "title": "Docker build context and dockerignore",
+      "url": "https://docs.docker.com/build/concepts/context/"
+    },
+    "S88": {
+      "title": "GitHub Actions OIDC with AWS",
+      "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws"
     }
   }
 }

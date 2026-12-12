@@ -19,6 +19,10 @@ export type Question = {
   task: string;
   solution: string;
   extra: string | null;
+  sourceIds?: string[];
+  attribution?: string;
+  sourceQuestion?: string;
+  reviewedAt?: string;
 };
 export type Chapter = {
   number: number;

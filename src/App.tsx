@@ -506,6 +506,25 @@ export function App() {
               title="Практика"
               subtitle="Вопросы, сценарии неполадок и разбор конфигурации."
             />
+            <div className="bank-update">
+              <div>
+                <strong>Knowledge interview: шесть новых разборов</strong>
+                <p>
+                  Linux, Terraform, AWS и Kubernetes. Перевод, уточняющие вопросы и проверенные
+                  источники.
+                </p>
+              </div>
+              <button
+                className="button secondary"
+                onClick={() => {
+                  setPracticeTab('questions');
+                  setFilter('14');
+                  setQuery('');
+                }}
+              >
+                Открыть разборы
+              </button>
+            </div>
             <Tabs
               tabs={[
                 ['questions', 'Вопросы'],
@@ -566,7 +585,7 @@ export function App() {
                       <button className="question-open" onClick={() => start([q.id])}>
                         <div>
                           <Pill tone={q.level === 'foundation' ? 'lime' : 'purple'}>
-                            {q.level === 'foundation' ? 'Основа' : 'Middle'}
+                            {q.level === 'foundation' ? 'Основа' : q.level || 'Middle'}
                           </Pill>
                           <span className="item-id">{q.id}</span>
                         </div>
@@ -635,7 +654,49 @@ export function App() {
                 ))}
               </div>
             )}
-            {practiceTab === 'about' && <About />}
+            {practiceTab === 'about' && (
+              <>
+                <section className="content-card">
+                  <h3>Дополнительные банки вопросов</h3>
+                  <p>
+                    Оригинальные PDF хранятся отдельно от проверенных учебных карточек. Каталог
+                    первого банка содержит 529 вопросов; это не 529 проверенных ответов нашего
+                    курса.
+                  </p>
+                  <ul>
+                    <li>
+                      <a
+                        href="https://github.com/ankujuniyal/devops-interview-question-bank/blob/main/pdf/DevOps_Interview_Question_Bank.pdf"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Priyanka Gupta — полный PDF, CC BY 4.0
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href="https://github.com/ankujuniyal/devops-interview-question-bank/tree/main/pdf/by-topic"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Отдельные PDF по темам
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href="https://github.com/NotHarshhaa/DevOps-Interview-Questions/tree/master/docs"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Коллекция NotHarshhaa — дополнительные материалы; лицензии отдельных файлов
+                        не подтверждены
+                      </a>
+                    </li>
+                  </ul>
+                </section>
+                <About />
+              </>
+            )}
           </>
         )}
         {view === 'english' && (

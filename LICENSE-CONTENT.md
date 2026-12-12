@@ -30,3 +30,13 @@ Photographs in `public/photography/` retain the Unsplash License, not CC BY
 4.0 or MIT. See `public/photography/README.md` for authors and source links.
 Fonts in `public/fonts/` retain the SIL Open Font License; accompanying
 license texts must remain with redistributions.
+
+External question-bank adaptations: Q105–Q110 and the title catalog in
+`docs/references/github-question-catalog.json` build on Priyanka Gupta's
+DevOps Interview Question Bank (CC BY 4.0):
+https://github.com/ankujuniyal/devops-interview-question-bank
+https://creativecommons.org/licenses/by/4.0/
+Question phrasing, translations, tasks and commentary were adapted for
+DevOps Quest; see per-card attribution and review-and-integration.ru.md.
+No endorsement by the original author is implied. Other external PDF
+collections are not relicensed or redistributed with this application.

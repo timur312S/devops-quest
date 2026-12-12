@@ -78,7 +78,7 @@ test('content has unique IDs, complete bilingual questions and correct source/as
     ...book.mocks,
   ].map((x) => x.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(book.questions.length, 104);
+  assert.equal(book.questions.length, 110);
   assert.equal(basics.questions.length, 36);
   for (const q of [...book.questions, ...basics.questions])
     for (const key of ['en', 'ru', 'answer', 'translation', 'mechanism', 'task', 'solution'])
