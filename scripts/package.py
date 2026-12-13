@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'output' / 'releases'
 EXCLUDED_DIRS = {
     '.git', '.aws', '.ssh', 'node_modules', '.cache', '.terraform',
-    'qa', 'labs', '__pycache__', '.pytest_cache', '.venv',
+    'qa', 'labs', 'workspaces', '__pycache__', '.pytest_cache', '.venv',
 }
 EXCLUDED_NAMES = [
     '.env*', '*.local', '*.log', '*.zip', '*.tfstate*', '*.tfplan', '*.plan',
