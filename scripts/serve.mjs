@@ -1,3 +1,4 @@
+import { handleSpeech } from './speech-api.mjs';
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, sep, extname } from 'node:path';
@@ -27,6 +28,7 @@ const server = http.createServer(async (req, res) => {
   let pathname = '';
   try {
     pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if (await handleSpeech(req, res, { host, port: server.address().port })) return;
     if (!['GET', 'HEAD'].includes(req.method)) {
       res.setHeader('Allow', 'GET, HEAD');
       res.writeHead(405);

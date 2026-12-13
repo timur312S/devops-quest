@@ -1,6 +1,6 @@
 {
   "name": "devops-quest",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,13 +16,15 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/*.mjs\" \"tests/*.mjs\" \"*.mjs\" \".github/**/*.yml\" \"practice/**/*.mjs\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"scripts/*.mjs\" \"tests/*.mjs\" \"*.mjs\" \".github/**/*.yml\" \"practice/**/*.mjs\"",
     "catalog": "node scripts/build-learning-catalog.mjs",
-    "prebuild": "node scripts/sync-course-content.mjs && npm run catalog"
+    "prebuild": "node scripts/sync-course-content.mjs && npm run catalog",
+    "speech:setup": "node scripts/setup-speech.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "4.7.0",
     "@orama/orama": "3.1.18",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
+    "harper.js": "3.2.0",
     "monaco-editor": "0.53.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

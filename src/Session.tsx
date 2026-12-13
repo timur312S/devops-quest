@@ -151,7 +151,7 @@ function QuestionCard({
             placeholder={tr('Что это делает? Кто выполняет действие? Как я проверю результат?')}
             rows={4}
           />
-          <Recorder onRecorded={() => setSpoken(true)} />
+          <Recorder onRecorded={() => setSpoken(true)} onTranscript={onDraft} />
           <label className="check-line">
             <input type="checkbox" checked={spoken} onChange={(e) => setSpoken(e.target.checked)} />
             {tr(' Я ответил вслух без записи ')}

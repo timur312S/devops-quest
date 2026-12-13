@@ -42,3 +42,9 @@ GitHub CI run or a complete browser/accessibility audit.
 97 tests, TypeScript, build and formatting passed locally. See
 [full implementation and exact browser limits](releases/1.6.0.ru.md).
 No new GitHub CI result or full accessibility certification is claimed here.
+
+## Local iteration 1.7.0
+
+109 tests, TypeScript, production build, real local Whisper/Harper HTTP smoke and
+RU/EN browser grammar flow passed. Microphone capture and accent quality were not
+tested. See [exact scope and limitations](releases/1.7.0.ru.md).

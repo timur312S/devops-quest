@@ -47,7 +47,8 @@ def infrastructure(path):
             '.gitignore', '.dockerignore', '.gitattributes', '.terraform-version',
             '.nvmrc', '.npmrc', 'package.json', 'package-lock.json',
             'scripts/check-infrastructure.mjs', 'scripts/deploy.mjs', 'scripts/deployment.mjs',
-            'scripts/serve.mjs', 'scripts/version.mjs', 'scripts/package.py',
+            'scripts/serve.mjs', 'scripts/speech-api.mjs', 'scripts/setup-speech.mjs',
+            'scripts/version.mjs', 'scripts/package.py',
         }
     )
 

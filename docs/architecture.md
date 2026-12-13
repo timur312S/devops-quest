@@ -15,3 +15,11 @@ resources; Vite builds artifacts; a guarded publisher uploads files. See infra.
 Version 1.3.0 adds lazy learning tools: Orama local search, independent FSRS
 English review storage and local Monaco workers. xterm.js renders model output
 only; it does not provide a browser shell. See docs/learning-tools.ru.md.
+
+## Optional local speech tools (1.7.0)
+
+The static UI calls same-origin `/api/speech/*` on the local Node server. A loopback
+Host/Origin gate precedes local Harper Wasm and a bounded whisper.cpp native
+process. There is no remote transcription, paid LLM or public speech endpoint.
+The static/container deployment stays usable without either engine. See
+[speech runtime](speech-runtime.md) and [source licenses](speech-open-source.md).

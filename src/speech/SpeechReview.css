@@ -1,0 +1,92 @@
+.speech-review {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #b5b5b5;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #161616;
+}
+.speech-review h4 {
+  margin: 0 0 0.65rem;
+}
+.speech-review label {
+  display: block;
+  margin: 1rem 0 0.4rem;
+  font-weight: 600;
+}
+.speech-review textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 9rem;
+  padding: 0.7rem;
+  resize: vertical;
+  border: 1px solid #777;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #161616;
+  font: inherit;
+}
+.speech-review-note {
+  font-size: 0.9rem;
+  color: #505050;
+  line-height: 1.5;
+}
+.speech-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.speech-review button {
+  max-width: 100%;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #333;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #161616;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.speech-review button:hover:not(:disabled) {
+  background: #ededed;
+}
+.speech-review button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.speech-review :focus-visible {
+  outline: 3px solid #333;
+  outline-offset: 3px;
+}
+.speech-review-setup,
+.speech-review [role='alert'] {
+  padding: 0.7rem;
+  border-left: 3px solid #555;
+  background: #f3f3f3;
+}
+.speech-review-suggestions {
+  padding-left: 1.25rem;
+}
+.speech-review-suggestions li {
+  padding-bottom: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.speech-review-suggestions button {
+  margin: 0 0.4rem 0.3rem 0;
+}
+.speech-review-details {
+  margin: 0.8rem 0;
+}
+.speech-review-details summary {
+  cursor: pointer;
+}
+.speech-review-preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.speech-review-preview mark {
+  background: #dedede;
+  color: #111;
+  border-bottom: 2px solid #333;
+}

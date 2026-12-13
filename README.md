@@ -94,3 +94,12 @@ After a clean committed build, run `python3 scripts/package.py` to create source
 and static-build ZIPs under `output/releases`. Verify the full archive with
 `python3 scripts/verify-local-package.py PATH_TO_ZIP`. The public archives do not
 contain private book editions or old local Git history.
+
+## Local voice and English feedback
+
+In an interview or lesson English exercise, record an answer, transcribe it locally,
+then review editable text and Harper suggestions. whisper.cpp (MIT) and Harper
+(Apache-2.0) run on your computer without paid APIs or per-answer tokens.
+Optional install: `npm ci`, `npm run speech:setup`, `npm run build`, `npm run serve`.
+See [setup, privacy and limitations](docs/speech-runtime.md). Static hosting keeps
+the learning app available; native voice tools require the local Node server.

@@ -53,7 +53,7 @@ export function CaseExercise({
         onChange={(e) => onDraft(e.target.value)}
         placeholder={tr('Что подтверждено? Какое наблюдение разделит возможные причины?')}
       />
-      <Recorder onRecorded={() => setSpoken(true)} />
+      <Recorder onRecorded={() => setSpoken(true)} onTranscript={onDraft} />
       <label className="check-line">
         <input type="checkbox" checked={spoken} onChange={(e) => setSpoken(e.target.checked)} />
         {tr('Я разобрал задачу вслух ')}
@@ -294,7 +294,16 @@ export function MockInterview({
             }}
             placeholder="Answer in English. Start with the main point."
           />
-          <Recorder key={index} onRecorded={() => setSpoken(true)} />
+          <Recorder
+            key={index}
+            answerLimit={1800}
+            onRecorded={() => setSpoken(true)}
+            onTranscript={(value) => {
+              const answer = value.slice(0, 1800);
+              setText(answer);
+              onDraft([...notes, `${all[index][0]}\n${answer}`].join('\n\n').slice(-12000));
+            }}
+          />
           <label className="check-line">
             <input type="checkbox" checked={spoken} onChange={(e) => setSpoken(e.target.checked)} />
             {tr(' Я ответил вслух ')}

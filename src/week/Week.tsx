@@ -16,7 +16,7 @@ import { dayKey } from '../core';
 import { enterCourse } from './entry';
 import type { CourseEntry } from './entry';
 import { Action, downloadFile } from '../atlas/ui';
-import { Speak } from '../ui';
+import { Speak, Recorder } from '../ui';
 import { Mechanism, WeekDiagram } from './Mechanism';
 import './week.css';
 import { LessonPhoto } from '../learning/LessonPhoto';
@@ -752,6 +752,11 @@ export function Week({
                   placeholder="I would first… / In my training lab, I…"
                 />
               </label>
+              <Recorder
+                key={lesson.day}
+                answerLimit={4000}
+                onTranscript={(text) => update((d) => ({ ...d, english: text.slice(0, 4000) }))}
+              />
               <p>
                 {tr(
                   'Ориентир: 3–5 предложений. Определение → действие → наблюдение → проверка. Текст сохраняется автоматически. Автоматической оценки свободной речи здесь нет.',

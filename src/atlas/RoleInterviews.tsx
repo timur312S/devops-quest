@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocale } from '../i18n';
-import { Speak } from '../ui';
+import { Speak, Recorder } from '../ui';
 import {
   newRoleInterviews,
   roleInterviews,
@@ -328,6 +328,15 @@ export function RoleInterviews({ state, update }: Shared) {
             ) : (
               <p className="atlas-own-answer">{response.answer}</p>
             )}
+            {session.stage === 'question' && (
+              <Recorder
+                key={`${roleId}-${session.index}-answer`}
+                answerLimit={ROLE_ANSWER_LIMIT}
+                onTranscript={(text) =>
+                  dispatch({ type: 'answer', text: text.slice(0, ROLE_ANSWER_LIMIT) })
+                }
+              />
+            )}
             {session.stage !== 'question' && (
               <>
                 <h4 lang="en">{question.followup.en}</h4>
@@ -350,6 +359,15 @@ export function RoleInterviews({ state, update }: Shared) {
                   <p className="atlas-own-answer">{response.followup}</p>
                 )}
               </>
+            )}
+            {session.stage === 'followup' && (
+              <Recorder
+                key={`${roleId}-${session.index}-followup`}
+                answerLimit={ROLE_FOLLOWUP_LIMIT}
+                onTranscript={(text) =>
+                  dispatch({ type: 'followup', text: text.slice(0, ROLE_FOLLOWUP_LIMIT) })
+                }
+              />
             )}
             {session.mode === 'practice' && (
               <>

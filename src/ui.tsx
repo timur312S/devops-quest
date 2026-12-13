@@ -1,3 +1,4 @@
+import { SpeechReview } from './speech/SpeechReview';
 import { useLibraryCopy } from './locales/library-copy';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -101,7 +102,15 @@ export function Speak({ text, label = 'Послушать' }: { text: string; la
     </button>
   );
 }
-export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
+export function Recorder({
+  onRecorded,
+  onTranscript,
+  answerLimit = 8000,
+}: {
+  onRecorded?: () => void;
+  onTranscript?: (text: string) => void;
+  answerLimit?: number;
+}) {
   const { tr, locale } = useLibraryCopy();
 
   const active = useLearningActive();
@@ -116,6 +125,8 @@ export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
   const [recording, setRecording] = useState(false),
     [busy, setBusy] = useState(false),
     [url, setUrl] = useState(''),
+    [clip, setClip] = useState<Blob | null>(null),
+    [reviewOpen, setReviewOpen] = useState(false),
     [error, setError] = useState('');
   useEffect(() => {
     mounted.current = true;
@@ -170,7 +181,10 @@ export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
         media.getTracks().forEach((t) => t.stop());
         if (!mounted.current) return;
         if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
-        const next = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType }));
+        const completed = new Blob(chunks, { type: rec.mimeType });
+        setClip(completed);
+        setReviewOpen(true);
+        const next = URL.createObjectURL(completed);
         audioUrl.current = next;
         setUrl(next);
         setRecording(false);
@@ -222,10 +236,24 @@ export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
         </p>
       )}
       <small>
-        {tr(
-          ' Запись остаётся в этой вкладке и удаляется при закрытии упражнения. На сервер не отправляется. ',
-        )}
+        {locale === 'ru'
+          ? 'Запись хранится в этой вкладке. Расшифровка и проверка запускаются только по кнопке и выполняются на этом Mac.'
+          : 'The recording stays in this tab. Transcription and checking run on this Mac only when you click their buttons.'}
       </small>
+      <details
+        className="speech-review-disclosure"
+        open={reviewOpen}
+        onToggle={(event) => setReviewOpen(event.currentTarget.open)}
+      >
+        <summary>
+          {locale === 'ru'
+            ? 'Расшифровка и ошибки английского'
+            : 'Transcription and English feedback'}
+        </summary>
+        {reviewOpen && (
+          <SpeechReview audio={clip} onInsert={onTranscript} insertLimit={answerLimit} />
+        )}
+      </details>
     </div>
   );
 }

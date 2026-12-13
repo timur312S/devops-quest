@@ -414,7 +414,17 @@ function NetworkInterview({ state, update, navigate }: Shared) {
                 }
               />
               <div className="atlas-interview-recorder">
-                <Recorder key={interview.index} onRecorded={() => setRecorded(true)} />
+                <Recorder
+                  key={interview.index}
+                  answerLimit={4000}
+                  onRecorded={() => setRecorded(true)}
+                  onTranscript={(text) =>
+                    edit((i) => ({
+                      ...i,
+                      answers: i.answers.map((a, n) => (n === i.index ? text.slice(0, 4000) : a)),
+                    }))
+                  }
+                />
               </div>
               {interview.mode === 'practice' && (
                 <>
