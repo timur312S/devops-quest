@@ -2,11 +2,11 @@
 export const ru = {
   'meta.title': 'DevOps Practice — обучение и подготовка к интервью',
   'meta.description':
-    'DevOps Practice: объяснения, учебная практика и подготовка к интервью. Основные материалы курса на русском.',
+    'DevOps Practice: RU / EN, 90 занятий, локальная практика и подготовка к интервью.',
   'language.label': 'Язык интерфейса',
   'language.ru': 'Русский',
   'language.en': 'English',
-  'language.contentNotice': 'Перевод интерфейса: частичный. Материалы курса: RU.',
+  'language.contentNotice': 'RU / EN · 90 занятий. Прогресс общий.',
   'language.saveWarning':
     'Настройка языка действует в этой вкладке, но сохранить её на устройстве не удалось.',
   'shell.returnToLearning': 'Вернуться к обучению',
@@ -49,9 +49,8 @@ export const ru = {
   'course.check': 'Проверить',
   'course.english': 'Объяснить',
   'course.review': 'Повторить',
-  'course.contentRussian': 'Материал этого занятия пока на русском.',
-  'course.contentEnglish':
-    'Основной текст занятия переведён на английский; часть инструментов и схем пока на русском.',
+  'course.contentRussian': 'Русская версия занятия.',
+  'course.contentEnglish': 'Английская версия занятия.',
   'backup.allData': 'Все данные',
   'backup.exclusions':
     'Аудио, файлы локальных заданий, настройки языка и recovery-записи не входят. Копия содержит ответы и заметки: проверь их перед передачей другим.',

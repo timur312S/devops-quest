@@ -1,3 +1,4 @@
+import { useLibraryCopy } from './locales/library-copy';
 import { Speak } from './ui';
 const units = [
   [
@@ -98,30 +99,35 @@ const units = [
   ],
 ];
 export function Grammar() {
+  const { tr, locale } = useLibraryCopy();
+
   return (
     <div className="grammar-list">
       <div className="prose">
-        <h2>12 опор для понятного ответа</h2>
+        <h2>{tr('12 опор для понятного ответа')}</h2>
         <p>
-          Это грамматика для практики интервью. Читай пример, произноси свой вариант, затем открывай
-          ориентир. Совершенный акцент не требуется для точного технического объяснения.
+          {tr(
+            ' Это грамматика для практики интервью. Читай пример, произноси свой вариант, затем открывай ориентир. Совершенный акцент не требуется для точного технического объяснения. ',
+          )}
         </p>
       </div>
       {units.map(([title, explain, en, ru, task, answer]) => (
-        <article className="panel" key={title}>
-          <h3>{title}</h3>
-          <p>{explain}</p>
+        <article className="panel" key={tr(title)}>
+          <h3>{tr(title)}</h3>
+          <p>{tr(explain)}</p>
           <Speak text={en} />
           <p className="english-answer" lang="en">
             {en}
           </p>
-          <p className="translation">{ru}</p>
+          <p className="translation" lang="ru">
+            {ru}
+          </p>
           <p>
-            <strong>Попробуй.</strong> {task}
+            <strong>{tr('Попробуй.')}</strong> {tr(task)}
           </p>
           <details>
-            <summary>Ориентир</summary>
-            <p>{answer}</p>
+            <summary>{tr('Ориентир')}</summary>
+            <p>{tr(answer)}</p>
           </details>
         </article>
       ))}

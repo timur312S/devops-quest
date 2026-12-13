@@ -1,0 +1,1109 @@
+[
+  {
+    "day": 85,
+    "title": "Observability, SLI/SLO and alerting",
+    "lead": "Connect logs, metrics and traces to a user problem. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Connect logs, metrics and traces to a user problem",
+    "prerequisite": "The preceding course days, especially day 84. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "SLI and SLO",
+        "body": [
+          "An SLI measures behavior; an SLO is the chosen target for that measurement over a window.",
+          "First define good/valid events for the user function. Metrics aggregate trends, logs contain events, and traces connect some requests through instrumentation. Do not average percentiles across Pods without careful reasoning. An alert should support action: impact, context, owner and runbook, rather than only a red CPU graph."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "A request-based SLI may be the share of good events among valid events. Clarify what counts as a valid request and success, and where measurement takes place. An error budget is the allowed share of bad outcomes under the chosen target, not a universal license for downtime.",
+          "Latency is the time an operation takes; traffic is the volume of work; errors are unsuccessful outcomes; saturation is how close a resource is to its limit. These areas help you choose observations, but a specific service needs its own definitions of a useful result and a failure."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "An SLI is calculated from defined events, and the signal must lead to a meaningful response.",
+          "The SLI calculation, chosen window/target and a useful alert with an owner. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "SLI and SLO",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 85 diagram: diagnostic logic, not physical topology. An SLI is calculated from defined events, and the signal must lead to a meaningful response. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"validRequests\": 1000, \"goodRequests\": 990, \"reportedSuccessPct\": 100, \"alertHasRunbook\": false}. An SLI is calculated from defined events, and the signal must lead to a meaningful response. Check in the real system: The SLI calculation, chosen window/target and a useful alert with an owner.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 85",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 85 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 85 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The SLI calculation, chosen window/target and a useful alert with an owner. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 85 scenario in the editor below or create it with the CLI command. Goal: Connect logs, metrics and traces to a user problem. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "CPU is normal, but 10% of writes fail. Has the function's SLO been met?",
+    "solution": "Required changes in the local model: {\"reportedSuccessPct\": 99, \"alertHasRunbook\": true}. An SLI is calculated from defined events, and the signal must lead to a meaningful response. New condition: Evaluate good/valid events and the target; resources help explain behavior but do not replace the user SLI.",
+    "errors": [
+      "Saying “99.9%” without an operation, window or measurement source. The number alone does not define an SLO.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without analysis.",
+          "An SLI is calculated from defined events, and the signal must lead to a meaningful response.",
+          "A successful status from the previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "First define good/valid events for the user function. Metrics aggregate trends, logs contain events, and traces connect some requests through instrumentation. Do not average percentiles across Pods without careful reasoning. An alert should support action: impact, context, owner and runbook, rather than only a red CPU graph."
+      },
+      {
+        "prompt": "Which value of the reportedSuccessPct field matches the condition in this scenario?",
+        "options": [
+          "100",
+          "\"leave without checking\"",
+          "99"
+        ],
+        "answer": 2,
+        "why": "An SLI is calculated from defined events, and the signal must lead to a meaningful response."
+      },
+      {
+        "prompt": "CPU is normal, but 10% of writes fail. Has the function's SLO been met?",
+        "options": [
+          "Evaluate good/valid events and the target; resources help explain behavior but do not replace the user SLI.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "Evaluate good/valid events and the target; resources help explain behavior but do not replace the user SLI."
+      },
+      {
+        "prompt": "Foundation review. Which permission matches “rw for the owner only”?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 limits ordinary mode bits to rw for the owner."
+      },
+      {
+        "prompt": "Foundation review. How can you describe this experience honestly?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not give you someone else's experience or production results."
+      }
+    ],
+    "english": {
+      "en": "How would you define an availability SLO?",
+      "ru": "Как определить SLO доступности?",
+      "answer": "I would define the user-visible operation, valid events, successful results, and measurement window. For a request-based SLO, the indicator could be the share of valid requests that meet the success criteria. I would make exclusions explicit and verify the data source. The target should reflect service needs, and the error budget should inform decisions rather than hide failures.",
+      "translation": "Я определил бы пользовательскую операцию, valid events, успешный результат и окно измерения. Для request-based SLO показатель — доля допустимых запросов, отвечающих критерию успеха. Исключения должны быть явными, источник данных — проверенным. Цель отражает нужды сервиса, а error budget помогает решениям, вместо сокрытия отказов.",
+      "logic": "A precise definition matters more than the number of nines. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Can time-based and request-based availability differ?",
+          "Могут time-based и request-based availability различаться?"
+        ],
+        [
+          "What counts as a valid event?",
+          "Что считать valid event?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "latency",
+        "ru": "задержка",
+        "example": "Compare latency before and after the change."
+      },
+      {
+        "en": "alert",
+        "ru": "сигнал о требующей внимания ситуации",
+        "example": "An alert should lead to a useful action."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      },
+      {
+        "en": "reliable",
+        "ru": "надёжный",
+        "example": "A reliable system needs tested recovery."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      }
+    ],
+    "phrase": "Which user operation does this metric represent? — Which user operation does this metric represent? Use facts from your own case. Use the past tense after an actual check; say I would for a proposed action.",
+    "sources": [
+      "https://prometheus.io/docs/alerting/latest/alertmanager/",
+      "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "https://opentelemetry.io/docs/concepts/signals/",
+      "https://sre.google/sre-book/service-level-objectives/",
+      "https://prometheus.io/docs/practices/histograms/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://opentelemetry.io/docs/concepts/observability-primer/",
+      "https://sre.google/workbook/table-of-contents/"
+    ]
+  },
+  {
+    "day": 86,
+    "title": "Incident and postmortem",
+    "lead": "Distinguish service recovery, cause investigation and prevention. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Distinguish service recovery, cause investigation and prevention",
+    "prerequisite": "The preceding course days, especially day 85. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "postmortem",
+        "body": [
+          "A postmortem describes the incident mechanism and verifiable improvements after stabilization.",
+          "During an incident, first confirm impact and coordination, then the chosen mitigation and its effect. A timeline connects times with facts and decisions. Root cause needs a mechanism, rather than correlation alone. Blameless does not remove owners/action items or responsibility for system improvements."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "A postmortem is an incident review after stabilization. It includes impact, timeline, mechanism, contributing conditions, what helped/hindered and verifiable actions with owners. Absence of blame does not mean absence of responsibility for improvements.",
+          "A Service Level Indicator (SLI) measures service quality. A Service Level Objective (SLO) is a target for that measurement over a defined window. An incident is assessed through user and data impact, rather than only a red graph. Mitigation reduces impact now; root-cause investigation explains the mechanism and conditions that caused it."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Turn blame into a verifiable system condition and an action with an owner/check.",
+          "Timeline, impact, mechanism, contributing factors and verifiable actions. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "postmortem",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 86 diagram: diagnostic logic, not physical topology. Turn blame into a verifiable system condition and an action with an owner/check. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"serviceRestored\": true, \"cause\": \"engineer_is_bad\", \"actionOwner\": \"\", \"validation\": \"\"}. Turn blame into a verifiable system condition and an action with an owner/check. Check in the real system: Timeline, impact, mechanism, contributing factors and verifiable actions.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 86",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 86 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 86 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Timeline, impact, mechanism, contributing factors and verifiable actions. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 86 scenario in the editor below or create it with the CLI command. Goal: Distinguish service recovery, cause investigation and prevention. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "Mitigation worked. Is the root-cause mechanism automatically proven?",
+    "solution": "Required changes in the local model: {\"cause\": \"missing_guard_allowed_incompatible_change\", \"actionOwner\": \"platform_team\", \"validation\": \"negative_contract_test\"}. Turn blame into a verifiable system condition and an action with an owner/check. New condition: No: stabilization and explaining causes are different results; data and a verifiable chain are needed.",
+    "errors": [
+      "“Ask people to be more careful” as the only measure. Changes should reduce the chance or impact of recurrence.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis.",
+          "Turn blame into a verifiable system condition and an action with an owner/check."
+        ],
+        "answer": 2,
+        "why": "During an incident, first confirm impact and coordination, then the chosen mitigation and its effect. A timeline connects times with facts and decisions. Root cause needs a mechanism, rather than correlation alone. Blameless does not remove owners/action items or responsibility for system improvements."
+      },
+      {
+        "prompt": "Which value of the cause field matches the condition in this scenario?",
+        "options": [
+          "\"missing_guard_allowed_incompatible_change\"",
+          "\"engineer_is_bad\"",
+          "\"leave without checking\""
+        ],
+        "answer": 0,
+        "why": "Turn blame into a verifiable system condition and an action with an owner/check."
+      },
+      {
+        "prompt": "Mitigation worked. Is the root-cause mechanism automatically proven?",
+        "options": [
+          "Always repeat the previous change without checking the changed conditions.",
+          "No: stabilization and explaining causes are different results; data and a verifiable chain are needed.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "No: stabilization and explaining causes are different results; data and a verifiable chain are needed."
+      },
+      {
+        "prompt": "Foundation review. What verifies the worker's function?",
+        "options": [
+          "Only a saved config",
+          "Only a successful chmod",
+          "A new expected action linked to the run"
+        ],
+        "answer": 2,
+        "why": "Changing a setting is not the same as performing a function."
+      },
+      {
+        "prompt": "Foundation review. A nonempty heartbeat from yesterday already exists. Did the new attempt succeed?",
+        "options": [
+          "This is not proven yet: a fresh check is needed",
+          "Yes, always",
+          "Yes, if the file is green"
+        ],
+        "answer": 0,
+        "why": "An artifact's existence differs from observing the current attempt."
+      }
+    ],
+    "english": {
+      "en": "What should a useful postmortem contain?",
+      "ru": "Что включить в полезный postmortem?",
+      "answer": "I would include the impact, timeline, failure mechanism, contributing factors, and what helped or delayed recovery. Follow-up actions should have owners and clear completion checks. The goal is to improve the system and response process rather than blame a person. I would also track whether the actions actually reduce risk, instead of treating publication of the document as the final result.",
+      "translation": "Я включил бы impact, timeline, механизм отказа, contributing factors и то, что помогло или задержало recovery. У действий должны быть owners и проверки завершения. Цель — улучшить систему и response process, а не обвинить человека. Также нужно проверить снижение риска, вместо завершения работы публикацией документа.",
+      "logic": "The review has a measurable output. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What is a strong action item?",
+          "Что такое сильный action item?"
+        ],
+        [
+          "Should every action be automation?",
+          "Каждое действие должно быть автоматизацией?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "incident",
+        "ru": "инцидент",
+        "example": "During an incident, communicate what is known."
+      },
+      {
+        "en": "symptom",
+        "ru": "наблюдаемый признак проблемы",
+        "example": "A timeout is a symptom, not a root cause."
+      },
+      {
+        "en": "hypothesis",
+        "ru": "гипотеза",
+        "example": "Test one hypothesis at a time."
+      },
+      {
+        "en": "mitigate",
+        "ru": "уменьшить воздействие",
+        "example": "Limit traffic to mitigate the immediate impact."
+      },
+      {
+        "en": "root cause",
+        "ru": "первопричина",
+        "example": "We need evidence before naming the root cause."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Here is what we know so far, and what remains unclear. — Here is what we know so far, and what remains unclear. Use facts from your own case. Use the past tense after an actual check; say I would for a proposed action.",
+    "sources": [
+      "https://prometheus.io/docs/alerting/latest/alertmanager/",
+      "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "https://opentelemetry.io/docs/concepts/signals/",
+      "https://sre.google/sre-book/service-level-objectives/",
+      "https://prometheus.io/docs/practices/histograms/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://opentelemetry.io/docs/concepts/observability-primer/",
+      "https://sre.google/workbook/table-of-contents/"
+    ]
+  },
+  {
+    "day": 87,
+    "title": "Recovery: infrastructure, data and RTO/RPO",
+    "lead": "Verify recovery of the user function. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Verify recovery of the user function",
+    "prerequisite": "The preceding course days, especially day 86. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "RTO and RPO",
+        "body": [
+          "RTO is the target time to restore a function; RPO is the allowed data loss measured in time.",
+          "Recovery includes infrastructure, data, keys/secrets, dependencies, the endpoint and switching clients. A backup timestamp alone does not establish actual RPO, and creating an instance does not establish full RTO. Run a drill in an isolated environment using training data, a reference operation and cleanup."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "First establish which failure you are recovering from: logical deletion, an AZ, a region or access. Then assess data copying, recovery time, checks and switching clients. Instance creation time is not the same as full service recovery time.",
+          "Recovery Point Objective (RPO) defines the allowed data-loss interval relative to failure time. Recovery Time Objective (RTO) is the target recovery time. These are requirements, not automatically achieved properties. Actual recovery point/time are confirmed by a test and the state of the data."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Recovery time is measured by a usable function, rather than an intermediate compute resource.",
+          "Timed recovery of a separate copy and reference data/operation. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "RTO and RPO",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 87 diagram: diagnostic logic, not physical topology. Recovery time is measured by a usable function, rather than an intermediate compute resource. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"targetRtoMinutes\": 30, \"infraReadyMinutes\": 10, \"appVerifiedMinutes\": 45, \"claim\": \"rto_met\"}. Recovery time is measured by a usable function, rather than an intermediate compute resource. Check in the real system: Timed recovery of a separate copy and reference data/operation.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 87",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 87 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 87 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Timed recovery of a separate copy and reference data/operation. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 87 scenario in the editor below or create it with the CLI command. Goal: Verify recovery of the user function. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The backup is recent, but the KMS key has been lost. Can the data be restored?",
+    "solution": "Required changes in the local model: {\"claim\": \"rto_missed_service_recovered_at_45\"}. Recovery time is measured by a usable function, rather than an intermediate compute resource. New condition: Not necessarily: key/permission availability is a recovery dependency; actually reading the copy must be tested.",
+    "errors": [
+      "Promising RTO based on server startup time without restore and validation.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Recovery time is measured by a usable function, rather than an intermediate compute resource.",
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis."
+        ],
+        "answer": 0,
+        "why": "Recovery includes infrastructure, data, keys/secrets, dependencies, the endpoint and switching clients. A backup timestamp alone does not establish actual RPO, and creating an instance does not establish full RTO. Run a drill in an isolated environment using training data, a reference operation and cleanup."
+      },
+      {
+        "prompt": "Which value of the claim field matches the condition in this scenario?",
+        "options": [
+          "\"leave without checking\"",
+          "\"rto_missed_service_recovered_at_45\"",
+          "\"rto_met\""
+        ],
+        "answer": 1,
+        "why": "Recovery time is measured by a usable function, rather than an intermediate compute resource."
+      },
+      {
+        "prompt": "The backup is recent, but the KMS key has been lost. Can the data be restored?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions.",
+          "Not necessarily: key/permission availability is a recovery dependency; actually reading the copy must be tested."
+        ],
+        "answer": 2,
+        "why": "Not necessarily: key/permission availability is a recovery dependency; actually reading the copy must be tested."
+      },
+      {
+        "prompt": "Foundation review. How can you describe this experience honestly?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not give you someone else's experience or production results."
+      },
+      {
+        "prompt": "Foundation review. A new invalid interval error appeared after chmod. What does this mean?",
+        "options": [
+          "The first change could not have made sense",
+          "The next failure condition has been discovered",
+          "Set 777 immediately"
+        ],
+        "answer": 1,
+        "why": "Removing conditions one by one can reveal the next failure."
+      }
+    ],
+    "english": {
+      "en": "How would you choose a recovery strategy from RPO and RTO?",
+      "ru": "Как выбрать recovery strategy по RPO и RTO?",
+      "answer": "I would define the failure scenario, acceptable data loss, and required recovery time before selecting tools. Then I would include data restoration, infrastructure, configuration, validation, and traffic switching in the plan. A strategy that starts a database quickly may still miss the target if the application cannot use it. I would test the full sequence and compare measured results with the objectives.",
+      "translation": "Я определил бы сценарий отказа, допустимую потерю данных и требуемое время до выбора инструментов. Включил бы восстановление данных, infrastructure, configuration, validation и traffic switching. Быстрое создание базы может не уложиться в цель, если приложение не может ею пользоваться. Нужно испытать всю последовательность и сравнить измеренные результаты с целями.",
+      "logic": "The requirements apply to the final service. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Which failure are we recovering from?",
+          "От какого отказа восстанавливаемся?"
+        ],
+        [
+          "Does replication guarantee RPO zero?",
+          "Гарантирует ли replication RPO zero?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "restore",
+        "ru": "восстановить из копии",
+        "example": "Restore the data in an isolated environment."
+      },
+      {
+        "en": "recover",
+        "ru": "восстановить работоспособность",
+        "example": "First, recover the user-facing service safely."
+      },
+      {
+        "en": "requirement",
+        "ru": "требование",
+        "example": "What is the recovery requirement?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "This backup covers data up to this point; later changes may be missing. — This backup contains data up to this point; later changes may be missing. Use facts from your own case. Use the past tense after an actual check; say I would for a proposed action.",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+      "https://opentelemetry.io/docs/concepts/observability-primer/",
+      "https://sre.google/workbook/table-of-contents/"
+    ]
+  },
+  {
+    "day": 88,
+    "title": "System design and engineering trade-offs",
+    "lead": "Clarify requirements and justify cost, security and scaling. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Clarify requirements and justify cost, security and scaling",
+    "prerequisite": "The preceding course days, especially day 87. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "Control path and data path",
+        "body": [
+          "The control path makes access decisions; the data path carries the main data bytes.",
+          "For large files, the API authorizes the intent and issues a limited capability; the client uploads directly to object storage. The object and processing event are then checked. Ownership, size limits, retries, idempotency and user-visible status are needed. A queue smooths bursts, but does not create infinite capacity."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "The API authorizes the user's request and issues limited permission, such as a presigned operation. The client uploads the object directly to S3. The system then verifies the actual object and starts processing by key/version. The URL is a bearer capability that must be protected and limited.",
+          "The control path carries decisions and permissions; the data path carries useful data. When uploading a file, the API may issue a presigned URL while the client sends bytes directly to object storage. Confusing these paths causes unnecessary API load and an incorrect access model."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Separate byte traffic from access grants, then confirm the actual object.",
+          "A control/data path diagram, failure cases and cost/latency/recovery criteria. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "Control path and data path",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 88 diagram: diagnostic logic, not physical topology. Separate byte traffic from access grants, then confirm the actual object. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"largeBytesViaAPI\": true, \"uploadScope\": \"bucket_wide\", \"completionVerified\": false}. Separate byte traffic from access grants, then confirm the actual object. Check in the real system: A control/data path diagram, failure cases and cost/latency/recovery criteria.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 88",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 88 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 88 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A control/data path diagram, failure cases and cost/latency/recovery criteria. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 88 scenario in the editor below or create it with the CLI command. Goal: Clarify requirements and justify cost, security and scaling. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The upload event was delivered twice. What protects processing?",
+    "solution": "Required changes in the local model: {\"largeBytesViaAPI\": false, \"uploadScope\": \"single_object_operation\", \"completionVerified\": true}. Separate byte traffic from access grants, then confirm the actual object. New condition: Stable object/operation identity and atomic protection of the result; not only an in-memory set.",
+    "errors": [
+      "Assuming a presigned URL is single-use or automatically limits any file size. Check the conditions of the specific operation and separate validation.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without analysis.",
+          "Separate byte traffic from access grants, then confirm the actual object.",
+          "A successful status from the previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "For large files, the API authorizes the intent and issues a limited capability; the client uploads directly to object storage. The object and processing event are then checked. Ownership, size limits, retries, idempotency and user-visible status are needed. A queue smooths bursts, but does not create infinite capacity."
+      },
+      {
+        "prompt": "Which value of the largeBytesViaAPI field matches the condition in this scenario?",
+        "options": [
+          "true",
+          "\"leave without checking\"",
+          "false"
+        ],
+        "answer": 2,
+        "why": "Separate byte traffic from access grants, then confirm the actual object."
+      },
+      {
+        "prompt": "The upload event was delivered twice. What protects processing?",
+        "options": [
+          "Stable object/operation identity and atomic protection of the result; not only an in-memory set.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "Stable object/operation identity and atomic protection of the result; not only an in-memory set."
+      },
+      {
+        "prompt": "Foundation review. A nonempty heartbeat from yesterday already exists. Did the new attempt succeed?",
+        "options": [
+          "This is not proven yet: a fresh check is needed",
+          "Yes, always",
+          "Yes, if the file is green"
+        ],
+        "answer": 0,
+        "why": "An artifact's existence differs from observing the current attempt."
+      },
+      {
+        "prompt": "Foundation review. Which permission matches “rw for the owner only”?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 limits ordinary mode bits to rw for the owner."
+      }
+    ],
+    "english": {
+      "en": "How would you design secure large-file uploads?",
+      "ru": "Как спроектировать безопасную загрузку больших файлов?",
+      "answer": "I would let the API authenticate the user and authorize a specific upload, then issue a limited presigned operation. The client could send the file directly to object storage instead of streaming it through the API. I would validate the uploaded object and trigger asynchronous processing using its identity. I would protect the URL and handle expiry, incomplete uploads, and duplicate events.",
+      "translation": "API подтвердил бы пользователя и разрешил конкретную загрузку, затем выдал ограниченную presigned operation. Клиент отправлял бы файл прямо в object storage, не через API. Система проверяла бы объект и запускала асинхронную обработку по его identity. Нужно защитить URL и обработать expiry, незавершённые загрузки и повторные события.",
+      "logic": "Permission, byte transfer and processing are separated. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Can the URL be reused before expiry?",
+          "Можно использовать URL повторно до expiry?"
+        ],
+        [
+          "What does the queue carry?",
+          "Что передаёт очередь?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "trade-off",
+        "ru": "компромисс между свойствами",
+        "example": "The trade-off is faster recovery versus higher cost."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      }
+    ],
+    "phrase": "The trade-off is lower cost versus slower recovery. — The trade-off is lower cost versus slower recovery. Use facts from your own case. Use the past tense after an actual check; say I would for a proposed action.",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://opentelemetry.io/docs/concepts/observability-primer/",
+      "https://sre.google/workbook/table-of-contents/"
+    ]
+  },
+  {
+    "day": 89,
+    "title": "Three interviewers and the project story",
+    "lead": "Choose details for an engineer, a developer and a leader. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Choose details for an engineer, a developer and a leader",
+    "prerequisite": "The preceding course days, especially day 88. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "audience-aware explanation",
+        "body": [
+          "The same project is explained at different levels of detail according to the listener's goal.",
+          "A DevOps engineer checks the mechanism and diagnosis; an application developer checks the interface, reproduction and usefulness; a leader checks impact, risk, cost and result verification. The facts must match for everyone. Problem → task → actions → verification → lessons is a structure, not permission to invent metrics."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Name the observed risk, affected function and options. Separate confirmed costs, estimates and assumptions. The decision should show which risk will decrease, what will remain and how to verify the result.",
+          "Architecture must include the happy path and also failures, reprocessing, observability, permissions, cost and recovery. With a developer, the emphasis shifts to the interface and delivery; with a leader, to impact, constraints and risk. The technical facts stay the same."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Strengthen evidence and clarity instead of inventing experience; state experience limits directly.",
+          "Three versions of an honest story with one set of facts and suitable follow-up questions. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "audience-aware explanation",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 89 diagram: diagnostic logic, not physical topology. Strengthen evidence and clarity instead of inventing experience; state experience limits directly. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"realExperience\": \"training\", \"storyClaims\": \"three_years_production\", \"metricSource\": \"invented\"}. Strengthen evidence and clarity instead of inventing experience; state experience limits directly. Check in the real system: Three versions of an honest story with one set of facts and suitable follow-up questions.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 89",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 89 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 89 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Three versions of an honest story with one set of facts and suitable follow-up questions. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 89 scenario in the editor below or create it with the CLI command. Goal: Choose details for an engineer, a developer and a leader. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The interviewer asks about an unfamiliar detail. Should you guess confidently?",
+    "solution": "Required changes in the local model: {\"storyClaims\": \"local_training_project\", \"metricSource\": \"measured_or_not_claimed\"}. Strengthen evidence and clarity instead of inventing experience; state experience limits directly. New condition: State the boundary, clarify the condition, suggest a hypothesis and a check; do not present a guess as fact.",
+    "errors": [
+      "“We need a new platform because everyone does it.” Connect the proposal to a real problem.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis.",
+          "Strengthen evidence and clarity instead of inventing experience; state experience limits directly."
+        ],
+        "answer": 2,
+        "why": "A DevOps engineer checks the mechanism and diagnosis; an application developer checks the interface, reproduction and usefulness; a leader checks impact, risk, cost and result verification. The facts must match for everyone. Problem → task → actions → verification → lessons is a structure, not permission to invent metrics."
+      },
+      {
+        "prompt": "Which value of the storyClaims field matches the condition in this scenario?",
+        "options": [
+          "\"local_training_project\"",
+          "\"three_years_production\"",
+          "\"leave without checking\""
+        ],
+        "answer": 0,
+        "why": "Strengthen evidence and clarity instead of inventing experience; state experience limits directly."
+      },
+      {
+        "prompt": "The interviewer asks about an unfamiliar detail. Should you guess confidently?",
+        "options": [
+          "Always repeat the previous change without checking the changed conditions.",
+          "State the boundary, clarify the condition, suggest a hypothesis and a check; do not present a guess as fact.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "State the boundary, clarify the condition, suggest a hypothesis and a check; do not present a guess as fact."
+      },
+      {
+        "prompt": "Foundation review. A new invalid interval error appeared after chmod. What does this mean?",
+        "options": [
+          "The first change could not have made sense",
+          "The next failure condition has been discovered",
+          "Set 777 immediately"
+        ],
+        "answer": 1,
+        "why": "Removing conditions one by one can reveal the next failure."
+      },
+      {
+        "prompt": "Foundation review. What verifies the worker's function?",
+        "options": [
+          "Only a saved config",
+          "Only a successful chmod",
+          "A new expected action linked to the run"
+        ],
+        "answer": 2,
+        "why": "Changing a setting is not the same as performing a function."
+      }
+    ],
+    "english": {
+      "en": "How would you explain a reliability investment to an engineering manager?",
+      "ru": "Как объяснить руководителю инвестицию в надёжность?",
+      "answer": "I would describe the current risk in terms of affected users, recovery effort, and delivery impact. Then I would compare a few options with their cost, expected benefit, and remaining risk. I would make uncertainty explicit and propose a measurable acceptance check. I would avoid claiming exact savings or incident reductions unless we have evidence to support them.",
+      "translation": "Я описал бы риск через затронутых пользователей, recovery effort и влияние на delivery. Затем сравнил бы несколько вариантов по стоимости, ожидаемой пользе и остаточному риску. Явно указал бы неопределённость и предложил измеримую проверку. Не заявлял бы точную экономию или снижение инцидентов без подтверждений.",
+      "logic": "A technical proposal becomes a verifiable prioritization decision. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What is the smallest useful improvement?",
+          "Какое минимальное полезное улучшение?"
+        ],
+        [
+          "What would you defer?",
+          "Что отложить?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "trade-off",
+        "ru": "компромисс между свойствами",
+        "example": "The trade-off is faster recovery versus higher cost."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      }
+    ],
+    "phrase": "Let me focus on the part that matters for your team. — Let me focus on the part that matters for your team. Use facts from your own case. Use the past tense after an actual check; say I would for a proposed action.",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://opentelemetry.io/docs/concepts/observability-primer/",
+      "https://sre.google/workbook/table-of-contents/"
+    ]
+  },
+  {
+    "day": 90,
+    "title": "Final defense and an unfamiliar task",
+    "lead": "Defend a solution on a real local service: reproduce a failure, separate code rollback from data recovery and explain the limits of verification.",
+    "goal": "Show verifiable local capstone results and transfer diagnosis to a new condition",
+    "prerequisite": "Days 85–89 and practice/capstone/README_RU.md. Real practice requires Python 3 with sqlite3, curl and two Terminal windows; AWS, Docker and paid APIs are not required. The JSON model is available separately.",
+    "minutes": "60–90 minutes; continue unfinished practice in a separate attempt",
+    "sections": [
+      {
+        "title": "What exactly are we defending?",
+        "body": [
+          "The final result is not a Middle title or a count of completed screens. You show a specific result: you can reproduce a user problem, choose a check, restore the function and explain the remaining risk. Reading the solution, completing work with hints and independently applying it to a new condition are recorded separately.",
+          "There are two independent tasks here. The day 90 JSON model checks the consistency of claims about results. The real capstone runs a local HTTP service and SQLite, an embedded file-based database. HTTP is a request-and-response protocol; SQLite stores application records. Success in the first task does not prove completion of the second."
+        ]
+      },
+      {
+        "title": "Why green health does not mean writes work",
+        "body": [
+          "Request path: curl sends POST /records → the application's HTTP handler checks the current release configuration → if writes are allowed, it performs an INSERT into SQLite → the client receives 201 and the created record. In this training application, GET /healthz returns 200 separately from the write check. It is therefore insufficient to verify the entire user function.",
+          "A release switches application code or release configuration. In training v2, failWrites blocks POST with 503. Rollback restores v1 and allows new writes. But it does not recreate deleted database rows: they need a separate restore from backup. A backup is a copy of data; restore recovers data from it. Verify them by comparing specific records and making a new write after recovery."
+        ]
+      },
+      {
+        "title": "Review a diagnostic case",
+        "body": [
+          "Training observations: /healthz = 200, POST /records = 503, /version shows v2. First clarify which operation fails: reading, writing or both. Compare the same POST before and after the version change. In this implementation, 503 with training_release_regression points to an artificially introduced release failure; this conclusion is based on our lab's code and is not a universal explanation of every HTTP 503.",
+          "After rollback, check /version, repeat POST and find the created record with GET. Now add data loss: the server responds and new writes are possible, but an old reference record is missing. This is a different fault. Repeating rollback alone will not fix it. Restore your own training copy with concurrent writers stopped and check the contents. This lab does not implement a production procedure for consistent recovery."
+        ]
+      },
+      {
+        "title": "Independent defense and criteria",
+        "body": [
+          "The detailed task without a ready-made solution is in practice/capstone/final-assessment.md. First save initial observations, then choose an action and state the expected result before running the command. After the action, perform a fresh check. Do not rewrite the initial hypothesis after the event: if it was not confirmed, explain why you changed your decision.",
+          "A rubric defines explicit review criteria. Assess separately: 1) reproduction and initial data; 2) the hypothesis's link to the mechanism; 3) a limited fix; 4) confirmation of user functionality and data; 5) transfer to a new condition; 6) clear English and honest limits. Attach an observation for each item or write “not checked.” An automated check of the known example tests the lab implementation, not your independence."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Client: POST /records",
+        "Application: version and write gate",
+        "SQLite: INSERT and commit",
+        "Response: 201 or an error"
+      ],
+      "labels": [
+        "HTTP request",
+        "when writes are allowed",
+        "operation result"
+      ],
+      "caption": "A simplified write path in the local capstone: the request passes through the application to SQLite and returns a result to the client. During the artificial v2 failure, the path stops before INSERT. A separate GET /healthz does not follow this path, so its 200 does not prove a successful write. This lab has no reverse proxy, cluster or cloud database."
+    },
+    "example": "Release v2: health returns 200, but POST returns 503. Comparing /version and the error body links the failure to the training write gate. After rollback to v1, a new POST returns 201 and GET confirms the record. Separate row deletion requires a restore, not another rollback. Record actual statuses and contents from your own run; this worked example is not a report of completed work.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 90",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 90 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 90 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "An independent new case, a clear explanation, actual results and a plan for closing gaps. This checker does not verify the external environment."
+      },
+      {
+        "code": "python3 practice/capstone/app.py serve",
+        "purpose": "Run the real local lab. First Terminal window, project root; Python 3 with the sqlite3 module.",
+        "flags": "serve starts the server only on 127.0.0.1. Leave the process running; stop it with Control+C.",
+        "expect": "The url with the actual port and sessionFile are printed. If 8093 is busy, put QUEST_CAPSTONE_PORT=0 before this command.",
+        "verify": "Save both values. In the second window, send requests to the printed URL; the order and values are in practice/capstone/README_RU.md."
+      },
+      {
+        "code": "curl -i http://127.0.0.1:8093/version",
+        "purpose": "Find the version of your running session. Second Terminal window; replace 8093 with the port printed by the server.",
+        "flags": "-i prints the HTTP status and headers together with the response body.",
+        "expect": "HTTP 200 and JSON with version and failWrites. Training release/rollback actions change these values.",
+        "verify": "Compare the version with the result of POST /records; GET /version alone does not prove that writes work."
+      }
+    ],
+    "task": "First solve the day 90 JSON model and explicitly state its limits. Then separately complete the real defense in practice/capstone/final-assessment.md: initial write → release with failure → diagnosis → rollback → data comparison → recovery → new write. Save commands, statuses and expected/actual results. Answer in English for 60–90 seconds: problem, hypothesis, check, change, result and remaining risk. Use separate criteria for technical reasoning and English.",
+    "variant": "New condition: the backup was made before record B was written; data was then lost. Which record will return after restore, and which is not guaranteed to return? First predict the result, then check it in a fresh training session. Then explain why HTTP 400 for an empty name is not the same fault as the training v2 release's 503.",
+    "solution": "The model keeps caseSolved = true; change explanationRecorded = true, limitsNamed = true, claim = specific_training_outcomes_verified. Model fields are not evidence of a real run. In the capstone, rollback restores v1's ability to write; restore returns the contents of the selected backup. In the new condition, record A from the backup should return; B, written after the backup point, is not guaranteed and is absent in this training copy. This is a recovery-point limit, not a rollback failure. A new successful write is needed after restore. HTTP 400 for an invalid body requires fixing the input, while 503 from the write gate needs a different investigation. A separate rubric review is at the end of final-assessment.md.",
+    "errors": [
+      "Checking only /healthz and declaring the application healthy. Repeat the user's write and read operation.",
+      "Using rollback to bring back deleted rows. Separate the application release from data recovery.",
+      "Treating DONE from restore as sufficient. Compare reference records, backup age and the ability to make a new write.",
+      "Presenting verify of a known example or three changed JSON fields as an independent defense. Attach data from your own attempt and record hints separately."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Finish the task with an explanation and precise limits; the course does not award production experience.",
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis."
+        ],
+        "answer": 0,
+        "why": "The final defense combines an unfamiliar condition, an independent attempt, verification and a story. For the local capstone, use the application version, data/backup, release/rollback and a diagnostic handoff. A cloud configuration case does not confirm a real AWS apply. The further practice plan is based on mistakes, not a promise of an offer."
+      },
+      {
+        "prompt": "Which value of the explanationRecorded field matches the condition in this scenario?",
+        "options": [
+          "\"leave without checking\"",
+          "true",
+          "false"
+        ],
+        "answer": 1,
+        "why": "Finish the task with an explanation and precise limits; the course does not award production experience."
+      },
+      {
+        "prompt": "All tests of the known example pass, but the new condition cannot be solved. What should you review?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions.",
+          "The mechanism and transfer of the skill to a different input, rather than memorizing one command sequence."
+        ],
+        "answer": 2,
+        "why": "The mechanism and transfer of the skill to a different input, rather than memorizing one command sequence."
+      },
+      {
+        "prompt": "Foundation review. Which permission matches “rw for the owner only”?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 limits ordinary mode bits to rw for the owner."
+      },
+      {
+        "prompt": "Foundation review. How can you describe this experience honestly?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not give you someone else's experience or production results."
+      }
+    ],
+    "english": {
+      "en": "How did you verify your fix and recovery in the training project?",
+      "ru": "Как ты проверил исправление и восстановление в учебном проекте?",
+      "answer": "In this training scenario, the health check passed, but writes failed after a release. I would compare the version and the response body, then test a rollback. I would verify a new write and read it back. Data recovery is a separate step: I would restore the backup and compare the expected records. I have not done this in production yet.",
+      "translation": "В этом учебном сценарии health-проверка проходила, но после выпуска запись не работала. Я сравнил бы версию и тело ответа, затем проверил бы rollback. Подтвердил бы новую запись и прочитал её обратно. Восстановление данных — отдельный шаг: я восстановил бы backup и сравнил ожидаемые записи. В production я этого пока не делал.",
+      "logic": "The opening describes the training scenario's condition; I would then indicates proposed actions. After your own run, replace the relevant phrases with I compared / I verified and name the actual result. Do not claim to have completed a restore if you only read the example.",
+      "follow": [
+        [
+          "What does a successful health check fail to prove?",
+          "Чего не доказывает успешная health-проверка?"
+        ],
+        [
+          "Which records can be missing after a restore?",
+          "Каких записей может не быть после восстановления?"
+        ],
+        [
+          "What would you change in a production recovery procedure?",
+          "Что ты изменил бы в процедуре восстановления для production?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "trade-off",
+        "ru": "компромисс между свойствами",
+        "example": "The trade-off is faster recovery versus higher cost."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      }
+    ],
+    "phrase": "I verified this part with a real request; this part is still untested. — I verified this part with a real request; this part is still untested. Use facts from your own case. Use the past tense after an actual check; say I would for a proposed action.",
+    "sources": [
+      "https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.backup",
+      "https://docs.python.org/3/library/http.server.html",
+      "https://docs.python.org/3/library/urllib.request.html",
+      "https://sre.google/workbook/implementing-slos/"
+    ]
+  }
+]

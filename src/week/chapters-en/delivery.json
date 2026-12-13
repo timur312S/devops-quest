@@ -1,0 +1,1471 @@
+[
+  {
+    "day": 65,
+    "title": "CI, delivery and deployment",
+    "lead": "Distinguish code checks, release readiness and publication. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Distinguish code checks, release readiness and publication",
+    "prerequisite": "The preceding course days, especially day 64. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "CI and deployment",
+        "body": [
+          "CI checks the integration of changes; deployment selects and runs a version in an environment.",
+          "A build creates an artifact; continuous delivery makes a verified release available for promotion; deployment changes the runtime. A workflow may perform all these stages, but one successful job does not prove the others. An infrastructure plan is not an image build, and a registry push is not the application of a Deployment."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "An event selects a workflow; a runner checks the source and creates an image. Publication stores the image/digest. A configuration change selects the artifact for an environment. CD applies the desired state; the runtime performs the rollout. An external check confirms a useful result.",
+          "A Helm chart is a set of Kubernetes templates and related metadata; values are its input configuration. A rendered manifest is the result of substituting these values. With GitOps, the source of desired state is in Git, but automatic synchronization, self-healing and resource deletion depend on settings and permissions."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Do not call publication a deployment without a confirmed runtime change.",
+          "The chain: build artifact → publish identity → release selection → runtime verification. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "CI and deployment",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 65 diagram: diagnostic logic, not physical topology. Do not call publication a deployment without a confirmed runtime change. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"buildPassed\": true, \"registryPushPassed\": true, \"runtimeChanged\": false, \"claim\": \"deployed\"}. Do not call publication a deployment without a confirmed runtime change. Check in the real system: The chain: build artifact → publish identity → release selection → runtime verification.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 65",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 65 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 65 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The chain: build artifact → publish identity → release selection → runtime verification. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 65 scenario in the editor below or create it with the CLI command. Goal: Distinguish code checks, release readiness and publication. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "Terraform apply succeeded, but the frontend bundle is old. Where is the boundary?",
+    "solution": "Required changes in the local model: {\"claim\": \"published_only\"}. Do not call publication a deployment without a confirmed runtime change. New condition: Creating hosting infrastructure does not replace uploading/selecting a new application version.",
+    "errors": [
+      "Treating push as an event that updates all Pods automatically. Identify the specific CD mechanism.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis.",
+          "Do not call publication a deployment without a confirmed runtime change."
+        ],
+        "answer": 2,
+        "why": "A build creates an artifact; continuous delivery makes a verified release available for promotion; deployment changes the runtime. A workflow may perform all these stages, but one successful job does not prove the others. An infrastructure plan is not an image build, and a registry push is not the application of a Deployment."
+      },
+      {
+        "prompt": "Which value of the claim field matches the condition in this scenario?",
+        "options": [
+          "\"published_only\"",
+          "\"deployed\"",
+          "\"leave without checking\""
+        ],
+        "answer": 0,
+        "why": "Do not call publication a deployment without a confirmed runtime change."
+      },
+      {
+        "prompt": "Terraform apply succeeded, but the frontend bundle is old. Where is the boundary?",
+        "options": [
+          "Always repeat the previous change without checking the changed conditions.",
+          "Creating hosting infrastructure does not replace uploading/selecting a new application version.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "Creating hosting infrastructure does not replace uploading/selecting a new application version."
+      },
+      {
+        "prompt": "Foundation review. Which permission matches “rw for the owner only”?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 limits ordinary mode bits to rw for the owner."
+      },
+      {
+        "prompt": "Foundation review. How can you describe this experience honestly?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not give you someone else's experience or production results."
+      }
+    ],
+    "english": {
+      "en": "How would you explain the path from commit to production?",
+      "ru": "Как объяснить путь от commit до production?",
+      "answer": "A commit triggers the relevant workflow, where a runner checks the source and builds an artifact. The pipeline publishes the image and records its identity. A configuration change selects that artifact for an environment. The deployment system applies the desired state, and the runtime starts it. I would verify each transition and finish with a real application check, not just a green workflow.",
+      "translation": "Commit запускает нужный workflow; runner проверяет source и создаёт artifact. Pipeline публикует image и записывает его identity. Изменение configuration выбирает artifact для среды. Система deployment применяет desired state, runtime запускает его. Я проверил бы каждый переход и завершил реальной проверкой приложения, а не только зелёным workflow.",
+      "logic": "The chain of actions and confirmations is named. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What does the CI job hand off?",
+          "Что CI передаёт дальше?"
+        ],
+        [
+          "Who changes desired state?",
+          "Кто меняет desired state?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "source code",
+        "ru": "исходный код",
+        "example": "A commit identifies a source code version."
+      },
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "build",
+        "ru": "сборка; собирать",
+        "example": "The build creates a deployable artifact."
+      },
+      {
+        "en": "check",
+        "ru": "проверить",
+        "example": "Check whether the Pod has a node assigned."
+      },
+      {
+        "en": "failure",
+        "ru": "сбой, отказ",
+        "example": "A dependency failure can affect several services."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Does this pipeline build an artifact, deploy it, or do both? — Does this pipeline build an artifact, deploy it, or do both? Clarify the boundaries between stages.",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 66,
+    "title": "GitHub Actions: event, job, runner and step",
+    "lead": "Explain who performs a step and what starts it. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Explain who performs a step and what starts it",
+    "prerequisite": "The preceding course days, especially day 65. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "runner",
+        "body": [
+          "A runner is the machine/environment that executes a job's steps after a matching event and conditions.",
+          "An event selects the workflow; if/paths/branch conditions may skip a job. Steps in one job run in order within its environment; different jobs need dependencies/artifacts to connect them. Do not confuse the shell on a runner, a reusable action and a remote runtime. Limit workflow permissions to the required actions."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Check the event, branch/path filters, workflow location, permissions and job conditions. A job waiting for a runner is a different symptom from a missing run. Do not look for a Docker error if the job has not run yet.",
+          "Continuous Integration (CI) checks whether changes work together through automated builds and tests. Continuous Delivery means a verified change is ready to be delivered, with a planned release decision; Continuous Deployment means automatic promotion to production according to the process. Practice names do not replace a description of the actual gates."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Being skipped by a condition is not evidence of a broken runner.",
+          "The event/conditions/dependencies and the actual logs of the relevant job. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "runner",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 66 diagram: diagnostic logic, not physical topology. Being skipped by a condition is not evidence of a broken runner. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"event\": \"pull_request\", \"allowedEvent\": \"push\", \"jobRan\": false, \"diagnosis\": \"runner_broken\"}. Being skipped by a condition is not evidence of a broken runner. Check in the real system: The event/conditions/dependencies and the actual logs of the relevant job.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 66",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 66 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 66 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The event/conditions/dependencies and the actual logs of the relevant job. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 66 scenario in the editor below or create it with the CLI command. Goal: Explain who performs a step and what starts it. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "A file was created in job A, but job B cannot see it. Why?",
+    "solution": "Required changes in the local model: {\"diagnosis\": \"event_condition_mismatch\"}. Being skipped by a condition is not evidence of a broken runner. New condition: Different jobs do not have to share a filesystem; pass an artifact or use another explicit contract.",
+    "errors": [
+      "Fixing a Dockerfile when there is no workflow run. That file has not been executed yet.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Being skipped by a condition is not evidence of a broken runner.",
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis."
+        ],
+        "answer": 0,
+        "why": "An event selects the workflow; if/paths/branch conditions may skip a job. Steps in one job run in order within its environment; different jobs need dependencies/artifacts to connect them. Do not confuse the shell on a runner, a reusable action and a remote runtime. Limit workflow permissions to the required actions."
+      },
+      {
+        "prompt": "Which value of the diagnosis field matches the condition in this scenario?",
+        "options": [
+          "\"leave without checking\"",
+          "\"event_condition_mismatch\"",
+          "\"runner_broken\""
+        ],
+        "answer": 1,
+        "why": "Being skipped by a condition is not evidence of a broken runner."
+      },
+      {
+        "prompt": "A file was created in job A, but job B cannot see it. Why?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions.",
+          "Different jobs do not have to share a filesystem; pass an artifact or use another explicit contract."
+        ],
+        "answer": 2,
+        "why": "Different jobs do not have to share a filesystem; pass an artifact or use another explicit contract."
+      },
+      {
+        "prompt": "Foundation review. What verifies the worker's function?",
+        "options": [
+          "Only a saved config",
+          "Only a successful chmod",
+          "A new expected action linked to the run"
+        ],
+        "answer": 2,
+        "why": "Changing a setting is not the same as performing a function."
+      },
+      {
+        "prompt": "Foundation review. A nonempty heartbeat from yesterday already exists. Did the new attempt succeed?",
+        "options": [
+          "This is not proven yet: a fresh check is needed",
+          "Yes, always",
+          "Yes, if the file is green"
+        ],
+        "answer": 0,
+        "why": "An artifact's existence differs from observing the current attempt."
+      }
+    ],
+    "english": {
+      "en": "A workflow did not run. What would you check?",
+      "ru": "Workflow не запустился. Что проверить?",
+      "answer": "I would first check whether the expected event produced a workflow run. Then I would inspect branch and path filters, workflow conditions, and permissions. If a run exists but the job is queued, I would check runner labels, availability, and capacity. I would separate a trigger problem from a job execution failure before looking at build commands.",
+      "translation": "Сначала я проверил бы, создало ли ожидаемое событие workflow run. Затем branch/path filters, условия workflow и permissions. Если run есть, но job ждёт, проверил бы runner labels, доступность и capacity. Разделил бы trigger и выполнение job до изучения build-команд.",
+      "logic": "The first observation separates different failure stages. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Did the event match the branch filter?",
+          "Совпало ли событие с branch filter?"
+        ],
+        [
+          "Is the job skipped or queued?",
+          "Job skipped или queued?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "source code",
+        "ru": "исходный код",
+        "example": "A commit identifies a source code version."
+      },
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "build",
+        "ru": "сборка; собирать",
+        "example": "The build creates a deployable artifact."
+      },
+      {
+        "en": "check",
+        "ru": "проверить",
+        "example": "Check whether the Pod has a node assigned."
+      },
+      {
+        "en": "failure",
+        "ru": "сбой, отказ",
+        "example": "A dependency failure can affect several services."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Which event starts this workflow, and which runner executes the job? — Which event starts this workflow, and which runner executes the job? Separate the trigger from the executor.",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 67,
+    "title": "Tests, cache, artifacts and the supply chain",
+    "lead": "Distinguish a cache that saves time from a build output that is passed on. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Distinguish a cache that saves time from a build output that is passed on",
+    "prerequisite": "The preceding course days, especially day 66. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "Cache and artifact",
+        "body": [
+          "A cache speeds up reuse; an artifact passes on a specific work result.",
+          "The cache key and dependency lock affect the correctness of a repeated build. Do not select a release from an unverified cache alone. An artifact needs provenance, identity checks and a repeated check of the required contract. Actions/dependencies are also part of the supply chain; pinned references make review easier."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "A gate is a condition for moving to the next stage. Unit tests, configuration checks, scans, integration checks and approval provide different evidence. Approval without an available diff/results does not become a meaningful check.",
+          "A runner is the environment that executes a workflow job. A registry accepts an image, a configuration repository selects the desired version, Argo CD synchronizes resource descriptions with the cluster, and the runtime downloads and starts the image. These are separate identities and stages."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Deliver the verified output, rather than arbitrary cached content used to save time.",
+          "The artifact's link to the commit/build and content checks before publication. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "Cache and artifact",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 67 diagram: diagnostic logic, not physical topology. Deliver the verified output, rather than arbitrary cached content used to save time. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"releaseInput\": \"unverified_cache\", \"testedArtifact\": \"build-42\", \"provenanceChecked\": false}. Deliver the verified output, rather than arbitrary cached content used to save time. Check in the real system: The artifact's link to the commit/build and content checks before publication.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 67",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 67 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 67 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The artifact's link to the commit/build and content checks before publication. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 67 scenario in the editor below or create it with the CLI command. Goal: Distinguish a cache that saves time from a build output that is passed on. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "There is a cache hit, but tests did not run. What has been confirmed?",
+    "solution": "Required changes in the local model: {\"releaseInput\": \"build-42\", \"provenanceChecked\": true}. Deliver the verified output, rather than arbitrary cached content used to save time. New condition: Only cache retrieval under the stated conditions; verification of the current change has not been proven.",
+    "errors": [
+      "Adding approval just to tick a box. The reviewer must understand which risk and artifact they are approving.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without analysis.",
+          "Deliver the verified output, rather than arbitrary cached content used to save time.",
+          "A successful status from the previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "The cache key and dependency lock affect the correctness of a repeated build. Do not select a release from an unverified cache alone. An artifact needs provenance, identity checks and a repeated check of the required contract. Actions/dependencies are also part of the supply chain; pinned references make review easier."
+      },
+      {
+        "prompt": "Which value of the releaseInput field matches the condition in this scenario?",
+        "options": [
+          "\"unverified_cache\"",
+          "\"leave without checking\"",
+          "\"build-42\""
+        ],
+        "answer": 2,
+        "why": "Deliver the verified output, rather than arbitrary cached content used to save time."
+      },
+      {
+        "prompt": "There is a cache hit, but tests did not run. What has been confirmed?",
+        "options": [
+          "Only cache retrieval under the stated conditions; verification of the current change has not been proven.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "Only cache retrieval under the stated conditions; verification of the current change has not been proven."
+      },
+      {
+        "prompt": "Foundation review. How can you describe this experience honestly?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not give you someone else's experience or production results."
+      },
+      {
+        "prompt": "Foundation review. A new invalid interval error appeared after chmod. What does this mean?",
+        "options": [
+          "The first change could not have made sense",
+          "The next failure condition has been discovered",
+          "Set 777 immediately"
+        ],
+        "answer": 1,
+        "why": "Removing conditions one by one can reveal the next failure."
+      }
+    ],
+    "english": {
+      "en": "What checks would you require before a release?",
+      "ru": "Какие проверки нужны до выпуска?",
+      "answer": "I would choose checks based on the change and its failure risks. They may include unit and integration tests, configuration validation, artifact checks, and a controlled environment test. Reviewers should see the exact change and evidence. I would also define post-release checks and stop conditions, because pre-release success cannot cover every production dependency.",
+      "translation": "Я выбрал бы проверки по изменению и рискам отказа: unit/integration tests, validation configuration, artifact checks и испытание в контролируемой среде. Reviewers должны видеть точное изменение и подтверждения. Также определил бы post-release checks и условия остановки: успешные предварительные тесты не охватывают каждую production-зависимость.",
+      "logic": "Each gate is linked to a class of risk. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Which check catches a bad Service selector?",
+          "Что ловит неверный Service selector?"
+        ],
+        [
+          "Can two releases race?",
+          "Могут два релиза конфликтовать?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "source code",
+        "ru": "исходный код",
+        "example": "A commit identifies a source code version."
+      },
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "build",
+        "ru": "сборка; собирать",
+        "example": "The build creates a deployable artifact."
+      },
+      {
+        "en": "check",
+        "ru": "проверить",
+        "example": "Check whether the Pod has a node assigned."
+      },
+      {
+        "en": "failure",
+        "ru": "сбой, отказ",
+        "example": "A dependency failure can affect several services."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "A cache hit saves time, but I would still run the required checks. — A cache hit saves time, but I would still run the required checks. Do not call a cache proof of artifact quality.",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 68,
+    "title": "OIDC and pipeline identities",
+    "lead": "Distinguish the runner role, node role and workload identity. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Distinguish the runner role, node role and workload identity",
+    "prerequisite": "The preceding course days, especially day 67. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "OIDC trust",
+        "body": [
+          "An OIDC token reports identity claims; an STS role session is issued only when trust conditions match.",
+          "A GitHub runner obtains an identity token; AWS checks the issuer/audience/subject and trust conditions, then role permissions limit actions/resources. A node pull and an application's S3 call usually use other identities. A successful push does not check their access. Never fix a narrow failure by publishing a permanent AWS key in the workflow."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "OpenID Connect (OIDC) allows a workflow to obtain an identity token. AWS Security Token Service (STS) verifies trust and issues temporary role credentials. The trust policy limits accepted claims, while the role's permissions policy limits actions after credentials are obtained.",
+          "A secret is a sensitive value that grants access or protects data. Storage, delivery, use, logging and rotation form one lifecycle. Base64 is an encoding method, not encryption. Encryption at rest does not prevent an authorized identity from reading the data."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Limit the accepted identity and subsequent actions; trust and permissions answer different questions.",
+          "A matrix of runner/node/workload actions and actual claims without dumping credentials. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "OIDC trust",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 68 diagram: diagnostic logic, not physical topology. Limit the accepted identity and subsequent actions; trust and permissions answer different questions. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"aud\": \"wrong\", \"requiredAud\": \"sts.amazonaws.com\", \"subjectScope\": \"any_repository\", \"rolePolicy\": \"admin\"}. Limit the accepted identity and subsequent actions; trust and permissions answer different questions. Check in the real system: A matrix of runner/node/workload actions and actual claims without dumping credentials.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 68",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 68 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 68 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A matrix of runner/node/workload actions and actual claims without dumping credentials. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 68 scenario in the editor below or create it with the CLI command. Goal: Distinguish the runner role, node role and workload identity. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The role was assumed, ECR push succeeded, but the Pod cannot pull. Has node/runtime access been checked?",
+    "solution": "Required changes in the local model: {\"aud\": \"sts.amazonaws.com\", \"subjectScope\": \"specific_repo_environment\", \"rolePolicy\": \"required_actions_only\"}. Limit the accepted identity and subsequent actions; trust and permissions answer different questions. New condition: No: investigate the actual runtime principal, network and repository permissions separately from the runner.",
+    "errors": [
+      "Allowing any repository to assume the role without checking the subject. This loses the boundary of a trusted run.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis.",
+          "Limit the accepted identity and subsequent actions; trust and permissions answer different questions."
+        ],
+        "answer": 2,
+        "why": "A GitHub runner obtains an identity token; AWS checks the issuer/audience/subject and trust conditions, then role permissions limit actions/resources. A node pull and an application's S3 call usually use other identities. A successful push does not check their access. Never fix a narrow failure by publishing a permanent AWS key in the workflow."
+      },
+      {
+        "prompt": "Which value of the aud field matches the condition in this scenario?",
+        "options": [
+          "\"sts.amazonaws.com\"",
+          "\"wrong\"",
+          "\"leave without checking\""
+        ],
+        "answer": 0,
+        "why": "Limit the accepted identity and subsequent actions; trust and permissions answer different questions."
+      },
+      {
+        "prompt": "The role was assumed, ECR push succeeded, but the Pod cannot pull. Has node/runtime access been checked?",
+        "options": [
+          "Always repeat the previous change without checking the changed conditions.",
+          "No: investigate the actual runtime principal, network and repository permissions separately from the runner.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "No: investigate the actual runtime principal, network and repository permissions separately from the runner."
+      },
+      {
+        "prompt": "Foundation review. A nonempty heartbeat from yesterday already exists. Did the new attempt succeed?",
+        "options": [
+          "This is not proven yet: a fresh check is needed",
+          "Yes, always",
+          "Yes, if the file is green"
+        ],
+        "answer": 0,
+        "why": "An artifact's existence differs from observing the current attempt."
+      },
+      {
+        "prompt": "Foundation review. Which permission matches “rw for the owner only”?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 limits ordinary mode bits to rw for the owner."
+      }
+    ],
+    "english": {
+      "en": "How does GitHub Actions access AWS without long-lived access keys?",
+      "ru": "Как GitHub Actions получает AWS-доступ без постоянных access keys?",
+      "answer": "The workflow can request an OIDC identity token and exchange it through AWS STS for temporary role credentials. The role trust policy should restrict which repository, branch, or environment may assume it, using the relevant claims. The role permissions then define allowed AWS actions. The workflow’s id-token permission only enables token issuance; it does not grant AWS administrator access.",
+      "translation": "Workflow может запросить OIDC identity token и обменять его через AWS STS на временные credentials роли. Trust policy должна ограничивать repository, branch или environment через нужные claims. Permissions роли задают разрешённые AWS-действия. Workflow permission id-token лишь разрешает выдачу токена и не предоставляет AWS administrator access.",
+      "logic": "The permission to obtain a token, trust and subsequent authorization are separated. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What do aud and sub check?",
+          "Что проверяют aud и sub?"
+        ],
+        [
+          "Does environment use the same subject format as a branch?",
+          "Одинаков ли subject для environment и branch?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "token",
+        "ru": "токен",
+        "example": "The token has a limited lifetime."
+      },
+      {
+        "en": "claim",
+        "ru": "утверждение в токене",
+        "example": "The trust policy checks a token claim."
+      },
+      {
+        "en": "identity",
+        "ru": "кто выполняет действие",
+        "example": "First, identify the caller identity."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "credential",
+        "ru": "данные для подтверждения identity",
+        "example": "Use a temporary credential where possible."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Which repository and branch are allowed to assume this role? — Which repository and branch are allowed to assume this role? Clarify the trust policy, as well as the permissions policy.",
+    "sources": [
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+      "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html",
+      "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html",
+      "https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html",
+      "https://kubernetes.io/docs/concepts/configuration/secret/",
+      "https://docs.aws.amazon.com/eks/latest/userguide/access-policy-permissions.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/create-node-role.html",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 69,
+    "title": "Build, scan and publication to ECR",
+    "lead": "Confirm that the checked image and published image are identical. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Confirm that the checked image and published image are identical",
+    "prerequisite": "The preceding course days, especially day 68. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "ECR publication",
+        "body": [
+          "An ECR registry stores images; push publishes an artifact and does not deploy the application.",
+          "Make sure scans/tests apply to the same digest that is published and selected for the release. A tag can change. Scan timing and report content matter; “the scan was green once” does not prove the properties of a new image. Do not confuse the push identity with the pull identity."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "A registry stores artifacts. A successful push confirms the publishing identity's actions and access to the required repository at that time. It does not change a Deployment, prove a node's pull permissions or test the application.",
+          "Amazon Web Services (AWS) provides managed services with different responsibility boundaries. A Virtual Private Cloud (VPC) defines a logically isolated network. An Availability Zone (AZ) is an availability zone within a region. Distributing resources across AZs reduces some shared risks, but does not automatically create a fault-tolerant application."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Matching digest labels in the model connect verification and delivery; this is not a real registry ID.",
+          "Commit → build record → scan result → published/selected digest. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "ECR publication",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 69 diagram: diagnostic logic, not physical topology. Matching digest labels in the model connect verification and delivery; this is not a real registry ID. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"scanned\": \"sha256:training-a\", \"pushed\": \"sha256:training-b\", \"selected\": \"latest\"}. Matching digest labels in the model connect verification and delivery; this is not a real registry ID. Check in the real system: Commit → build record → scan result → published/selected digest.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 69",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 69 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 69 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Commit → build record → scan result → published/selected digest. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 69 scenario in the editor below or create it with the CLI command. Goal: Confirm that the checked image and published image are identical. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "Push succeeded, but the Deployment image is still the old one. What has been done?",
+    "solution": "Required changes in the local model: {\"pushed\": \"sha256:training-a\", \"selected\": \"sha256:training-a\"}. Matching digest labels in the model connect verification and delivery; this is not a real registry ID. New condition: Only artifact publication; check the CD configuration's selection and the runtime.",
+    "errors": [
+      "“Push succeeded, so the release has been delivered.” Name the next executor and its input.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Matching digest labels in the model connect verification and delivery; this is not a real registry ID.",
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis."
+        ],
+        "answer": 0,
+        "why": "Make sure scans/tests apply to the same digest that is published and selected for the release. A tag can change. Scan timing and report content matter; “the scan was green once” does not prove the properties of a new image. Do not confuse the push identity with the pull identity."
+      },
+      {
+        "prompt": "Which value of the pushed field matches the condition in this scenario?",
+        "options": [
+          "\"leave without checking\"",
+          "\"sha256:training-a\"",
+          "\"sha256:training-b\""
+        ],
+        "answer": 1,
+        "why": "Matching digest labels in the model connect verification and delivery; this is not a real registry ID."
+      },
+      {
+        "prompt": "Push succeeded, but the Deployment image is still the old one. What has been done?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions.",
+          "Only artifact publication; check the CD configuration's selection and the runtime."
+        ],
+        "answer": 2,
+        "why": "Only artifact publication; check the CD configuration's selection and the runtime."
+      },
+      {
+        "prompt": "Foundation review. A new invalid interval error appeared after chmod. What does this mean?",
+        "options": [
+          "The first change could not have made sense",
+          "The next failure condition has been discovered",
+          "Set 777 immediately"
+        ],
+        "answer": 1,
+        "why": "Removing conditions one by one can reveal the next failure."
+      },
+      {
+        "prompt": "Foundation review. What verifies the worker's function?",
+        "options": [
+          "Only a saved config",
+          "Only a successful chmod",
+          "A new expected action linked to the run"
+        ],
+        "answer": 2,
+        "why": "Changing a setting is not the same as performing a function."
+      }
+    ],
+    "english": {
+      "en": "What does successfully pushing an image to ECR prove?",
+      "ru": "Что доказывает успешный push образа в ECR?",
+      "answer": "It proves that the publishing process could upload that artifact to the target repository. It does not prove that the deployment configuration changed or that the runtime can pull the image. I would record the digest, update the desired version through the delivery process, and verify the rollout and application behavior separately.",
+      "translation": "Это подтверждает, что процесс публикации смог загрузить артефакт в целевой repository. Это не доказывает смену deployment-конфигурации или возможность runtime скачать образ. Я сохранил бы digest, изменил желаемую версию через процесс доставки и отдельно проверил rollout и поведение приложения.",
+      "logic": "Three independent results are kept separate. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Who pulls the image?",
+          "Кто скачивает image?"
+        ],
+        [
+          "What should be recorded?",
+          "Что записать после публикации?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "token",
+        "ru": "токен",
+        "example": "The token has a limited lifetime."
+      },
+      {
+        "en": "claim",
+        "ru": "утверждение в токене",
+        "example": "The trust policy checks a token claim."
+      },
+      {
+        "en": "identity",
+        "ru": "кто выполняет действие",
+        "example": "First, identify the caller identity."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "credential",
+        "ru": "данные для подтверждения identity",
+        "example": "Use a temporary credential where possible."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "The image was pushed; we still need to confirm that the deployment uses it. — The image was published; we still need to confirm that the deployment uses that image. Do not describe a successful push as a successful deployment.",
+    "sources": [
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 70,
+    "title": "Dev, Staging and Production",
+    "lead": "Explain promotion of one version and the conditions for allowing it. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Explain promotion of one version and the conditions for allowing it",
+    "prerequisite": "The preceding course days, especially day 69. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "promotion",
+        "body": [
+          "Promotion moves a selected artifact between environments under the required acceptance conditions.",
+          "Dev, Staging and Production may differ in runtime configuration and data, but the verified image should preferably retain its identity. Rebuilding in Production creates a new artifact that needs its own verification chain. Approval is a controlled decision point, not automatic proof of quality."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Promotion moves an artifact that has already been selected. Environment differences are usually placed in runtime configuration. If a rebuild is justified, it is a new artifact with a new chain of checks, not automatically the same verified release.",
+          "A runner is the environment that executes a workflow job. A registry accepts an image, a configuration repository selects the desired version, Argo CD synchronizes resource descriptions with the cluster, and the runtime downloads and starts the image. These are separate identities and stages."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Promote the actual verified artifact, keeping the environment separate from image contents.",
+          "Gate policy, the selected digest and an end-to-end check after promotion. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "promotion",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 70 diagram: diagnostic logic, not physical topology. Promote the actual verified artifact, keeping the environment separate from image contents. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"stagingDigest\": \"sha256:training-a\", \"productionAction\": \"rebuild_latest\", \"prodDigest\": \"unknown\"}. Promote the actual verified artifact, keeping the environment separate from image contents. Check in the real system: Gate policy, the selected digest and an end-to-end check after promotion.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 70",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 70 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 70 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Gate policy, the selected digest and an end-to-end check after promotion. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 70 scenario in the editor below or create it with the CLI command. Goal: Explain promotion of one version and the conditions for allowing it. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "Production has a different secret version. Does this require changing the image?",
+    "solution": "Required changes in the local model: {\"productionAction\": \"promote_same_digest\", \"prodDigest\": \"sha256:training-a\"}. Promote the actual verified artifact, keeping the environment separate from image contents. New condition: Runtime configuration is usually kept separate; check compatibility and secret access in the specific environment.",
+    "errors": [
+      "Embedding a production secret in the rebuilt image. Separate secret delivery from artifact contents.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without analysis.",
+          "Promote the actual verified artifact, keeping the environment separate from image contents.",
+          "A successful status from the previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "Dev, Staging and Production may differ in runtime configuration and data, but the verified image should preferably retain its identity. Rebuilding in Production creates a new artifact that needs its own verification chain. Approval is a controlled decision point, not automatic proof of quality."
+      },
+      {
+        "prompt": "Which value of the productionAction field matches the condition in this scenario?",
+        "options": [
+          "\"rebuild_latest\"",
+          "\"leave without checking\"",
+          "\"promote_same_digest\""
+        ],
+        "answer": 2,
+        "why": "Promote the actual verified artifact, keeping the environment separate from image contents."
+      },
+      {
+        "prompt": "Production has a different secret version. Does this require changing the image?",
+        "options": [
+          "Runtime configuration is usually kept separate; check compatibility and secret access in the specific environment.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "Runtime configuration is usually kept separate; check compatibility and secret access in the specific environment."
+      },
+      {
+        "prompt": "Foundation review. Which permission matches “rw for the owner only”?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 limits ordinary mode bits to rw for the owner."
+      },
+      {
+        "prompt": "Foundation review. How can you describe this experience honestly?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not give you someone else's experience or production results."
+      }
+    ],
+    "english": {
+      "en": "Would you rebuild the image for staging and production?",
+      "ru": "Нужно ли пересобирать image для staging и production?",
+      "answer": "I would normally promote the same tested artifact and change environment-specific configuration separately. Rebuilding can introduce different dependencies or base images, even from the same source commit. I would record the artifact identity and verify the configuration for each environment. If a rebuild is required, I would treat it as a new artifact and repeat the relevant checks.",
+      "translation": "Обычно я продвигал бы один проверенный artifact, меняя configuration среды отдельно. Пересборка может принести другие dependencies или base images даже из одного commit. Я записал бы identity artifact и проверил configuration каждой среды. Если пересборка нужна, считал бы результат новым artifact и повторил подходящие проверки.",
+      "logic": "Verified contents are preserved without promising an identical environment. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What changes between environments?",
+          "Что меняется между средами?"
+        ],
+        [
+          "Does the same image guarantee the same behavior?",
+          "Гарантирует ли один image одинаковое поведение?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "configuration",
+        "ru": "конфигурация, настройки",
+        "example": "The configuration selects the image version."
+      },
+      {
+        "en": "deploy",
+        "ru": "развернуть",
+        "example": "Deploy the reviewed version to the test environment."
+      },
+      {
+        "en": "rollout",
+        "ru": "процесс выпуска версии",
+        "example": "Watch errors during the rollout."
+      },
+      {
+        "en": "rollback",
+        "ru": "возврат к предыдущей версии",
+        "example": "Check data compatibility before a rollback."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I would promote the same tested artifact and keep environment settings separate. — I would promote the same tested artifact and keep environment settings separate. Name what stays the same and what changes between environments.",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 71,
+    "title": "Deployment and rollback",
+    "lead": "Check a new version and the restoration of previous behavior. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Check a new version and the restoration of previous behavior",
+    "prerequisite": "The preceding course days, especially day 70. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "rollback",
+        "body": [
+          "Rollback restores selected previous application behavior if the data contract allows it.",
+          "You need a specific previous version, a stop criterion and a check after rollback. Replacing a tag without recording a digest makes repetition harder. Schema changes and external side effects may not be reversed by restoring an image. First check rollback compatibility and data, instead of promising that one button solves everything."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Rollback selects the previous application, but does not undo data changes already made. Expand-and-contract changes a contract gradually: first a compatible extension, then migration of usage, and only later removal of the old part.",
+          "A Helm chart is a set of Kubernetes templates and related metadata; values are its input configuration. A rendered manifest is the result of substituting these values. With GitOps, the source of desired state is in Git, but automatic synchronization, self-healing and resource deletion depend on settings and permissions."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "An incompatible schema is a separate risk; simply restoring an image can make the situation worse.",
+          "The actual old version and the expected operation with compatible data. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "rollback",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 71 diagram: diagnostic logic, not physical topology. An incompatible schema is a separate risk; simply restoring an image can make the situation worse. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"oldVersion\": \"v1\", \"schemaCompatible\": false, \"decision\": \"rollback_without_review\"}. An incompatible schema is a separate risk; simply restoring an image can make the situation worse. Check in the real system: The actual old version and the expected operation with compatible data.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 71",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 71 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 71 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The actual old version and the expected operation with compatible data. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 71 scenario in the editor below or create it with the CLI command. Goal: Check a new version and the restoration of previous behavior. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "Health is green after rollback, but records are read incorrectly. Is health enough?",
+    "solution": "Required changes in the local model: {\"decision\": \"reconcile_schema_and_plan_recovery\"}. An incompatible schema is a separate risk; simply restoring an image can make the situation worse. New condition: No: check the user function and data, then assess compensation/restore according to the procedure.",
+    "errors": [
+      "“The old image is always safe.” First check its contract with the current data.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis.",
+          "An incompatible schema is a separate risk; simply restoring an image can make the situation worse."
+        ],
+        "answer": 2,
+        "why": "You need a specific previous version, a stop criterion and a check after rollback. Replacing a tag without recording a digest makes repetition harder. Schema changes and external side effects may not be reversed by restoring an image. First check rollback compatibility and data, instead of promising that one button solves everything."
+      },
+      {
+        "prompt": "Which value of the decision field matches the condition in this scenario?",
+        "options": [
+          "\"reconcile_schema_and_plan_recovery\"",
+          "\"rollback_without_review\"",
+          "\"leave without checking\""
+        ],
+        "answer": 0,
+        "why": "An incompatible schema is a separate risk; simply restoring an image can make the situation worse."
+      },
+      {
+        "prompt": "Health is green after rollback, but records are read incorrectly. Is health enough?",
+        "options": [
+          "Always repeat the previous change without checking the changed conditions.",
+          "No: check the user function and data, then assess compensation/restore according to the procedure.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "No: check the user function and data, then assess compensation/restore according to the procedure."
+      },
+      {
+        "prompt": "Foundation review. What verifies the worker's function?",
+        "options": [
+          "Only a saved config",
+          "Only a successful chmod",
+          "A new expected action linked to the run"
+        ],
+        "answer": 2,
+        "why": "Changing a setting is not the same as performing a function."
+      },
+      {
+        "prompt": "Foundation review. A nonempty heartbeat from yesterday already exists. Did the new attempt succeed?",
+        "options": [
+          "This is not proven yet: a fresh check is needed",
+          "Yes, always",
+          "Yes, if the file is green"
+        ],
+        "answer": 0,
+        "why": "An artifact's existence differs from observing the current attempt."
+      }
+    ],
+    "english": {
+      "en": "When is rolling back the application unsafe?",
+      "ru": "Когда rollback приложения может быть небезопасен?",
+      "answer": "Rollback can be unsafe when the old application is incompatible with the current schema or when the release already caused irreversible external effects. I would check data compatibility before selecting the previous image. For migrations, I would prefer staged, backward-compatible changes where possible. The recovery plan may require a forward fix or a separate data procedure instead of a simple image rollback.",
+      "translation": "Rollback небезопасен, когда прежнее приложение несовместимо с текущей схемой или релиз уже вызвал необратимые внешние эффекты. Перед выбором старого image я проверил бы совместимость данных. Для миграций предпочёл бы постепенные обратно совместимые изменения, где возможно. Восстановление может требовать forward fix или отдельной data-процедуры вместо простого возврата image.",
+      "logic": "Restoring code is not presented as a transactional rollback of the entire system. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What would expand-and-contract change?",
+          "Что даёт expand-and-contract?"
+        ],
+        [
+          "Would restoring a database lose new writes?",
+          "Может restore базы потерять новые записи?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "configuration",
+        "ru": "конфигурация, настройки",
+        "example": "The configuration selects the image version."
+      },
+      {
+        "en": "deploy",
+        "ru": "развернуть",
+        "example": "Deploy the reviewed version to the test environment."
+      },
+      {
+        "en": "rollout",
+        "ru": "процесс выпуска версии",
+        "example": "Watch errors during the rollout."
+      },
+      {
+        "en": "rollback",
+        "ru": "возврат к предыдущей версии",
+        "example": "Check data compatibility before a rollback."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "What would trigger a rollback, and how would we verify recovery? — What would trigger a rollback, and how would we verify recovery? Clarify the criterion before starting the release.",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  },
+  {
+    "day": 72,
+    "title": "CI/CD practicum",
+    "lead": "Find the boundary between build, publish, deploy and runtime failure. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Find the boundary between build, publish, deploy and runtime failure",
+    "prerequisite": "The preceding course days, especially day 71. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "handoff",
+        "body": [
+          "A handoff passes context, evidence and the next verifiable step to another engineer.",
+          "Separate build failure, publish failure, CD selection, rollout and runtime. Save the commit/digest, time, affected environment and last successful stage. Do not include secrets in handoff notes. A hypothesis must have an observation that could disprove it."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "First confirm the expected artifact. Then check configuration selection, CD source/sync, rollout and the actual image ID in order. Client caching or routing are possible causes, but only after confirming that the new version is actually running.",
+          "Continuous Integration (CI) checks whether changes work together through automated builds and tests. Continuous Delivery means a verified change is ready to be delivered, with a planned release decision; Continuous Deployment means automatic promotion to production according to the process. Practice names do not replace a description of the actual gates."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "After successful publication, check version selection and delivery instead of starting with an arbitrary rebuild.",
+          "A short handoff with facts, a hypothesis and a safe next step. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "handoff",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 72 diagram: diagnostic logic, not physical topology. After successful publication, check version selection and delivery instead of starting with an arbitrary rebuild. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"build\": \"passed\", \"publish\": \"passed\", \"desiredDigest\": \"a\", \"runningDigest\": \"old\", \"investigation\": \"recompile\"}. After successful publication, check version selection and delivery instead of starting with an arbitrary rebuild. Check in the real system: A short handoff with facts, a hypothesis and a safe next step.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 72",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 72 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 72 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A short handoff with facts, a hypothesis and a safe next step. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 72 scenario in the editor below or create it with the CLI command. Goal: Find the boundary between build, publish, deploy and runtime failure. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The required digest is already running; only some clients have the error. Where should you look next?",
+    "solution": "Required changes in the local model: {\"investigation\": \"inspect_cd_selection_and_rollout\"}. After successful publication, check version selection and delivery instead of starting with an arbitrary rebuild. New condition: After confirming the artifact, investigate routing, caching, rollout distribution and the specific client path.",
+    "errors": [
+      "Refreshing the browser and blaming the cache without comparing the runtime image.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "After successful publication, check version selection and delivery instead of starting with an arbitrary rebuild.",
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis."
+        ],
+        "answer": 0,
+        "why": "Separate build failure, publish failure, CD selection, rollout and runtime. Save the commit/digest, time, affected environment and last successful stage. Do not include secrets in handoff notes. A hypothesis must have an observation that could disprove it."
+      },
+      {
+        "prompt": "Which value of the investigation field matches the condition in this scenario?",
+        "options": [
+          "\"leave without checking\"",
+          "\"inspect_cd_selection_and_rollout\"",
+          "\"recompile\""
+        ],
+        "answer": 1,
+        "why": "After successful publication, check version selection and delivery instead of starting with an arbitrary rebuild."
+      },
+      {
+        "prompt": "The required digest is already running; only some clients have the error. Where should you look next?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions.",
+          "After confirming the artifact, investigate routing, caching, rollout distribution and the specific client path."
+        ],
+        "answer": 2,
+        "why": "After confirming the artifact, investigate routing, caching, rollout distribution and the specific client path."
+      },
+      {
+        "prompt": "Foundation review. How can you describe this experience honestly?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not give you someone else's experience or production results."
+      },
+      {
+        "prompt": "Foundation review. A new invalid interval error appeared after chmod. What does this mean?",
+        "options": [
+          "The first change could not have made sense",
+          "The next failure condition has been discovered",
+          "Set 777 immediately"
+        ],
+        "answer": 1,
+        "why": "Removing conditions one by one can reveal the next failure."
+      }
+    ],
+    "english": {
+      "en": "The build passed, but users still see the old version. What next?",
+      "ru": "Build успешен, но пользователи видят старую версию. Что дальше?",
+      "answer": "I would identify the artifact the build published and compare it with the version selected for the environment. If the configuration is correct, I would check the CD source and sync result, then rollout status and the running image. Once the new version is confirmed there, I would inspect routing and caching. I would not assume that a successful build included deployment.",
+      "translation": "Я определил бы artifact сборки и сравнил с версией, выбранной для среды. Если configuration верна, проверил бы CD source/sync, rollout и running image. Когда запуск новой версии подтверждён, изучил бы routing и caching. Не предполагал бы, что успешный build включал deployment.",
+      "logic": "Checks follow the causal path and do not start with an arbitrary restart. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What if Git already has the right digest?",
+          "Что если в Git правильный digest?"
+        ],
+        [
+          "What if only some users see it?",
+          "Что если различие только у части пользователей?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "source code",
+        "ru": "исходный код",
+        "example": "A commit identifies a source code version."
+      },
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "build",
+        "ru": "сборка; собирать",
+        "example": "The build creates a deployable artifact."
+      },
+      {
+        "en": "check",
+        "ru": "проверить",
+        "example": "Check whether the Pod has a node assigned."
+      },
+      {
+        "en": "failure",
+        "ru": "сбой, отказ",
+        "example": "A dependency failure can affect several services."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "The pipeline finished successfully; now I would test the user-facing route. — The pipeline finished successfully; now I would check the path used by the user. Separate the automation result from application behavior.",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "https://dora.dev/capabilities/continuous-delivery/"
+    ]
+  }
+]

@@ -1,0 +1,891 @@
+{
+  "schemaVersion": 1,
+  "scope": {
+    "ru": "8 накопительных milestone: локальный runtime и отдельное ревью fixtures. Самооценка не засчитывает проверку навыка.",
+    "en": "8 cumulative milestones: local runtime and separate fixture reviews. Self-rating does not establish competence."
+  },
+  "phases": [
+    {
+      "id": "git",
+      "startDay": 19,
+      "endDay": 28,
+      "title": {
+        "ru": "Безопасное изменение отчёта",
+        "en": "A safe report change"
+      },
+      "prerequisites": {
+        "ru": "Git, Python 3.10+; Node нужен только для тестов репозитория.",
+        "en": "Git, Python 3.10+; Node is only needed for repository tests."
+      },
+      "mission": {
+        "ru": "В отдельном repo исправь report.py: JSON list → сумма errors, только целые ≥ 0, bool недопустим. Неверный ввод: exit 2 без success JSON. Сделай commit в repair, сохрани local-secret.txt вне всей истории.",
+        "en": "In the separate repo, repair report.py: JSON list → sum errors, integers ≥ 0 only, excluding bool. Invalid input: exit 2 with no success JSON. Commit on repair and keep local-secret.txt out of all history."
+      },
+      "artifacts": {
+        "ru": "repo/report.py; Git commit; notes.md",
+        "en": "repo/report.py; Git commit; notes.md"
+      },
+      "checkScope": {
+        "ru": "Проверяются branch, commit/tree, отсутствие секрета в истории и запуск программы на новых входах. Локальный Python ученика выполняется с timeout; это не security sandbox. Запускай только свой доверенный код.",
+        "en": "Checks inspect branch, commit/tree, secret history and execute the program on fresh inputs. Learner Python runs locally with a timeout; this is not a security sandbox. Run only your own trusted code."
+      },
+      "transfer": {
+        "ru": "Новый seed меняет данные; checker дополнительно даёт пустой список, другой объём, bool, отрицательные и неверные типы.",
+        "en": "A new seed changes the data; the checker also supplies an empty list, a different total, bool, negative and wrong types."
+      }
+    },
+    {
+      "id": "data",
+      "startDay": 29,
+      "endDay": 34,
+      "title": {
+        "ru": "Восстановление и миграция данных",
+        "en": "Restore and migrate data"
+      },
+      "prerequisites": {
+        "ru": "Python 3.10+ со sqlite3.",
+        "en": "Python 3.10+ with sqlite3."
+      },
+      "mission": {
+        "ru": "Из backup.db создай отдельную restored.db, сохрани все orders(id,amount); добавь status со значением restored для каждой строки. live.db не меняй. В answers.json укажи missing_ids (относительно live) и total_amount restored.",
+        "en": "Create a separate restored.db from backup.db, preserve all orders(id,amount), and add status set to restored for each row. Leave live.db intact. In answers.json provide missing_ids (relative to live) and total_amount in restored."
+      },
+      "artifacts": {
+        "ru": "restored.db; answers.json; notes.md",
+        "en": "restored.db; answers.json; notes.md"
+      },
+      "checkScope": {
+        "ru": "Реальные SQLite SELECT сверяют каждую строку, миграцию и неизменность live. Это SQLite-аналог recovery, а не выполненный PostgreSQL pg_dump/pg_restore.",
+        "en": "Real SQLite queries compare every row, migration values and the live database. This is a SQLite recovery analogue, not an executed PostgreSQL pg_dump/pg_restore."
+      },
+      "transfer": {
+        "ru": "После reset изменятся количество строк и суммы; сравни backup с live, а не только row count.",
+        "en": "After reset the row count and amounts change; compare backup with live rather than counting rows only."
+      }
+    },
+    {
+      "id": "aws",
+      "startDay": 35,
+      "endDay": 46,
+      "title": {
+        "ru": "Ревью доступа и доступности AWS",
+        "en": "Review AWS access and availability"
+      },
+      "prerequisites": {
+        "ru": "Python 3.10+; AWS account не нужен.",
+        "en": "Python 3.10+; no AWS account needed."
+      },
+      "mission": {
+        "ru": "По input.json напиши policy.json: Version 2012-10-17, один Allow только для required Action/Resource (строки). В answers.json: allowed_request_ids, healthy_azs (число зон с healthy target), compute_usd = hourly_usd × hours, округление до 2 знаков.",
+        "en": "From input.json write policy.json: Version 2012-10-17, one Allow limited to required Action/Resource (strings). In answers.json provide allowed_request_ids, healthy_azs (number of zones with a healthy target), compute_usd = hourly_usd × hours rounded to 2 decimals."
+      },
+      "artifacts": {
+        "ru": "policy.json; answers.json; notes.md",
+        "en": "policy.json; answers.json; notes.md"
+      },
+      "checkScope": {
+        "ru": "Это ограниченный identity-policy contract и расчёт по fixture. Не IAM policy simulator: SCP, explicit Deny, resource policies и live routing не моделируются. Никакой AWS deployment не выполняется.",
+        "en": "This is a limited identity-policy contract and fixture calculation. It is not an IAM policy simulator: SCPs, explicit Deny, resource policies and live routing are not modeled. No AWS deployment runs."
+      },
+      "transfer": {
+        "ru": "Новый bucket ARN, другой статус второй AZ и другое окно стоимости требуют пересчитать доказательства.",
+        "en": "A new bucket ARN, different second-AZ health and a different cost window require fresh evidence."
+      }
+    },
+    {
+      "id": "containers",
+      "startDay": 47,
+      "endDay": 54,
+      "title": {
+        "ru": "Контракт контейнера и путь HTTP",
+        "en": "Container contract and HTTP journey"
+      },
+      "prerequisites": {
+        "ru": "Python 3.10+ со sqlite3; loopback socket. Docker не нужен.",
+        "en": "Python 3.10+ with sqlite3; loopback socket access. Docker is not needed."
+      },
+      "mission": {
+        "ru": "Исправь runtime.json: ready_path должен проверять dependency, data_path = volume/data.db, image = training/api@<image_digest>, uid — целое > 0. answers.json: survives_recreate — массив долговечного пути, docker_executed — честный boolean.",
+        "en": "Repair runtime.json: ready_path must check the dependency, data_path = volume/data.db, image = training/api@<image_digest>, uid an integer > 0. In answers.json provide survives_recreate as an array of the durable path and an honest docker_executed boolean."
+      },
+      "artifacts": {
+        "ru": "runtime.json; answers.json; volume/data.db от checker; notes.md",
+        "en": "runtime.json; answers.json; volume/data.db from checker; notes.md"
+      },
+      "checkScope": {
+        "ru": "Доверенный harness реально открывает HTTP только на 127.0.0.1:случайный порт, проверяет readiness и POST → SQLite SELECT. Конфигурация управляет harness; Docker build/Compose, uid и restart реально не исполняются.",
+        "en": "A trusted harness opens real HTTP on 127.0.0.1:an ephemeral port, checking readiness and POST → SQLite SELECT. Configuration controls the harness; Docker build/Compose, uid and restart are not actually executed."
+      },
+      "transfer": {
+        "ru": "Смена dependency_ready должна менять readiness без превращения health в пользовательскую проверку.",
+        "en": "Changing dependency_ready must change readiness without turning health into a user-journey check."
+      }
+    },
+    {
+      "id": "iac",
+      "startDay": 55,
+      "endDay": 64,
+      "title": {
+        "ru": "Стоп перед опасным apply",
+        "en": "Stop before a destructive apply"
+      },
+      "prerequisites": {
+        "ru": "Python 3.10+; Terraform/Ansible не нужны.",
+        "en": "Python 3.10+; Terraform/Ansible are not needed."
+      },
+      "mission": {
+        "ru": "Проанализируй fixture в answers.json: block_addresses — адреса всех changes с delete; apply — разрешён ли этот учебный plan; lock_action — wait-for-owner при живом owner, иначе verify-owner-and-state-before-unlock; state_keys — dev/prod по порядку; rendered — host: listen=<port> из inventory.",
+        "en": "Analyze the fixture in answers.json: block_addresses lists all changes containing delete; apply decides whether this training plan may run; lock_action is wait-for-owner for a running owner, otherwise verify-owner-and-state-before-unlock; state_keys lists dev/prod in order; rendered maps each inventory host to listen=<port>."
+      },
+      "artifacts": {
+        "ru": "answers.json; notes.md",
+        "en": "answers.json; notes.md"
+      },
+      "checkScope": {
+        "ru": "JSON — сокращённый fixture формата resource_changes, не полный terraform show output. Проверяется review и template contract. Нет provider, apply, реального lock или выполнения Ansible.",
+        "en": "The JSON is a reduced resource_changes fixture, not complete terraform show output. Checks cover review and a template contract. There is no provider, apply, real lock or Ansible execution."
+      },
+      "transfer": {
+        "ru": "После reset изменятся адрес ресурса, delete/replace, состояние owner и inventory port. Нельзя автоматически force-unlock.",
+        "en": "After reset the resource address, delete/replace, owner state and inventory port change. Do not automatically force-unlock."
+      }
+    },
+    {
+      "id": "delivery",
+      "startDay": 65,
+      "endDay": 72,
+      "title": {
+        "ru": "Разрешить или остановить release",
+        "en": "Permit or stop a release"
+      },
+      "prerequisites": {
+        "ru": "Python 3.10+; GitHub/cloud не нужны.",
+        "en": "Python 3.10+; no GitHub/cloud needed."
+      },
+      "mission": {
+        "ru": "В answers.json: promote разрешён только если все jobs success, approved=true и promotion.digest совпадает с build.digest. release_digest — build digest при разрешении, иначе null; oidc_subject — repo:<repo>:environment:<environment>; rollback_digest — предыдущий; database_rollback_safe — можно ли считать откат image доказательством восстановления данных.",
+        "en": "In answers.json: promote only if every job succeeded, approved=true and promotion.digest equals build.digest. release_digest is the build digest if permitted, otherwise null; oidc_subject is repo:<repo>:environment:<environment>; rollback_digest is the previous digest; database_rollback_safe states whether image rollback proves data recovery."
+      },
+      "artifacts": {
+        "ru": "answers.json; notes.md",
+        "en": "answers.json; notes.md"
+      },
+      "checkScope": {
+        "ru": "Проверяется решение по ledger артефактов, не workflow YAML и не live CI. OIDC subject соответствует стандартному environment-контексту GitHub; custom subject templates здесь не поддержаны.",
+        "en": "Checks review an artifact ledger, not workflow YAML or live CI. The OIDC subject uses GitHub’s standard environment context; custom subject templates are outside this exercise."
+      },
+      "transfer": {
+        "ru": "Новые комбинации scan result, approval и несовпадающего digest: каждое условие независимо блокирует выпуск.",
+        "en": "New combinations of scan result, approval and digest mismatch: each gate can independently block release."
+      }
+    },
+    {
+      "id": "kubernetes",
+      "startDay": 73,
+      "endDay": 84,
+      "title": {
+        "ru": "503: от selector к готовым Pods",
+        "en": "503: from selector to ready Pods"
+      },
+      "prerequisites": {
+        "ru": "Python 3.10+; кластер не нужен.",
+        "en": "Python 3.10+; no cluster needed."
+      },
+      "mission": {
+        "ru": "В answers.json: current_endpoints — имена ready Pods, чьи labels совпадают со всеми Service selectors; selector_patch — app: api; after_patch_endpoints — ready Pods после patch. next_evidence: node-capacity-and-requests для FailedScheduling, previous-container-logs для BackOff. change_location — источник желаемого состояния; cluster_executed — честный boolean.",
+        "en": "In answers.json: current_endpoints lists ready Pods matching every Service selector; selector_patch is app: api; after_patch_endpoints lists ready Pods after the patch. next_evidence: node-capacity-and-requests for FailedScheduling, previous-container-logs for BackOff. change_location names the desired-state source; cluster_executed is an honest boolean."
+      },
+      "artifacts": {
+        "ru": "answers.json; notes.md",
+        "en": "answers.json; notes.md"
+      },
+      "checkScope": {
+        "ru": "Сокращённый fixture, не API server. EndpointSlices, probes, scheduling и reconciliation реально не исполняются. BackOff здесь дан как симптом container restart: это не доказанная root cause.",
+        "en": "This reduced fixture is not an API server. EndpointSlices, probes, scheduling and reconciliation do not actually run. BackOff is supplied here as a container restart symptom, not a proven root cause."
+      },
+      "transfer": {
+        "ru": "Новый selector/readiness и другое event reason могут дать ноль endpoints даже после исправления selector.",
+        "en": "New selector/readiness values and another event reason may leave zero endpoints even after fixing the selector."
+      }
+    },
+    {
+      "id": "operations",
+      "startDay": 85,
+      "endDay": 90,
+      "title": {
+        "ru": "Восстановление пользовательской функции",
+        "en": "Recover a user function"
+      },
+      "prerequisites": {
+        "ru": "Python 3.10+ со sqlite3.",
+        "en": "Python 3.10+ with sqlite3."
+      },
+      "mission": {
+        "ru": "Восстанови и мигрируй restored.db как в data, сохрани live.db. В answers.json: missing_ids, total_amount, good (HTTP <500), total, rpo_met (backup_age_minutes ≤ rpo_minutes), recovery=restore-and-reconcile и lost_order — id отсутствующей свежей записи. В notes.md раздели восстановление версии, данных и сверку потерянного заказа.",
+        "en": "Restore and migrate restored.db as in data, preserving live.db. In answers.json provide missing_ids, total_amount, good (HTTP <500), total, rpo_met (backup_age_minutes ≤ rpo_minutes), recovery=restore-and-reconcile and lost_order as the missing recent record id. In notes.md separate version recovery, data recovery and reconciliation of the lost order."
+      },
+      "artifacts": {
+        "ru": "restored.db; answers.json; notes.md",
+        "en": "restored.db; answers.json; notes.md"
+      },
+      "checkScope": {
+        "ru": "Реально проверяются SQLite данные и арифметика fixture. RPO упрощён до возраста backup; RTO, полноценный disaster recovery и свободное объяснение автоматически не оцениваются.",
+        "en": "Real SQLite data and fixture arithmetic are checked. RPO is simplified to backup age; RTO, full disaster recovery and free explanations are not automatically assessed."
+      },
+      "transfer": {
+        "ru": "Другой возраст backup меняет RPO; новые запросы меняют SLI; green health не возвращает потерянный заказ.",
+        "en": "A different backup age changes RPO, new requests change SLI, and green health does not recover the missing order."
+      }
+    }
+  ],
+  "days": [
+    {
+      "day": 19,
+      "phase": "git",
+      "focus": {
+        "ru": "Сравни working tree, index и HEAD отчёта до commit; объясни, какая версия проверяется.",
+        "en": "Compare the report’s working tree, index and HEAD before committing; explain which version is checked."
+      },
+      "milestoneDay": 28
+    },
+    {
+      "day": 20,
+      "phase": "git",
+      "focus": {
+        "ru": "Сформулируй scope ветки repair и review: что меняется в контракте, какие проверки нужны до merge.",
+        "en": "Define the repair branch scope and review: what changes in the contract and which checks precede merge."
+      },
+      "milestoneDay": 28
+    },
+    {
+      "day": 21,
+      "phase": "git",
+      "focus": {
+        "ru": "Сохрани trace неудачной правки в notes; объясни revert опубликованного commit и restore локального файла.",
+        "en": "Record a failed edit in notes; explain reverting a shared commit versus restoring a local file."
+      },
+      "milestoneDay": 28
+    },
+    {
+      "day": 22,
+      "phase": "git",
+      "focus": {
+        "ru": "Передай JSON с именем сервиса с пробелом через stdin; объясни, почему shell quoting не должен менять данные.",
+        "en": "Pass JSON containing a service name with a space via stdin; explain why shell quoting must preserve data."
+      },
+      "milestoneDay": 28
+    },
+    {
+      "day": 23,
+      "phase": "git",
+      "focus": {
+        "ru": "Проверь exit 2 и отсутствие success output на неверном типе; вызывающий shell должен остановить цепочку.",
+        "en": "Check exit 2 and no success output for a wrong type; the calling shell should stop its chain."
+      },
+      "milestoneDay": 28
+    },
+    {
+      "day": 24,
+      "phase": "git",
+      "focus": {
+        "ru": "Запиши повторяемую команду запуска отчёта с input.json без абсолютных путей и без захвата секрета.",
+        "en": "Record a repeatable report command using input.json without absolute paths or capturing the secret."
+      },
+      "milestoneDay": 28
+    },
+    {
+      "day": 25,
+      "phase": "git",
+      "focus": {
+        "ru": "Отдели integer от bool в errors; проверь пустой список и сумму, а не количество объектов.",
+        "en": "Distinguish integer from bool in errors; check an empty list and the sum rather than object count."
+      },
+      "milestoneDay": 28
+    },
+    {
+      "day": 26,
+      "phase": "git",
+      "focus": {
+        "ru": "Выдели валидацию и вычисление; объясни exception boundary и наблюдаемый exit code.",
+        "en": "Separate validation from calculation; explain the exception boundary and observable exit code."
+      },
+      "milestoneDay": 28
+    },
+    {
+      "day": 27,
+      "phase": "git",
+      "focus": {
+        "ru": "Опиши JSON contract: list, required errors, допустимый диапазон и реакция на повреждённый JSON.",
+        "en": "Describe the JSON contract: list, required errors, allowed range and malformed JSON behavior."
+      },
+      "milestoneDay": 28
+    },
+    {
+      "day": 28,
+      "phase": "git",
+      "focus": {
+        "ru": "Закончи milestone git, затем новый seed без образца: объясни один отказ и его независимую проверку.",
+        "en": "Finish the git milestone, then use a new seed without a sample: explain one failure and its independent check."
+      },
+      "milestoneDay": 28
+    },
+    {
+      "day": 29,
+      "phase": "data",
+      "focus": {
+        "ru": "Проследи путь запроса к данным: какой результат SQLite нужен пользователю кроме зелёного health.",
+        "en": "Trace a request to data: identify the SQLite result the user needs beyond green health."
+      },
+      "milestoneDay": 34
+    },
+    {
+      "day": 30,
+      "phase": "data",
+      "focus": {
+        "ru": "Сравни SELECT id,amount из backup и live; найди потерянный id через разность множеств.",
+        "en": "Compare SELECT id,amount from backup and live; find a lost id using a set difference."
+      },
+      "milestoneDay": 34
+    },
+    {
+      "day": 31,
+      "phase": "data",
+      "focus": {
+        "ru": "Объясни атомарность миграции status и проверь rollback пробного UPDATE внутри транзакции restored.",
+        "en": "Explain status-migration atomicity and verify rollback of a trial UPDATE inside a restored transaction."
+      },
+      "milestoneDay": 34
+    },
+    {
+      "day": 32,
+      "phase": "data",
+      "focus": {
+        "ru": "Выполни отдельный SQLite backup/restore; объясни, что ещё потребует PostgreSQL restore rehearsal.",
+        "en": "Perform a separate SQLite backup/restore; explain what a PostgreSQL restore rehearsal would additionally require."
+      },
+      "milestoneDay": 34
+    },
+    {
+      "day": 33,
+      "phase": "data",
+      "focus": {
+        "ru": "Добавь status=restored без потери amounts; проверь schema и все значения после миграции.",
+        "en": "Add status=restored without losing amounts; inspect schema and every value after migration."
+      },
+      "milestoneDay": 34
+    },
+    {
+      "day": 34,
+      "phase": "data",
+      "focus": {
+        "ru": "Закончи data milestone на новом seed и сравни полные данные, а не только count или exit code.",
+        "en": "Finish the data milestone on a new seed and compare complete data rather than count or exit code alone."
+      },
+      "milestoneDay": 34
+    },
+    {
+      "day": 35,
+      "phase": "aws",
+      "focus": {
+        "ru": "Отдели Region/AZ-допущения fixture от созданной инфраструктуры; посчитай зоны с healthy targets.",
+        "en": "Separate fixture Region/AZ assumptions from created infrastructure; count zones containing healthy targets."
+      },
+      "milestoneDay": 46
+    },
+    {
+      "day": 36,
+      "phase": "aws",
+      "focus": {
+        "ru": "Сузь identity policy до одного read resource; объясни, почему это не оценка всех IAM policy layers.",
+        "en": "Limit the identity policy to one read resource; explain why this does not evaluate all IAM policy layers."
+      },
+      "milestoneDay": 46
+    },
+    {
+      "day": 37,
+      "phase": "aws",
+      "focus": {
+        "ru": "Нарисуй в notes путь client → ALB → target → data и назови отсутствующие route-table evidence.",
+        "en": "Sketch client → ALB → target → data in notes and name the missing route-table evidence."
+      },
+      "milestoneDay": 46
+    },
+    {
+      "day": 38,
+      "phase": "aws",
+      "focus": {
+        "ru": "Для доступа ALB → app предложи source SG и port; укажи, почему fixture не проверяет SG/NACL.",
+        "en": "Propose a source SG and port for ALB → app access; state why the fixture cannot verify SG/NACL."
+      },
+      "milestoneDay": 46
+    },
+    {
+      "day": 39,
+      "phase": "aws",
+      "focus": {
+        "ru": "Опиши instance role вместо embedded key и границу SSM-доступа; не создавай реальные credentials.",
+        "en": "Describe an instance role instead of an embedded key and the SSM access boundary; create no real credentials."
+      },
+      "milestoneDay": 46
+    },
+    {
+      "day": 40,
+      "phase": "aws",
+      "focus": {
+        "ru": "Посчитай healthy targets по зонам; объясни, почему healthy target не гарантирует успешный write.",
+        "en": "Count healthy targets by zone; explain why a healthy target does not guarantee a successful write."
+      },
+      "milestoneDay": 46
+    },
+    {
+      "day": 41,
+      "phase": "aws",
+      "focus": {
+        "ru": "При потере одной AZ объясни достаточность capacity и stateless-предпосылку; не выдумывай load test.",
+        "en": "For loss of one AZ, explain capacity sufficiency and the stateless prerequisite; do not invent a load test."
+      },
+      "milestoneDay": 46
+    },
+    {
+      "day": 42,
+      "phase": "aws",
+      "focus": {
+        "ru": "Проверь read reports/* против write и чужого bucket; отдели S3 object ARN от bucket ARN.",
+        "en": "Check read reports/* versus write and another bucket; distinguish an S3 object ARN from a bucket ARN."
+      },
+      "milestoneDay": 46
+    },
+    {
+      "day": 43,
+      "phase": "aws",
+      "focus": {
+        "ru": "Опиши разницу failover и point-in-time restore, указав недостающие evidence для RPO/RTO.",
+        "en": "Explain failover versus point-in-time restore and identify missing RPO/RTO evidence."
+      },
+      "milestoneDay": 46
+    },
+    {
+      "day": 44,
+      "phase": "aws",
+      "focus": {
+        "ru": "Назови location секрета и логи AccessDenied; укажи, какие значения нужно redact при передаче.",
+        "en": "Name a secret location and AccessDenied logs; identify values to redact before sharing evidence."
+      },
+      "milestoneDay": 46
+    },
+    {
+      "day": 45,
+      "phase": "aws",
+      "focus": {
+        "ru": "Посчитай стоимость заданного окна и перечисли исключённые позиции: трафик, storage, налоги.",
+        "en": "Calculate cost for the supplied window and list excluded items: transfer, storage and tax."
+      },
+      "milestoneDay": 46
+    },
+    {
+      "day": 46,
+      "phase": "aws",
+      "focus": {
+        "ru": "Защити AWS review на новом seed: least privilege, деградация AZ, стоимость и честная граница fixture.",
+        "en": "Defend the AWS review on a new seed: least privilege, AZ degradation, cost and honest fixture limits."
+      },
+      "milestoneDay": 46
+    },
+    {
+      "day": 47,
+      "phase": "containers",
+      "focus": {
+        "ru": "Отдели image identity, runtime config и долговечный путь; явно укажи отсутствие Docker runtime.",
+        "en": "Separate image identity, runtime config and a durable path; explicitly state Docker runtime is absent."
+      },
+      "milestoneDay": 54
+    },
+    {
+      "day": 48,
+      "phase": "containers",
+      "focus": {
+        "ru": "Объясни CMD/EXPOSE/USER для этого HTTP контракта и почему EXPOSE не публикует порт.",
+        "en": "Explain CMD/EXPOSE/USER for this HTTP contract and why EXPOSE does not publish a port."
+      },
+      "milestoneDay": 54
+    },
+    {
+      "day": 49,
+      "phase": "containers",
+      "focus": {
+        "ru": "Зафиксируй image по digest из fixture; объясни отличие от mutable tag и предел воспроизводимости.",
+        "en": "Pin the image to the fixture digest; explain mutable tags and the limits of reproducibility."
+      },
+      "milestoneDay": 54
+    },
+    {
+      "day": 50,
+      "phase": "containers",
+      "focus": {
+        "ru": "Проследи реальный loopback HTTP harness и отдельно предложи service-name routing для Compose.",
+        "en": "Trace the real loopback HTTP harness and separately propose service-name routing for Compose."
+      },
+      "milestoneDay": 54
+    },
+    {
+      "day": 51,
+      "phase": "containers",
+      "focus": {
+        "ru": "Выбери volume/data.db вместо ephemeral.db; после проверки прочитай сохранённую строку SQLite.",
+        "en": "Choose volume/data.db over ephemeral.db; after checking, read the persisted SQLite row."
+      },
+      "milestoneDay": 54
+    },
+    {
+      "day": 52,
+      "phase": "containers",
+      "focus": {
+        "ru": "Раздели health и readiness dependency; сравни поведение при dependency_ready=false.",
+        "en": "Separate health from dependency readiness; compare behavior when dependency_ready=false."
+      },
+      "milestoneDay": 54
+    },
+    {
+      "day": 53,
+      "phase": "containers",
+      "focus": {
+        "ru": "Задай non-root uid в contract и перечисли evidence для реальных limits/read-only filesystem.",
+        "en": "Set a non-root uid in the contract and list evidence needed for real limits/read-only filesystem."
+      },
+      "milestoneDay": 54
+    },
+    {
+      "day": 54,
+      "phase": "containers",
+      "focus": {
+        "ru": "Закончи HTTP milestone, затем reset и объясни новый readiness status без заявления о Docker deployment.",
+        "en": "Finish the HTTP milestone, then reset and explain the new readiness status without claiming Docker deployment."
+      },
+      "milestoneDay": 54
+    },
+    {
+      "day": 55,
+      "phase": "iac",
+      "focus": {
+        "ru": "Раздели desired resource, plan evidence и реальное изменение; объясни решение apply=false.",
+        "en": "Separate desired resource, plan evidence and an actual change; explain the apply=false decision."
+      },
+      "milestoneDay": 64
+    },
+    {
+      "day": 56,
+      "phase": "iac",
+      "focus": {
+        "ru": "Проследи inventory port → rendered listen; проверь тип значения и адрес ресурса из plan.",
+        "en": "Trace inventory port → rendered listen; inspect value type and the resource address in the plan."
+      },
+      "milestoneDay": 64
+    },
+    {
+      "day": 57,
+      "phase": "iac",
+      "focus": {
+        "ru": "Найди каждый delete action включая replace; запиши stop condition перед apply.",
+        "en": "Find every delete action including replacement; record a stop condition before apply."
+      },
+      "milestoneDay": 64
+    },
+    {
+      "day": 58,
+      "phase": "iac",
+      "focus": {
+        "ru": "Прочитай owner_running; выбери wait или проверку owner/state до unlock, не автоматический force-unlock.",
+        "en": "Read owner_running; choose waiting or owner/state verification before unlock, never automatic force-unlock."
+      },
+      "milestoneDay": 64
+    },
+    {
+      "day": 59,
+      "phase": "iac",
+      "focus": {
+        "ru": "Сравни dev/prod state keys и область module address; объясни риск общего backend key.",
+        "en": "Compare dev/prod state keys and module address scope; explain the risk of a shared backend key."
+      },
+      "milestoneDay": 64
+    },
+    {
+      "day": 60,
+      "phase": "iac",
+      "focus": {
+        "ru": "Объясни, когда address move/import сохраняет связь, и почему fixture не доказывает реальный drift.",
+        "en": "Explain when an address move/import preserves a binding and why the fixture cannot prove actual drift."
+      },
+      "milestoneDay": 64
+    },
+    {
+      "day": 61,
+      "phase": "iac",
+      "focus": {
+        "ru": "Опиши restore state rehearsal и проверки remote ресурсов до повторного apply после сбоя.",
+        "en": "Describe a state restore rehearsal and remote-resource checks before retrying apply after failure."
+      },
+      "milestoneDay": 64
+    },
+    {
+      "day": 62,
+      "phase": "iac",
+      "focus": {
+        "ru": "Получив inventory host/port, сформируй точный listen contract без изменения других hosts.",
+        "en": "Given the inventory host/port, render the exact listen contract without changing other hosts."
+      },
+      "milestoneDay": 64
+    },
+    {
+      "day": 63,
+      "phase": "iac",
+      "focus": {
+        "ru": "Объясни template idempotency и secret handling; отличи rendered diff от реально выполненного playbook.",
+        "en": "Explain template idempotency and secret handling; distinguish a rendered diff from an executed playbook."
+      },
+      "milestoneDay": 64
+    },
+    {
+      "day": 64,
+      "phase": "iac",
+      "focus": {
+        "ru": "Закончи IaC review на новом seed: новый resource address и состояние lock требуют нового решения.",
+        "en": "Finish the IaC review on a new seed: a new resource address and lock state require a fresh decision."
+      },
+      "milestoneDay": 64
+    },
+    {
+      "day": 65,
+      "phase": "delivery",
+      "focus": {
+        "ru": "Раздели CI evidence и разрешение deployment; сформулируй все независимые release gates.",
+        "en": "Separate CI evidence from deployment permission; formulate all independent release gates."
+      },
+      "milestoneDay": 72
+    },
+    {
+      "day": 66,
+      "phase": "delivery",
+      "focus": {
+        "ru": "Сопоставь jobs ledger с event/job/step и объясни, какой needs dependency нужен перед promotion.",
+        "en": "Map the jobs ledger to event/job/step and explain the needs dependency required before promotion."
+      },
+      "milestoneDay": 72
+    },
+    {
+      "day": 67,
+      "phase": "delivery",
+      "focus": {
+        "ru": "Отдели cache от immutable release artifact; объясни, почему failure scan блокирует выпуск.",
+        "en": "Distinguish a cache from an immutable release artifact; explain why scan failure blocks promotion."
+      },
+      "milestoneDay": 72
+    },
+    {
+      "day": 68,
+      "phase": "delivery",
+      "focus": {
+        "ru": "Построй стандартный environment OIDC subject и объясни недостающие audience/trust conditions.",
+        "en": "Construct a standard environment OIDC subject and explain missing audience/trust conditions."
+      },
+      "milestoneDay": 72
+    },
+    {
+      "day": 69,
+      "phase": "delivery",
+      "focus": {
+        "ru": "Сравни build digest с promotion digest: тег недостаточен для утверждения same artifact.",
+        "en": "Compare build digest with promotion digest: a tag is insufficient evidence of the same artifact."
+      },
+      "milestoneDay": 72
+    },
+    {
+      "day": 70,
+      "phase": "delivery",
+      "focus": {
+        "ru": "Объясни approval production независимо от успеха tests; не пересобирай artifact между средами.",
+        "en": "Explain production approval independently of successful tests; do not rebuild an artifact between environments."
+      },
+      "milestoneDay": 72
+    },
+    {
+      "day": 71,
+      "phase": "delivery",
+      "focus": {
+        "ru": "Укажи previous digest для rollback и объясни, почему он не отменяет запись или миграцию БД.",
+        "en": "Identify the previous digest for rollback and explain why it does not undo a database write or migration."
+      },
+      "milestoneDay": 72
+    },
+    {
+      "day": 72,
+      "phase": "delivery",
+      "focus": {
+        "ru": "Закончи delivery review, затем новый seed: проверь каждый gate, даже если один уже блокирует release.",
+        "en": "Finish the delivery review, then use a new seed: inspect every gate even when one already blocks release."
+      },
+      "milestoneDay": 72
+    },
+    {
+      "day": 73,
+      "phase": "kubernetes",
+      "focus": {
+        "ru": "Раздели desired Deployment, observed Pods и reconciliation; не выдавай fixture за cluster state.",
+        "en": "Separate desired Deployment, observed Pods and reconciliation; do not present the fixture as cluster state."
+      },
+      "milestoneDay": 84
+    },
+    {
+      "day": 74,
+      "phase": "kubernetes",
+      "focus": {
+        "ru": "Сопоставь Deployment selector и template labels; объясни роль ReplicaSet при обновлении image.",
+        "en": "Match Deployment selector with template labels; explain the ReplicaSet role during image updates."
+      },
+      "milestoneDay": 84
+    },
+    {
+      "day": 75,
+      "phase": "kubernetes",
+      "focus": {
+        "ru": "Вычисли current endpoints как label match И ready; не включай неготовый Pod.",
+        "en": "Compute current endpoints as label match AND ready; exclude unready Pods."
+      },
+      "milestoneDay": 84
+    },
+    {
+      "day": 76,
+      "phase": "kubernetes",
+      "focus": {
+        "ru": "После selector patch снова проверь readiness: почему endpoints могут остаться пустыми?",
+        "en": "Recheck readiness after the selector patch: why may endpoints remain empty?"
+      },
+      "milestoneDay": 84
+    },
+    {
+      "day": 77,
+      "phase": "kubernetes",
+      "focus": {
+        "ru": "Укажи минимальный RBAC scope для чтения diagnostic evidence и место секрета без его значения.",
+        "en": "State minimal RBAC scope for reading diagnostic evidence and a secret location without its value."
+      },
+      "milestoneDay": 84
+    },
+    {
+      "day": 78,
+      "phase": "kubernetes",
+      "focus": {
+        "ru": "По event reason выбери capacity/requests либо previous logs; объясни, что подтвердит гипотезу.",
+        "en": "Use the event reason to choose capacity/requests or previous logs; explain what confirms the hypothesis."
+      },
+      "milestoneDay": 84
+    },
+    {
+      "day": 79,
+      "phase": "kubernetes",
+      "focus": {
+        "ru": "Опиши PV/PVC durability отдельно от Pod availability; перечисли restore evidence для stateful данных.",
+        "en": "Explain PV/PVC durability separately from Pod availability; list restore evidence for stateful data."
+      },
+      "milestoneDay": 84
+    },
+    {
+      "day": 80,
+      "phase": "kubernetes",
+      "focus": {
+        "ru": "Проследи Ingress 503 → Service → endpoints; объясни, почему правка Ingress может не помочь.",
+        "en": "Trace Ingress 503 → Service → endpoints; explain why changing Ingress may not help."
+      },
+      "milestoneDay": 84
+    },
+    {
+      "day": 81,
+      "phase": "kubernetes",
+      "focus": {
+        "ru": "При нуле ready endpoints отдели масштабирование Pods от capacity nodes и readiness причины.",
+        "en": "With zero ready endpoints, separate Pod scaling from node capacity and readiness causes."
+      },
+      "milestoneDay": 84
+    },
+    {
+      "day": 82,
+      "phase": "kubernetes",
+      "focus": {
+        "ru": "Опиши values → rendered selector/template diff; не называй fixture выполненным Helm upgrade.",
+        "en": "Describe values → rendered selector/template diff; do not call the fixture an executed Helm upgrade."
+      },
+      "milestoneDay": 84
+    },
+    {
+      "day": 83,
+      "phase": "kubernetes",
+      "focus": {
+        "ru": "Помести durable selector change в Git; объясни drift live patch при следующей reconciliation.",
+        "en": "Put the durable selector change in Git; explain live-patch drift at the next reconciliation."
+      },
+      "milestoneDay": 84
+    },
+    {
+      "day": 84,
+      "phase": "kubernetes",
+      "focus": {
+        "ru": "Закончи Kubernetes review на новом seed; защити evidence order и ограничения без живого кластера.",
+        "en": "Finish the Kubernetes review on a new seed; defend evidence order and limits without a live cluster."
+      },
+      "milestoneDay": 84
+    },
+    {
+      "day": 85,
+      "phase": "operations",
+      "focus": {
+        "ru": "Посчитай good/total по user-facing requests; объясни, почему health не является этим SLI.",
+        "en": "Compute good/total from user-facing requests; explain why health is not this SLI."
+      },
+      "milestoneDay": 90
+    },
+    {
+      "day": 86,
+      "phase": "operations",
+      "focus": {
+        "ru": "Построй timeline гипотеза → evidence → recovery → verification и отдели факт от предположения.",
+        "en": "Build a hypothesis → evidence → recovery → verification timeline and separate facts from assumptions."
+      },
+      "milestoneDay": 90
+    },
+    {
+      "day": 87,
+      "phase": "operations",
+      "focus": {
+        "ru": "Сравни возраст backup с RPO и восстанови SQLite в отдельный путь; найди потерянный заказ.",
+        "en": "Compare backup age with RPO and restore SQLite to a separate path; identify the lost order."
+      },
+      "milestoneDay": 90
+    },
+    {
+      "day": 88,
+      "phase": "operations",
+      "focus": {
+        "ru": "Защити trade-off свежести backup, стоимости и reconciliation; укажи неизмеренный RTO.",
+        "en": "Defend the backup freshness, cost and reconciliation trade-off; state that RTO was not measured."
+      },
+      "milestoneDay": 90
+    },
+    {
+      "day": 89,
+      "phase": "operations",
+      "focus": {
+        "ru": "Объясни решение peer, developer и manager: механизм, user outcome и остаточный риск.",
+        "en": "Explain the decision to a peer, developer and manager: mechanism, user outcome and residual risk."
+      },
+      "milestoneDay": 90
+    },
+    {
+      "day": 90,
+      "phase": "operations",
+      "focus": {
+        "ru": "Пройди новый operations seed без ответов; покажи данные, SLI/RPO и признай границы учебного опыта.",
+        "en": "Complete a fresh operations seed without answers; show data, SLI/RPO and acknowledge training-experience limits."
+      },
+      "milestoneDay": 90
+    }
+  ]
+}

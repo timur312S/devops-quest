@@ -1,0 +1,290 @@
+{
+  "19": {
+    "reason": "To commit v2, update the selected index snapshot and check the diff before committing.",
+    "evidence": "git diff --cached and commit show contain the required change. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "20": {
+    "reason": "Work in a separate branch and provide a goal with observable validation instead of a large undocumented change.",
+    "evidence": "The PR description connects the change, risk and completed checks. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "21": {
+    "reason": "Keep a traceable undo in shared history; verify conflict resolution through contents and a test.",
+    "evidence": "A new revert commit and a test of the final file, not only the absence of markers. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "22": {
+    "reason": "Keep a path containing a space as one argument, then check both a normal path and one with spaces.",
+    "evidence": "The test receives one unchanged argument with spaces and special characters. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "23": {
+    "reason": "Do not report success when input was not read; make the error visible and limit retries.",
+    "evidence": "Normal input exits 0; an error returns a nonzero code with clear diagnostics. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "24": {
+    "reason": "Rerunning the report should produce the same lines without changing the input.",
+    "evidence": "Two runs produce identical reports, and the source log is unchanged. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "25": {
+    "reason": "Normalize the expected numeric type and count actual ready values, not the list’s length.",
+    "evidence": "Normal data and invalid types have different verifiable results. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "26": {
+    "reason": "A read error is a separate result, not a successful report with lost data.",
+    "evidence": "Checks for missing, corrupt and valid files pass separately. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "27": {
+    "reason": "Validate types after JSON parsing: a syntactically valid document can violate the contract.",
+    "evidence": "Check status, parsing and required fields with a time limit. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "28": {
+    "reason": "An automated call needs predictable termination and negative tests, not only the happy path.",
+    "evidence": "An isolated CLI smoke check confirms stdout, stderr and codes for several inputs. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "29": {
+    "reason": "Check a user write that requires the database separately from a simple health endpoint.",
+    "evidence": "The expected write operation followed by reading it, not just a PID. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "30": {
+    "reason": "Connect an order with its owner through a key rather than a Cartesian product.",
+    "evidence": "Owner values and row count are checked on a small dataset. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "31": {
+    "reason": "Related changes need a consistent outcome; check the total-balance invariant separately.",
+    "evidence": "Check the invariant after commit/rollback and measure using one dataset. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "32": {
+    "reason": "A backup’s presence does not confirm it can be read or that its restored data is usable.",
+    "evidence": "A separate restored database with verified control records. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "33": {
+    "reason": "Keep compatibility until old consumers are disabled and data migration is confirmed.",
+    "evidence": "Old and new versions pass controlled operations against a compatible schema. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "34": {
+    "reason": "Confirm a useful operation without leaking data or secrets, not only a technical heartbeat.",
+    "evidence": "A control operation with a unique ID, reading the result and a safe retry. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+  },
+  "35": {
+    "reason": "Two API instances do not cover failure of the shared database’s only zone.",
+    "evidence": "A diagram of account/Region/AZ boundaries and a list of remaining single points of failure. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "36": {
+    "reason": "If assume-role is rejected at the trust stage, expanding the assumed role’s permissions does not solve that stage.",
+    "evidence": "Separate decisions for trust and the operation, without a long-lived key in code. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "37": {
+    "reason": "NAT for outbound connections does not publish an arbitrary inbound service. The model also assumes that the SG and listener allow the traffic.",
+    "evidence": "Separate diagrams for direct inbound, outbound, and service endpoint paths. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "38": {
+    "reason": "For a stateless NACL, the return path is a separate condition, but the change must be limited to the required sources and port range.",
+    "evidence": "An analysis of a specific flow in both directions and the minimum rule needed. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "39": {
+    "reason": "Evaluate an application action for its actual identity, rather than the operator’s role.",
+    "evidence": "A matrix of operator/instance/application actions and observations at each stage. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "40": {
+    "reason": "In the model, the probe does not target the application’s listening port; fix the specific health check path.",
+    "evidence": "Target group events plus the expected response through the real listener path. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "41": {
+    "reason": "Up to 160 connections are already possible against a limit of 100; new API instances may worsen the shortage.",
+    "evidence": "A check of useful throughput/latency and the shared dependency before and after the change. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "42": {
+    "reason": "Reduce the API’s role in the data path and limit the capability; issuing a URL does not prove that the uploaded object is valid.",
+    "evidence": "A diagram of control/data paths, action restrictions, and object verification after upload. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "43": {
+    "reason": "Failing over to an already damaged copy does not bring back deleted data.",
+    "evidence": "A separate restored copy and checks of reference records and later records. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "44": {
+    "reason": "Remove the active access and the leak path while preserving appropriate audit evidence.",
+    "evidence": "Confirmation of rotation through application behavior rather than publication of the secret value. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "45": {
+    "reason": "Remaining storage/network resources can keep generating charges; check the inventory separately.",
+    "evidence": "A training table of remaining resources, their owners, and reasons for keeping or cleaning them up. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "46": {
+    "reason": "In the model, the whole critical path must meet the goal; restore is checked separately from multi-AZ.",
+    "evidence": "Defend the diagram: requirement → component → limitation → verification. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "47": {
+    "reason": "An existing artifact does not prove that a process started or that the application works.",
+    "evidence": "Separate observations of the image ID, runtime, and endpoint. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "48": {
+    "reason": "Limit build inputs and versions; deleting a secret in a later RUN does not erase it from earlier layers.",
+    "evidence": "A check of the context, layers, and absence of known secret patterns without publishing values. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "49": {
+    "reason": "Preserve the identity of the tested artifact; these are training digest labels, not real registry IDs.",
+    "evidence": "Commit/build/test/publish/runtime are linked by one verifiable artifact identity. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "50": {
+    "reason": "A matching target port and a reachable container interface are separate necessary conditions in the model.",
+    "evidence": "A fresh request from the correct network context and the expected response. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "51": {
+    "reason": "Separate durable data from the replaceable runtime and verify an independent copy.",
+    "evidence": "Reference data after recreation and a separate restore. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "52": {
+    "reason": "The API must not treat startup order as proof of DB readiness; actual readiness must remain observable.",
+    "evidence": "A Flask/PostgreSQL operation after the schema is ready, rather than just two Running processes. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "53": {
+    "reason": "Allow the specific required write instead of using privileged execution.",
+    "evidence": "A test of the required function under restrictions and a separate resource check. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "54": {
+    "reason": "Distinguish networking from the data lifecycle; a new build does not automatically fix both conditions.",
+    "evidence": "A new variant with preserved data and a reachable endpoint under the given restrictions. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "55": {
+    "reason": "An existing remote object without a mapping requires ownership investigation rather than blind duplicate creation.",
+    "evidence": "A comparison of the configuration address, proposed action, state ID, and remote object. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "56": {
+    "reason": "Respect the input type and limit output; marking a value sensitive hides some display but does not guarantee that the secret is absent from state.",
+    "evidence": "A parameterized input and clear outputs without a secret dump. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "57": {
+    "reason": "Replacing a stateful resource requires meaningful review and data verification; a verified copy does not provide automatic approval.",
+    "evidence": "A review of addresses/actions and confirmation that the applied plan matches the approved artifact. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "58": {
+    "reason": "Do not remove a lock held by an active operation. Ensure that the remote object has only one owner.",
+    "evidence": "Confirm the backend/key, the active run that owns the lock, and the ownership boundary."
+  },
+  "59": {
+    "reason": "Separate independent environments and explicitly assign an owner to the shared part.",
+    "evidence": "A diagram of roots/backends/roles and the shared infrastructure contract. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "60": {
+    "reason": "First establish the intent and owner of the console change, then reconcile the description/tracking.",
+    "evidence": "The plan after import/moved matches the expected lifecycle. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "61": {
+    "reason": "Honestly name the completed and blocked layers; environment restrictions do not become PASS.",
+    "evidence": "A separate fmt/validate/test/plan/recovery report with actual results. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "62": {
+    "reason": "Restrict the inventory target and make the action repeatable without duplicates.",
+    "evidence": "An initial run and repeat run on a prepared target, plus a function check. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "63": {
+    "reason": "Keep the secret outside ordinary source code, restrict the file, and trigger the handler on change.",
+    "evidence": "A review of the template/permissions/handler and a repeat run without unnecessary changes. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "64": {
+    "reason": "Connecting the stages does not end with resources and an artifact existing; verify the final function separately.",
+    "evidence": "A matrix of stage → identity → input → output → observation, and a safe cleanup order. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+  },
+  "65": {
+    "reason": "Do not call publication a deployment without a confirmed runtime change.",
+    "evidence": "The chain: build artifact → publish identity → release selection → runtime verification. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "66": {
+    "reason": "Being skipped by a condition is not evidence of a broken runner.",
+    "evidence": "The event/conditions/dependencies and the actual logs of the relevant job. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "67": {
+    "reason": "Deliver the verified output, rather than arbitrary cached content used to save time.",
+    "evidence": "The artifact's link to the commit/build and content checks before publication. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "68": {
+    "reason": "Limit the accepted identity and subsequent actions; trust and permissions answer different questions.",
+    "evidence": "A matrix of runner/node/workload actions and actual claims without dumping credentials. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "69": {
+    "reason": "Matching digest labels in the model connect verification and delivery; this is not a real registry ID.",
+    "evidence": "Commit → build record → scan result → published/selected digest. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "70": {
+    "reason": "Promote the actual verified artifact, keeping the environment separate from image contents.",
+    "evidence": "Gate policy, the selected digest and an end-to-end check after promotion. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "71": {
+    "reason": "An incompatible schema is a separate risk; simply restoring an image can make the situation worse.",
+    "evidence": "The actual old version and the expected operation with compatible data. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "72": {
+    "reason": "After successful publication, check version selection and delivery instead of starting with an arbitrary rebuild.",
+    "evidence": "A short handoff with facts, a hypothesis and a safe next step. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "73": {
+    "reason": "Acceptance of desired state is the start of observation, not the final application check.",
+    "evidence": "The API/controller/scheduler/kubelet/runtime chain with actual states. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "74": {
+    "reason": "Change the owner's source of desired state, or the controller may restore the previous state.",
+    "evidence": "The owner chain, rollout status and actual image of the relevant Pods. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "75": {
+    "reason": "A label mismatch excludes the required endpoints even if the process and port are healthy.",
+    "evidence": "The Service selector, Pod labels, readiness and EndpointSlices compared together. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "76": {
+    "reason": "Do not turn an external database failure into endless restarts; assess function readiness separately.",
+    "evidence": "Separate expected startup/readiness/liveness behavior under different failures. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "77": {
+    "reason": "Choose the correct identity layer and do not present base64 as storage protection.",
+    "evidence": "An API/action/principal/resource matrix without granting broad privileges. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "78": {
+    "reason": "A request that does not fit is a placement issue, not liveness of a container that has not started yet.",
+    "evidence": "Scheduler events separate from the container termination reason and metrics. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "79": {
+    "reason": "Check actual values after a lifecycle action; the result is not a universal backup.",
+    "evidence": "The Pod/PVC/PV/topology relationship and restored reference data. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "80": {
+    "reason": "Zero endpoints narrow the issue to the Service/backend segment under the given observations.",
+    "evidence": "The source of the 503 and sequential observations at each transition. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "81": {
+    "reason": "More desired replicas do not solve the inability to place Pods on nodes.",
+    "evidence": "Separate HPA metrics, scheduling capacity and the application result. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "82": {
+    "reason": "Values must produce the required namespace/artifact; check template output independently of intent.",
+    "evidence": "Review of the render diff and separate API/rollout results. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "83": {
+    "reason": "Publishing a new image does not automatically change the artifact selected in Git.",
+    "evidence": "Commit → registry digest → Git selection → Argo source/sync → runtime image → request. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "84": {
+    "reason": "An endpoint can be Ready with an old version: checking version and availability are different tasks.",
+    "evidence": "A new unfamiliar case analyzed by transitions, with explicit limits on the result. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "85": {
+    "reason": "An SLI is calculated from defined events, and the signal must lead to a meaningful response.",
+    "evidence": "The SLI calculation, chosen window/target and a useful alert with an owner. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "86": {
+    "reason": "Turn blame into a verifiable system condition and an action with an owner/check.",
+    "evidence": "Timeline, impact, mechanism, contributing factors and verifiable actions. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "87": {
+    "reason": "Recovery time is measured by a usable function, rather than an intermediate compute resource.",
+    "evidence": "Timed recovery of a separate copy and reference data/operation. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "88": {
+    "reason": "Separate byte traffic from access grants, then confirm the actual object.",
+    "evidence": "A control/data path diagram, failure cases and cost/latency/recovery criteria. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "89": {
+    "reason": "Strengthen evidence and clarity instead of inventing experience; state experience limits directly.",
+    "evidence": "Three versions of an honest story with one set of facts and suitable follow-up questions. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+  },
+  "90": {
+    "reason": "Finish the task with an explanation and precise limits. The course does not grant production experience.",
+    "evidence": "An independent attempt at a new case, a clear explanation, actual results, and a plan to close remaining gaps."
+  }
+}

@@ -1,3 +1,5 @@
+import { newRoleInterviews, parseRoleInterviews } from './role-interviews.ts';
+import type { RoleInterviewsState } from './role-interviews.ts';
 export type AtlasView = 'today' | 'lesson' | 'lab' | 'interview';
 export type CaseId = 'guided' | 'transfer';
 export type BindAddress = '0.0.0.0' | '127.0.0.1';
@@ -25,6 +27,7 @@ export type LabState = {
 };
 export type AtlasState = {
   schema: 1;
+  roleInterviews?: RoleInterviewsState;
   view: AtlasView;
   motion: boolean;
   lessonStep: number;
@@ -42,6 +45,7 @@ export type AtlasState = {
     history?: InterviewAttempt[];
   };
 };
+export const MAX_ATLAS_BYTES = 2_000_000;
 export const ATLAS_KEY = 'devops-quest.atlas.v1';
 export const APP_PORT = 5000;
 export function newLab(id: CaseId): LabState {
@@ -62,6 +66,7 @@ export function newLab(id: CaseId): LabState {
 export function newAtlas(): AtlasState {
   return {
     schema: 1,
+    roleInterviews: newRoleInterviews(),
     view: 'today',
     motion: true,
     lessonStep: 0,
@@ -237,7 +242,7 @@ export function restartInterview(
   };
 }
 export function parseAtlas(raw: string): AtlasState {
-  if (raw.length > 160000) throw new Error('Слишком большой файл прогресса.');
+  if (raw.length > MAX_ATLAS_BYTES) throw new Error('Слишком большой файл прогресса.');
   const value = JSON.parse(raw) as AtlasState;
   const integer = (v: unknown, min: number, max: number) =>
     typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
@@ -318,5 +323,6 @@ export function parseAtlas(raw: string): AtlasState {
     throw new Error('Неверный архив интервью.');
   interview.complete = interview.complete && interview.answers.every((x) => x.trim().length > 0);
   value.lessonDone = value.lessonDone && value.quiz[0] === 1 && value.quiz[1] === 2;
+  value.roleInterviews = parseRoleInterviews(value.roleInterviews);
   return value;
 }

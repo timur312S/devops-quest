@@ -1,0 +1,1408 @@
+[
+  {
+    "day": 11,
+    "title": "Sockets, TCP, UDP and ports",
+    "lead": "Running describes process state. Availability at a specific address needs a separate check.",
+    "goal": "Distinguish IP, port, socket, bind address and transport. Find the training listener's address and check HTTP over TCP.",
+    "prerequisite": "Days 1–10: use observations you have already learned. Local networking practice requires Node.js; Docker is not required.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "The machine's address and the application's address",
+        "body": [
+          "An IP address helps deliver a packet to a network interface. A port distinguishes transport endpoints on that system. A socket is an object through which an application interacts with the network; a listening TCP socket is bound to an address and port. One process can have many sockets. “The process exists” therefore does not mean “the required port is listening.”",
+          "TCP (Transmission Control Protocol) provides an ordered byte stream with reliable delivery mechanisms within a connection. It does not define the meaning of an HTTP response or guarantee business-operation success. UDP (User Datagram Protocol) sends separate datagrams without built-in delivery or ordering guarantees; applications can add their own mechanisms. HTTP/3 uses QUIC over UDP, so “all HTTP always uses TCP” is incorrect."
+        ]
+      },
+      {
+        "title": "Where a program listens",
+        "body": [
+          "The bind address sets a listener's local address. 127.0.0.1 is IPv4 loopback in the current network environment; 0.0.0.0 as a bind address means all local IPv4 interfaces, not a remote browser destination. Containers and hosts have different loopbacks. IPv6 ::1 is a separate loopback; an IPv4-only listener need not serve it.",
+          "Our Node lab listens only on 127.0.0.1. The default port is 8091; startup prints the actual address. This is a local training environment without public access or AWS. If the port is occupied, startup reports it: do not stop an unknown process; choose another port as instructed."
+        ]
+      },
+      {
+        "title": "Check the relevant layer",
+        "body": [
+          "Connection refused usually means an active refusal along the connection path, for example no listener; timeout means a required stage did not finish in time. A timeout alone cannot establish that a firewall is the cause. Even a successful TCP connection says nothing about the HTTP status or response-body correctness.",
+          "For every step, record where the request comes from, the destination IP/port, protocol and result. Later we add DNS, TLS and a proxy. For now, distinguish a process endpoint from the whole machine and avoid opening all interfaces as a random fix."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Client: its own port",
+        "127.0.0.1:8091",
+        "TCP connection",
+        "HTTP handler"
+      ],
+      "labels": [
+        "destination endpoint",
+        "establish connection",
+        "send request"
+      ],
+      "caption": "A logical sequence for the training HTTP/1.1 scenario. Not all TCP applications use HTTP; QUIC is not shown."
+    },
+    "example": "The Node process starts and prints appUrl. curl gets HTTP 200 from /healthz. This shows that this endpoint responds at this address. It does not check /private, another computer, IPv6 or production load.",
+    "commands": [
+      {
+        "code": "node practice/network/lab.mjs",
+        "purpose": "Start the local app and proxy. In Terminal from the project root; leave the window open.",
+        "flags": "Loopback only, without external services. Use a second Terminal for curl.",
+        "expect": "JSON containing appUrl, proxyUrl and sessionFile. Defaults: app=8091, proxy=8092.",
+        "verify": "Open /healthz using the next example; compare the actual port with the URL."
+      },
+      {
+        "code": "curl --noproxy '*' -i --max-time 4 \\\n  http://127.0.0.1:8091/healthz",
+        "purpose": "Check the endpoint from a second Mac Terminal.",
+        "flags": "-i includes headers; --max-time 4 limits duration; --noproxy disables external proxies for the experiment.",
+        "expect": "HTTP 200 and JSON with status=ok, service=training-app.",
+        "verify": "Compare status, body and address; an HTTP response alone does not prove every function works."
+      }
+    ],
+    "task": "Start the Node lab, save the printed address and PID, then request /healthz. Separate process, listening endpoint, TCP and HTTP in your notes. Run node practice/network/check.mjs SESSION_FILE 11, replacing SESSION_FILE with the exact printed path.",
+    "variant": "A service listens on 127.0.0.1:8091. Can another laptop reach it over Wi-Fi? Why does opening a firewall not create a missing listener on the required interface?",
+    "solution": "The address is restricted to loopback: another laptop does not access your 127.0.0.1. Do not make the bind public for this exercise. Checker 11 really queries /healthz and compares the expected JSON, but does not check other computers.",
+    "errors": [
+      "Checking only PID presence. Fix: check the endpoint and function.",
+      "Treating 0.0.0.0 as a remote server address. Fix: explain its bind role."
+    ],
+    "questions": [
+      {
+        "prompt": "What distinguishes TCP endpoints on one IP?",
+        "options": [
+          "A port",
+          "A Git branch name",
+          "File size"
+        ],
+        "answer": 0,
+        "why": "A port belongs to a transport endpoint."
+      },
+      {
+        "prompt": "Does a successful TCP connection prove HTTP 200?",
+        "options": [
+          "Always",
+          "No, these are different layers",
+          "Only over Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "A connection does not determine the application response."
+      },
+      {
+        "prompt": "What does binding to 127.0.0.1 mean?",
+        "options": [
+          "All computers in the world",
+          "All AWS accounts",
+          "Loopback in this network environment"
+        ],
+        "answer": 2,
+        "why": "Loopback is local to the current network namespace/host."
+      },
+      {
+        "prompt": "Does UDP itself guarantee delivery and order?",
+        "options": [
+          "No",
+          "Yes",
+          "Only for port 53"
+        ],
+        "answer": 0,
+        "why": "Higher-level protocols can add these guarantees."
+      },
+      {
+        "prompt": "Does a timeout definitely prove a firewall problem?",
+        "options": [
+          "Yes",
+          "No: investigate the stage and path",
+          "It proves a wrong password"
+        ],
+        "answer": 1,
+        "why": "A timeout is an observation, not a single cause."
+      }
+    ],
+    "english": {
+      "en": "Does a running process mean the service is reachable?",
+      "ru": "Означает ли запущенный процесс, что сервис доступен?",
+      "answer": "No. I would check the listening address and port, then test the required endpoint from the client side. A successful TCP connection still does not prove that the application returns the expected response.",
+      "translation": "Нет. Я бы проверил адрес и порт слушателя, затем нужный endpoint со стороны клиента. Даже успешное TCP-соединение ещё не доказывает ожидаемый ответ приложения.",
+      "logic": "The answer separates process state, transport and application checks. It describes an approach without invented experience.",
+      "follow": [
+        [
+          "What is a bind address?",
+          "Что такое bind address?"
+        ],
+        [
+          "How is UDP different from TCP?",
+          "Чем UDP отличается от TCP?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "socket",
+        "ru": "сокет",
+        "example": "The process owns a listening socket."
+      },
+      {
+        "en": "port",
+        "ru": "порт",
+        "example": "The app listens on this port."
+      },
+      {
+        "en": "reachable",
+        "ru": "доступный по сети",
+        "example": "The endpoint is reachable."
+      },
+      {
+        "en": "connection",
+        "ru": "соединение",
+        "example": "The connection was refused."
+      },
+      {
+        "en": "timeout",
+        "ru": "превышение времени ожидания",
+        "example": "A timeout does not identify one cause."
+      },
+      {
+        "en": "loopback",
+        "ru": "локальная петля",
+        "example": "The listener uses loopback only."
+      }
+    ],
+    "phrase": "From the client side, I can confirm… Name the specific address and observation.",
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc9293",
+      "https://www.rfc-editor.org/rfc/rfc768",
+      "https://curl.se/docs/manpage.html"
+    ]
+  },
+  {
+    "day": 12,
+    "title": "IP, subnets and routes",
+    "lead": "A request needs a suitable route to reach a service. Having an IP does not define the entire path.",
+    "goal": "Read CIDR and select the most specific route for an IPv4 destination without changing your Mac's routes.",
+    "prerequisite": "Days 1–11: use observations you have already learned. Local networking practice requires Node.js; Docker is not required.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "What a prefix means",
+        "body": [
+          "IP (Internet Protocol) addresses network nodes/interfaces. CIDR (Classless Inter-Domain Routing) writes a network as address/prefix length. IPv4 has 32 bits; /24 fixes the first 24 bits. For example, 10.20.1.0/24 covers 10.20.1.0–10.20.1.255 as an address range, although which addresses hosts can use depends on the environment's rules.",
+          "/16 covers a wider range than /24 when the first bits match. It is not a computer count, port or automatic traffic permission. AWS available-address rules and route tables require separate study; “every subnet always has 254 usable addresses” is incorrect."
+        ]
+      },
+      {
+        "title": "How direction is selected",
+        "body": [
+          "A routing table maps a destination prefix to a next hop or interface. In normal selection among matching routes, the longest prefix takes priority: /24 is more specific than /16, and /0 is the fallback default. Real operating systems can also apply policy routing, metrics and separate tables; our exercise excludes them.",
+          "A next hop is the next node on the path, not necessarily the final server. A return path is also needed: the response must reach the client. An outbound route does not prove there is no filtering, the listener works or the return path is correct. Do not try to fix a wrong route by changing an SSH key."
+        ]
+      },
+      {
+        "title": "Reading a prepared table",
+        "body": [
+          "The fixture has 10.20.1.0/24 → direct, 10.20.0.0/16 → router-a and 0.0.0.0/0 → router-b. For 10.20.1.9, all three match: select /24. For 10.20.8.9, select /16. For 192.0.2.9, select default. These are fictional data, not your computer's routing table.",
+          "Solve it on paper first, then check using the fixture command. Do not add Mac routes or change your VPN. This lesson checks reading a table, not creating a real subnet. This separation lets you learn reasoning safely before changing a work network."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Destination IPv4",
+        "Matching prefixes",
+        "Longest prefix",
+        "Next hop / interface"
+      ],
+      "labels": [
+        "compare bits",
+        "select rule",
+        "send"
+      ],
+      "caption": "A simplified algorithm without policy routing. This is configuration logic, not a picture of physical routers."
+    },
+    "example": "10.20.1.9 matches both /16 and /24. Choosing router-a just because its row appears first is wrong: /24 is more specific. Default is used when no more specific matching route exists.",
+    "commands": [
+      {
+        "code": "node practice/network/fixtures.mjs 12",
+        "purpose": "Read the training table and task. From the project root.",
+        "flags": "Does not change the real routing table.",
+        "expect": "Three prefixes and three destination IPs.",
+        "verify": "Name the selected prefix for each before opening the check."
+      },
+      {
+        "code": "node practice/network/fixtures.mjs 12 \\\n  --answer direct,router-a,router-b",
+        "purpose": "Check the three next hops after your attempt.",
+        "flags": "Answers follow the fixture's IP order; this checks a model.",
+        "expect": "PASS if all three answers are correct; otherwise an error explanation and exit 1.",
+        "verify": "Repeat with the wrong order: the checker should reject it."
+      }
+    ],
+    "task": "Choose a next hop for every fixture address and explain using prefix length. Draw outbound and return paths separately. State which model limits prevent it from checking real availability.",
+    "variant": "A new 10.20.1.9/32 route points to router-c. What changes for this one address? Why do other /24 addresses not necessarily use it?",
+    "solution": "Main answer: direct,router-a,router-b. /32 is more specific than /24 for one IPv4 address only; other addresses do not match this /32. Route selection is not a firewall or application check.",
+    "errors": [
+      "Selecting the first row without checking its prefix. Fix: use longest prefix match.",
+      "Equating a route with firewall permission. Fix: separate direction and filtering."
+    ],
+    "questions": [
+      {
+        "prompt": "What does /24 mean in IPv4 CIDR?",
+        "options": [
+          "24 prefix bits",
+          "Port 24",
+          "Exactly 24 guaranteed servers"
+        ],
+        "answer": 0,
+        "why": "The prefix length defines the matching part of an address."
+      },
+      {
+        "prompt": "Both /16 and /24 match. Which is more specific?",
+        "options": [
+          "/16",
+          "/24",
+          "Always the first one"
+        ],
+        "answer": 1,
+        "why": "Normal longest prefix matching chooses the longer prefix."
+      },
+      {
+        "prompt": "What is the role of 0.0.0.0/0?",
+        "options": [
+          "Always local loopback",
+          "SSH user",
+          "Default route"
+        ],
+        "answer": 2,
+        "why": "It is the least specific IPv4 prefix."
+      },
+      {
+        "prompt": "An outbound route was found. Will the reply definitely return?",
+        "options": [
+          "Not necessarily",
+          "Yes, always",
+          "Only with /24"
+        ],
+        "answer": 0,
+        "why": "The return path and other communication conditions are also needed."
+      },
+      {
+        "prompt": "There is a /32 for one address. What happens to its neighbor?",
+        "options": [
+          "It always uses the same /32",
+          "It does not match this /32",
+          "It changes IP automatically"
+        ],
+        "answer": 1,
+        "why": "/32 fixes all 32 bits of one IPv4 address."
+      }
+    ],
+    "english": {
+      "en": "How does a host choose between matching routes?",
+      "ru": "Как хост выбирает среди совпадающих маршрутов?",
+      "answer": "In a simple routing table, the most specific matching prefix is selected. A /24 is more specific than a matching /16. I would also check the return path and filtering before claiming that the service is reachable.",
+      "translation": "В простой таблице выбирается самый специфичный совпадающий префикс. /24 точнее совпадающего /16. Я бы также проверил обратный путь и фильтрацию до вывода о доступности сервиса.",
+      "logic": "The answer is limited to a simple table and does not promise that route selection solves every problem.",
+      "follow": [
+        [
+          "What is a default route?",
+          "Что такое маршрут по умолчанию?"
+        ],
+        [
+          "Why does the return path matter?",
+          "Почему важен обратный путь?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "subnet",
+        "ru": "подсеть",
+        "example": "This subnet uses a /24 prefix."
+      },
+      {
+        "en": "route",
+        "ru": "маршрут",
+        "example": "Check the route to the destination."
+      },
+      {
+        "en": "destination",
+        "ru": "назначение",
+        "example": "The destination is outside this subnet."
+      },
+      {
+        "en": "specific",
+        "ru": "конкретный; специфичный",
+        "example": "The more specific route wins."
+      },
+      {
+        "en": "gateway",
+        "ru": "шлюз",
+        "example": "The gateway is the next hop."
+      },
+      {
+        "en": "return path",
+        "ru": "обратный путь",
+        "example": "The return path must work too."
+      }
+    ],
+    "phrase": "Assuming a simple routing table… This states the boundaries of your answer explicitly.",
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc4632"
+    ]
+  },
+  {
+    "day": 13,
+    "title": "DNS and name resolution",
+    "lead": "A name can fail to resolve while the application works at a known address.",
+    "goal": "Separate name resolution from connection and HTTP; use a controlled address override for a training name.",
+    "prerequisite": "Days 1–12: use observations you have already learned. Local networking practice requires Node.js; Docker is not required.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "A name is not an address or an application",
+        "body": [
+          "DNS (Domain Name System) stores name records. A maps a name to IPv4, AAAA to IPv6, and CNAME defines an alias to another name. DNS does not guarantee the returned address is reachable or runs the required application version. A name can have several answers, and behavior depends on the resolver and client.",
+          "TTL (time to live) defines how long a DNS record may be cached, not a process lifetime. After a record changes, clients may temporarily see different cached answers. During diagnosis, identify which resolver was queried and when rather than simply saying “DNS has already updated.”"
+        ]
+      },
+      {
+        "title": "The resolver and the application",
+        "body": [
+          "System name resolution can consider the hosts file and OS settings; a specialized DNS tool does not necessarily follow the same path. A successful DNS answer does not mean successful TCP. Conversely, a known-IP request can work when name resolution is broken.",
+          "A direct HTTP request to an IP changes Host compared with a domain request. For HTTPS, the certificate verification name and SNI also matter. “It works by IP” is a useful separate observation, but is not always equivalent to requesting a site by name. Do not replace diagnosis with a permanent random IP entry in hosts."
+        ]
+      },
+      {
+        "title": "A controlled local experiment",
+        "body": [
+          "Use the training name api.training.test and curl --resolve to substitute 127.0.0.1 for that name and port in this run only. OS settings and public DNS stay unchanged. --noproxy protects the experiment from an external proxy. This is a client address override, not creation of a real A record.",
+          "Our app does not route different sites by Host, but production systems can. The local request connects a name, selected address and response without configuring a domain. It does not establish that public DNS or a TLS certificate has been configured."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "api.training.test",
+        "Resolver / override",
+        "127.0.0.1:8091",
+        "App HTTP response"
+      ],
+      "labels": [
+        "select address",
+        "TCP",
+        "request with Host"
+      ],
+      "caption": "A simplified dependency. In this experiment, --resolve overrides address selection; public DNS is not queried for this name."
+    },
+    "example": "curl --resolve maps the training name to loopback while the URL retains the name. A 200 confirms the local endpoint with this override. The result does not include public DNS or HTTPS verification.",
+    "commands": [
+      {
+        "code": "curl --noproxy '*' -i --max-time 4 \\\n  --resolve api.training.test:8091:127.0.0.1 \\\n  http://api.training.test:8091/healthz",
+        "purpose": "Request the training name with a local override. In a second Mac Terminal while the lab runs.",
+        "flags": "--resolve applies to a specific host:port; --noproxy disables external proxies.",
+        "expect": "HTTP 200 and training-app JSON. If you chose another port, change it in both the URL and --resolve.",
+        "verify": "Compare with direct curl to 127.0.0.1:8091."
+      },
+      {
+        "code": "node practice/network/fixtures.mjs 13",
+        "purpose": "Read two training DNS observations.",
+        "flags": "This does not query an external resolver.",
+        "expect": "A: name not found, direct endpoint 200. B: name resolved, connection timeout.",
+        "verify": "Choose the next layer to check for each case."
+      }
+    ],
+    "task": "Run the --resolve request and compare it with the IP request. Then solve the DNS cases: node practice/network/fixtures.mjs 13 --answer dns,connection. Explain why the experiment does not create a public record.",
+    "variant": "If DNS returned an address but curl reports a connection timeout, what should you check next? Why can changing DNS again without evidence make investigation harder?",
+    "solution": "Fixture answer: dns,connection. In the first case, investigate the resolver/record; in the second, the path, filtering and listener at the selected address. --resolve is a temporary override for one curl run, not a fix to shared DNS infrastructure.",
+    "errors": [
+      "Treating DNS lookup as a service health check. Fix: check connection and endpoint separately.",
+      "Treating --resolve as DNS publication. Fix: state that it is a local client setting."
+    ],
+    "questions": [
+      {
+        "prompt": "What does an A record store?",
+        "options": [
+          "IPv4 for a name",
+          "An SSH password",
+          "HTTP status"
+        ],
+        "answer": 0,
+        "why": "A concerns name addressing."
+      },
+      {
+        "prompt": "DNS answered successfully. Does HTTP definitely work?",
+        "options": [
+          "Yes",
+          "No",
+          "Always 200"
+        ],
+        "answer": 1,
+        "why": "Name resolution and application availability are different observations."
+      },
+      {
+        "prompt": "What does TTL do?",
+        "options": [
+          "Stops a process",
+          "Creates TCP",
+          "Limits record caching"
+        ],
+        "answer": 2,
+        "why": "TTL concerns the DNS cache."
+      },
+      {
+        "prompt": "Does --resolve create a public DNS record?",
+        "options": [
+          "No",
+          "Yes",
+          "Only for HTTPS"
+        ],
+        "answer": 0,
+        "why": "It is an override inside one curl run."
+      },
+      {
+        "prompt": "DNS is correct, but connection times out. What should you investigate?",
+        "options": [
+          "Only the name's spelling",
+          "The path, filtering and listener",
+          "The page's translation"
+        ],
+        "answer": 1,
+        "why": "After name resolution, locate the connection-stage failure."
+      }
+    ],
+    "english": {
+      "en": "How would you separate a DNS issue from a connection issue?",
+      "ru": "Как отделить проблему DNS от проблемы соединения?",
+      "answer": "I would check which address the name resolves to. Then I would test the expected endpoint using a controlled address override. I would keep the hostname in the URL when host-based routing or TLS matters.",
+      "translation": "Я бы проверил, в какой адрес разрешается имя. Затем протестировал бы ожидаемый endpoint с контролируемой подстановкой адреса. Сохранил бы hostname в URL, когда важны маршрутизация по имени или TLS.",
+      "logic": "The answer does not promise complete equivalence between IP and hostname requests and keeps the layers separate.",
+      "follow": [
+        [
+          "What does TTL mean?",
+          "Что означает TTL?"
+        ],
+        [
+          "Does an A record prove the app is healthy?",
+          "Доказывает ли A-запись исправность приложения?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "resolve",
+        "ru": "разрешить имя",
+        "example": "The name resolves to an address."
+      },
+      {
+        "en": "hostname",
+        "ru": "имя хоста",
+        "example": "Keep the hostname in the URL."
+      },
+      {
+        "en": "record",
+        "ru": "запись",
+        "example": "Check the A record."
+      },
+      {
+        "en": "cache",
+        "ru": "кэш",
+        "example": "The resolver may cache the answer."
+      },
+      {
+        "en": "override",
+        "ru": "временная подстановка",
+        "example": "This override is local to curl."
+      },
+      {
+        "en": "lookup",
+        "ru": "поиск записи",
+        "example": "The lookup succeeded."
+      }
+    ],
+    "phrase": "The name resolves, but the connection still fails.",
+    "sources": [
+      "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name",
+      "https://curl.se/docs/manpage.html"
+    ]
+  },
+  {
+    "day": 14,
+    "title": "HTTP: request, response and status",
+    "lead": "An HTTP status is an application-protocol message. It is more useful than the vague “the internet is broken.”",
+    "goal": "Read method, URL, headers, body and status; distinguish a successful connection from a successful operation.",
+    "prerequisite": "Days 1–13: use observations you have already learned. Local networking practice requires Node.js; Docker is not required.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "The parts of an exchange",
+        "body": [
+          "HTTP (Hypertext Transfer Protocol) describes requests and responses. A client sends a method, target path, headers and sometimes a body. A server returns a status, headers and sometimes a body. GET usually retrieves a resource representation; POST sends data for processing. Their meaning follows the API and protocol requirements, not just a command's name.",
+          "In a URL, scheme sets the protocol, host gives the name/address, optional port sets the port, and path gives the path. The query string contains parameters after ?. A fragment after # is usually handled by the client and is not sent to the HTTP server. Do not place real secrets in URLs: they may enter history and logs."
+        ]
+      },
+      {
+        "title": "Reading status codes",
+        "body": [
+          "2xx means success according to the specific operation; 201 means resource creation. 4xx concerns the request or resource access; 401 and 403 are not TCP failures. 5xx reports server or intermediary errors. A code is a starting point: read the body and identify which component returned it.",
+          "404 does not prove the server is absent: a component already produced an HTTP response. 503 does not always mean the entire server is off. Our app deliberately returns 503 from /down while /healthz returns 200. Check the required user function rather than substituting a convenient endpoint."
+        ]
+      },
+      {
+        "title": "Command status and HTTP status",
+        "body": [
+          "Ordinary curl can exit 0 after receiving HTTP 404: data transfer succeeded although the resource was not found. Automation needs an explicit status/body check or a suitable fail mode. Do not replace an HTTP code with $? without understanding the tool's options.",
+          "The training app accepts POST /items with JSON such as {\"name\":\"demo\"} and returns 201. Data exists only in request memory: this demonstrates format, not a database or guaranteed storage. Invalid JSON returns 400, other methods return 405, and the body is limited to 4 KiB. These are deliberate boundaries of the local API model."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Method + URL",
+        "Headers / JSON",
+        "API handler",
+        "Status + response body"
+      ],
+      "labels": [
+        "request",
+        "process",
+        "response"
+      ],
+      "caption": "An application-level HTTP exchange, not TCP/TLS setup. A 201 response from this training API does not mean durable data storage."
+    },
+    "example": "GET /missing returns 404: the HTTP component is reachable, but the path was not found. POST /items with a valid name returns 201. Invalid JSON causes 400; opening a port is not the first step here.",
+    "commands": [
+      {
+        "code": "curl --noproxy '*' -i --max-time 4 \\\n  http://127.0.0.1:8091/missing",
+        "purpose": "Observe HTTP 404 while the server runs. In a second Mac Terminal.",
+        "flags": "-i prints headers; without --fail, curl's exit status and HTTP code differ.",
+        "expect": "HTTP 404 and JSON error=not_found.",
+        "verify": "Read the status and body, then compare with /healthz."
+      },
+      {
+        "code": "curl --noproxy '*' -i --max-time 4 \\\n  -H 'Content-Type: application/json' \\\n  --data '{\"name\":\"demo\"}' \\\n  http://127.0.0.1:8091/items",
+        "purpose": "Send JSON. --data selects POST for this request.",
+        "flags": "-H sets the body format; --data passes training data.",
+        "expect": "HTTP 201 with name=demo and trainingOnly=true.",
+        "verify": "Change the body to invalid JSON and get 400; do not add real user data."
+      }
+    ],
+    "task": "Compare /healthz, /missing, /down and POST /items. Record method/status/body and what each proves. Check: node practice/network/check.mjs SESSION_FILE 14.",
+    "variant": "curl returned exit 0 but HTTP 404. Was the user operation successful? How can you build a check that considers both the HTTP code and the required response?",
+    "solution": "Ordinary curl's exit 0 does not mean HTTP 2xx. Check expected status/body and operation meaning. Checker 14 actually makes requests and verifies 200/404/503/201; it does not check database storage because no database exists here.",
+    "errors": [
+      "Calling 404 a network timeout. Fix: an HTTP response has already arrived.",
+      "Treating 200 from one health endpoint as success for every API. Fix: check the target function."
+    ],
+    "questions": [
+      {
+        "prompt": "GET /missing returned 404. What is proven?",
+        "options": [
+          "An HTTP response was received",
+          "TCP definitely was not established",
+          "DNS is always broken"
+        ],
+        "answer": 0,
+        "why": "404 is a component's application response."
+      },
+      {
+        "prompt": "What does Content-Type describe?",
+        "options": [
+          "The route to the server",
+          "The content's representation type",
+          "A user password"
+        ],
+        "answer": 1,
+        "why": "The header reports the body format."
+      },
+      {
+        "prompt": "Does ordinary curl exit 0 guarantee HTTP 2xx?",
+        "options": [
+          "Yes",
+          "Only in AWS",
+          "No"
+        ],
+        "answer": 2,
+        "why": "Without special options it can successfully transfer an error body."
+      },
+      {
+        "prompt": "POST /items returned 201 in the training lab. Is a durable database proven?",
+        "options": [
+          "No",
+          "Yes",
+          "If the name is demo"
+        ],
+        "answer": 0,
+        "why": "This lab explicitly does not save data in a database."
+      },
+      {
+        "prompt": "/healthz=200, /down=503. What should you check for a /down user?",
+        "options": [
+          "Only /healthz",
+          "The required function and the source of 503",
+          "Only the battery level"
+        ],
+        "answer": 1,
+        "why": "A health endpoint does not cover all operations."
+      }
+    ],
+    "english": {
+      "en": "What does an HTTP 503 tell you?",
+      "ru": "Что сообщает HTTP 503?",
+      "answer": "It tells me that an HTTP component returned a service unavailable response. I would identify whether it came from the application or a proxy, then inspect the related logs and dependencies. I would not treat it as proof of a DNS failure.",
+      "translation": "Это означает, что HTTP-компонент вернул service unavailable. Я бы выяснил, пришёл ли ответ от приложения или proxy, затем проверил связанные журналы и зависимости. Это не доказательство ошибки DNS.",
+      "logic": "The answer identifies a layer, source and further check instead of guessing from one number.",
+      "follow": [
+        [
+          "Can curl exit successfully after a 404?",
+          "Может ли curl завершиться успешно после 404?"
+        ],
+        [
+          "What else would you check besides the status?",
+          "Что проверить кроме статуса?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "request",
+        "ru": "запрос",
+        "example": "Read the request method."
+      },
+      {
+        "en": "response",
+        "ru": "ответ",
+        "example": "Inspect the response body."
+      },
+      {
+        "en": "header",
+        "ru": "заголовок",
+        "example": "This header describes the content."
+      },
+      {
+        "en": "payload",
+        "ru": "передаваемые данные",
+        "example": "The payload is valid JSON."
+      },
+      {
+        "en": "status code",
+        "ru": "код статуса",
+        "example": "The status code is 503."
+      },
+      {
+        "en": "endpoint",
+        "ru": "конечная точка API",
+        "example": "Test the required endpoint."
+      }
+    ],
+    "phrase": "The request reached an HTTP component, because… Continue with an observation, not an assumption about a particular server.",
+    "sources": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "https://curl.se/docs/manpage.html"
+    ]
+  },
+  {
+    "day": 15,
+    "title": "HTTPS and TLS",
+    "lead": "A secure connection checks a different condition from an HTTP handler.",
+    "goal": "Explain TLS, hostname verification and the trust chain; distinguish TLS failure from HTTP 403.",
+    "prerequisite": "Days 1–14: use observations you have already learned. Local networking practice requires Node.js; Docker is not required.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "What TLS adds",
+        "body": [
+          "TLS (Transport Layer Security) protects transport communication through confidentiality, integrity and peer verification under an accepted trust model. HTTPS is HTTP over TLS. A certificate connects a public key with names and other attributes; the client checks trust, validity dates and name matching. A certificate does not make application code error-free.",
+          "SAN (Subject Alternative Name) contains the certificate's allowed names/addresses. Verification needs the hostname from the URL. When many sites share an IP, the name also helps select TLS configuration through SNI (Server Name Indication). Switching to an IP can change both SNI and the verified name, so it is not always an equivalent site test."
+        ]
+      },
+      {
+        "title": "Before or after HTTP",
+        "body": [
+          "If TLS verification fails, an ordinary HTTPS client does not proceed to the application HTTP exchange in that attempt. HTTP 403 after successful TLS is different: the protected channel works, but an HTTP component denied resource access. Disabling certificate verification fixes neither the name nor the trust chain.",
+          "The training Node lab provides HTTP, not HTTPS. This lesson analyzes prepared TLS states. We do not install trusted CAs, change the system trust store or suggest curl -k as a fix. This is a verification boundary, not hidden production TLS readiness."
+        ]
+      },
+      {
+        "title": "Investigation order",
+        "body": [
+          "First identify the name/port the client used and the stage that failed. Check the client's clock, certificate dates, SAN and chain. The server must present a suitable certificate for the required name. If TLS has already been verified, move to HTTP status and application access.",
+          "Fixture A: api.training.test, a certificate for other.training.test, and name mismatch. Fixture B: TLS verified, then HTTP 403. For A, investigate the name/certificate; for B, HTTP access. Neither case calls for random firewall changes or password resets."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "TCP connection",
+        "TLS + name + trust",
+        "HTTP request",
+        "HTTP status"
+      ],
+      "labels": [
+        "protected channel",
+        "after successful TLS",
+        "response"
+      ],
+      "caption": "The HTTPS-over-TCP sequence. TLS is represented by a fixture in this practicum; the local Node service remains HTTP."
+    },
+    "example": "Changing a URL from a name to an IP is insufficient to “check TLS”: the certificate may have been issued for the name. Keep the hostname and control the address separately. A name mismatch requires correcting the name/certificate match, not ignoring verification.",
+    "commands": [
+      {
+        "code": "node practice/network/fixtures.mjs 15",
+        "purpose": "Read two TLS observations. In Mac Terminal from the project root.",
+        "flags": "Fixture only, without a TLS server or certificate import.",
+        "expect": "A: name mismatch. B: TLS verified + HTTP 403.",
+        "verify": "Identify the last successful layer in each case."
+      },
+      {
+        "code": "node practice/network/fixtures.mjs 15 \\\n  --answer certificate,http-access",
+        "purpose": "Check the classification after your own attempt.",
+        "flags": "Answer order corresponds to A and B.",
+        "expect": "PASS or a specific error explanation.",
+        "verify": "Explain why ignoring the certificate is not a fix."
+      }
+    ],
+    "task": "Solve the fixture without changing the trust store. Explain name, SAN, trust and the before/after-HTTP boundary in your notes. Separately list what this experiment does not check: a real TLS server handshake, renewal and a production certificate.",
+    "variant": "The certificate contains the right name but has expired. What should you check? Why does a correct SAN not make an expired certificate valid?",
+    "solution": "Answers: certificate,http-access. Expiry is a separate verification condition: inspect client time, certificate dates and the proper renewal process. SAN, validity and trust are checked separately. This fixture does not replace a real TLS lab.",
+    "errors": [
+      "Trying to fix HTTP 403 by disabling TLS verification. Fix: find the application-level source of denial.",
+      "Treating a correct SAN as the only check. Fix: also check trust, validity dates and name context."
+    ],
+    "questions": [
+      {
+        "prompt": "HTTPS is…",
+        "options": [
+          "HTTP over TLS",
+          "A different IP",
+          "An open port without encryption"
+        ],
+        "answer": 0,
+        "why": "TLS protects the exchange; HTTP defines the application format."
+      },
+      {
+        "prompt": "TLS verified, then HTTP 403. Where should you investigate?",
+        "options": [
+          "Only DNS",
+          "HTTP access/the application",
+          "Always missing TCP"
+        ],
+        "answer": 1,
+        "why": "An application response has already arrived after TLS."
+      },
+      {
+        "prompt": "Name mismatch: which step is correct?",
+        "options": [
+          "Immediately open all ports",
+          "Change the CPU",
+          "Check hostname and SAN/certificate selection"
+        ],
+        "answer": 2,
+        "why": "Network permission does not fix name verification."
+      },
+      {
+        "prompt": "Does this Node lab already verify real HTTPS?",
+        "options": [
+          "No, TLS is a fixture here",
+          "Yes",
+          "If the README is open"
+        ],
+        "answer": 0,
+        "why": "The service is HTTP; practice boundaries are explicit."
+      },
+      {
+        "prompt": "SAN is correct, but the certificate expired. Is SAN enough?",
+        "options": [
+          "Yes",
+          "No, validity dates are also checked",
+          "Yes with 200"
+        ],
+        "answer": 1,
+        "why": "Validity, name and trust are separate conditions."
+      }
+    ],
+    "english": {
+      "en": "How would you distinguish a TLS failure from an application error?",
+      "ru": "Как отличить отказ TLS от ошибки приложения?",
+      "answer": "I would identify the stage where the request failed. A certificate verification error happens before the normal HTTP response. If TLS succeeded and I received a 403, I would investigate HTTP access rather than disable certificate checks.",
+      "translation": "Я бы определил этап отказа. Ошибка проверки сертификата возникает до обычного HTTP-ответа. Если TLS прошёл и я получил 403, исследовал бы HTTP-доступ вместо отключения проверки сертификата.",
+      "logic": "The answer links an observation to its layer and preserves trust verification.",
+      "follow": [
+        [
+          "Why does the hostname matter?",
+          "Почему важно имя хоста?"
+        ],
+        [
+          "What else matters besides SAN?",
+          "Что важно кроме SAN?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "certificate",
+        "ru": "сертификат",
+        "example": "The certificate has the wrong name."
+      },
+      {
+        "en": "trust",
+        "ru": "доверие",
+        "example": "The client checks the trust chain."
+      },
+      {
+        "en": "expired",
+        "ru": "истёкший",
+        "example": "The certificate has expired."
+      },
+      {
+        "en": "encrypted",
+        "ru": "зашифрованный",
+        "example": "The channel is encrypted."
+      },
+      {
+        "en": "integrity",
+        "ru": "целостность",
+        "example": "TLS protects data integrity."
+      },
+      {
+        "en": "verification",
+        "ru": "проверка",
+        "example": "Do not disable verification as a fix."
+      }
+    ],
+    "phrase": "TLS succeeded; the failure is at the HTTP layer.",
+    "sources": [
+      "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security",
+      "https://curl.se/docs/manpage.html"
+    ]
+  },
+  {
+    "day": 16,
+    "title": "Reverse proxy and load balancing",
+    "lead": "A client can receive a response from an intermediary that failed to reach the application.",
+    "goal": "Distinguish reverse proxy, upstream and load balancing; locate a failure between proxy and backend.",
+    "prerequisite": "Days 1–15: use observations you have already learned. Local networking practice requires Node.js; Docker is not required.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "Two separate connections",
+        "body": [
+          "A reverse proxy accepts a client request and contacts an upstream: the next application server. There are at least two sections: client → proxy and proxy → app. Success in the first does not guarantee success in the second. A proxy's 502 confirms that some HTTP component responded, not that the backend processed the request.",
+          "Load balancing distributes requests across several upstreams according to a policy. This differs from one proxy forwarding to one app. Health checks help exclude unsuitable targets, but checking one URL does not prove every application function works."
+        ]
+      },
+      {
+        "title": "What configuration defines",
+        "body": [
+          "In nginx, proxy_pass sets the upstream destination; URL settings and a trailing slash can affect path handling. Check the specific configuration and version. Headers, timeouts and TLS termination are separate choices. nginx does not automatically copy every client identity or know the correct backend.",
+          "The local lab uses a small Node reverse proxy, not nginx. It is a real HTTP intermediary, but does not implement nginx's full features or a load balancer. The initial upstreamPort=0 is deliberately unconfigured. The proxy returns a training 502 without trying to contact an external system."
+        ]
+      },
+      {
+        "title": "Comparing two paths",
+        "body": [
+          "Check the app directly and the proxy separately. If app /healthz=200 but proxy=502, the evidence supports a proxy/upstream hypothesis. It does not yet identify a wrong address, path, timeout or filtering in a real deployment. Our lab fixes the cause in a separate configuration file.",
+          "configure.mjs takes sessionFile from startup output and sets upstream only to its own training app's port. It rejects other addresses and arbitrary ports. After the change, check the proxy path again; a file edit alone does not mean the client function recovered."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Client",
+        "Node reverse proxy",
+        "Training app",
+        "Response to client"
+      ],
+      "labels": [
+        "HTTP to proxy",
+        "separate upstream HTTP",
+        "through proxy"
+      ],
+      "caption": "A simplified request path; the response physically returns through the same connections. There is one upstream, no load balancing and no nginx."
+    },
+    "example": "Direct /healthz returns 200, while the proxy returns 502 upstream_not_configured. After configure, the proxy receives the expected JSON and returns 200. The key evidence is a new request through the proxy, not only a direct app request.",
+    "commands": [
+      {
+        "code": "curl --noproxy '*' -i --max-time 4 \\\n  http://127.0.0.1:8092/healthz",
+        "purpose": "Reproduce proxy failure with a healthy app. From a second Mac Terminal.",
+        "flags": "8092 is the default proxy port; find the actual address in startup output.",
+        "expect": "Before the fix: HTTP 502, error=upstream_not_configured.",
+        "verify": "Compare with the direct app at http://127.0.0.1:8091/healthz."
+      },
+      {
+        "code": "node practice/network/configure.mjs SESSION_FILE\nnode practice/network/check.mjs SESSION_FILE 16",
+        "purpose": "Fix the training destination and check again. Replace SESSION_FILE with the exact startup path.",
+        "flags": "Only the temporary session's config.json changes, using the known port of its own app.",
+        "expect": "Through the proxy: HTTP 200 with training-app. The checker checks both paths.",
+        "verify": "Compare new proxy and app responses; record the limits of verification."
+      }
+    ],
+    "task": "Record direct 200 and proxy 502. Read session/config, fix it with configure.mjs and check a new request through the proxy. Explain the two connection boundaries and why this is not an nginx lab.",
+    "variant": "The proxy got 200 from /healthz, but /private returned 401. Should you change upstreamPort again? Which new observation indicates a different layer?",
+    "solution": "Use configure.mjs SESSION_FILE for the fix. A 401 after successful upstream communication is an application access condition, not necessarily a wrong target. Do not hide an authorization error by changing the route.",
+    "errors": [
+      "Checking only the app and forgetting the proxy. Fix: repeat the client's path.",
+      "Calling the Node proxy nginx. Fix: name the implementation and its limits."
+    ],
+    "questions": [
+      {
+        "prompt": "How many sections are there at minimum in client → proxy → app?",
+        "options": [
+          "Two",
+          "Always one",
+          "Zero"
+        ],
+        "answer": 0,
+        "why": "The proxy contacts the upstream separately from the client."
+      },
+      {
+        "prompt": "Direct app=200, proxy=502. Where is the likely issue?",
+        "options": [
+          "Only the local browser",
+          "The proxy/upstream section",
+          "Always the Linux password"
+        ],
+        "answer": 1,
+        "why": "The comparison separates a working direct path from a failed intermediary path."
+      },
+      {
+        "prompt": "The local implementation is…",
+        "options": [
+          "nginx with full configuration",
+          "AWS ALB",
+          "A limited Node HTTP reverse proxy"
+        ],
+        "answer": 2,
+        "why": "You cannot rename the implementation as a product that is absent."
+      },
+      {
+        "prompt": "Does one upstream already balance between several apps?",
+        "options": [
+          "No",
+          "Yes",
+          "If the port is 8092"
+        ],
+        "answer": 0,
+        "why": "There are no multiple targets across which to distribute requests here."
+      },
+      {
+        "prompt": "/private returned 401 after fixing the proxy. What next?",
+        "options": [
+          "Open all CIDRs",
+          "Check the API's access requirement",
+          "Assign any other port"
+        ],
+        "answer": 1,
+        "why": "An HTTP access denial differs from a connection problem."
+      }
+    ],
+    "english": {
+      "en": "The app works directly, but the proxy returns 502. What would you check?",
+      "ru": "App работает напрямую, но proxy возвращает 502. Что проверишь?",
+      "answer": "I would inspect the proxy upstream address, port, path, and related logs. I would compare the direct request with the proxied request. After a narrow change, I would verify the same client path again.",
+      "translation": "Я бы посмотрел адрес upstream, порт, путь и связанные журналы proxy. Сравнил бы прямой и проксированный запрос. После узкой правки повторно проверил бы тот же клиентский путь.",
+      "logic": "The answer locates and confirms the problem without declaring a single cause from code 502.",
+      "follow": [
+        [
+          "Is proxying the same as load balancing?",
+          "Проксирование и балансировка — одно и то же?"
+        ],
+        [
+          "Which response proves the proxy path works?",
+          "Какой ответ подтверждает работу пути через proxy?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "upstream",
+        "ru": "следующий сервер приложения",
+        "example": "Check the upstream address."
+      },
+      {
+        "en": "proxy",
+        "ru": "посредник",
+        "example": "The proxy returned 502."
+      },
+      {
+        "en": "forward",
+        "ru": "переслать",
+        "example": "The proxy forwards the request."
+      },
+      {
+        "en": "target",
+        "ru": "цель",
+        "example": "The target must be reachable."
+      },
+      {
+        "en": "balance",
+        "ru": "распределять нагрузку",
+        "example": "A balancer distributes requests."
+      },
+      {
+        "en": "compare",
+        "ru": "сравнить",
+        "example": "Compare direct and proxied requests."
+      }
+    ],
+    "phrase": "The direct path works; I would inspect the extra hop.",
+    "sources": [
+      "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+      "https://nodejs.org/api/http.html"
+    ]
+  },
+  {
+    "day": 17,
+    "title": "SSH and network restrictions",
+    "lead": "An SSH error should identify the stage to check, not trigger a habitual “open all ports.”",
+    "goal": "Distinguish name resolution failure, timeout, refused, host identity and user authentication; inspect client configuration without connecting.",
+    "prerequisite": "Days 1–16: use observations you have already learned. Local networking practice requires Node.js; Docker is not required.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "Networking and authentication",
+        "body": [
+          "SSH (Secure Shell) provides secure remote login and command execution. The path starts with a name/address and TCP port, often 22, although configurable. The peers then establish a protected connection, verify host identity and perform user authentication. Each stage has its own failure messages.",
+          "Permission denied (publickey) after protected communication is established points to user authentication: check username, selected key and server rules. It does not automatically justify changing a security group. Connection refused and timeout require checking the path/listener/filtering; a wrong password does not explain them without further evidence."
+        ]
+      },
+      {
+        "title": "Trusting the server is separate",
+        "body": [
+          "A host key helps verify the server's identity. Investigate an unexpected host-key change: a wrong address, recreated server or impersonation risk. Deleting known_hosts without checking removes an important observation. Username and private key concern user identity, which is separate.",
+          "Do not paste private keys into chat, logs or the course application. This practice does not connect to AWS, configure sshd or change firewalls. We classify prepared messages and read client configuration using -G."
+        ]
+      },
+      {
+        "title": "Reading settings safely",
+        "body": [
+          "ssh -G prints the final client configuration and exits without a normal connection. -F /dev/null excludes the user's config from the experiment. This helps explain user/hostname/port, but does not verify server availability or successful login.",
+          "In a real system, network permissions should match the source, destination and specific protocol/port. A security group, host firewall and route handle different parts of the path. AWS NACL stateless behavior needs separate study; this lab does not configure it. The broadest rule does not explain the cause."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Name / address / port",
+        "TCP and SSH handshake",
+        "Check host identity",
+        "User authentication"
+      ],
+      "labels": [
+        "reach server",
+        "trust the host",
+        "allow login"
+      ],
+      "caption": "Diagnostic stages, not the full SSH specification. Practice uses fixtures and client configuration inspection without real remote login."
+    },
+    "example": "Fixture A reports publickey denied after the handshake: investigate user/key/policy. Fixture B reports connect timeout: start with the path and listener. Replacing a key in B provides no evidence of the network cause.",
+    "commands": [
+      {
+        "code": "ssh -F /dev/null -G student@127.0.0.1",
+        "purpose": "Read client configuration without login. In Mac Terminal with OpenSSH installed.",
+        "flags": "-F selects an empty config; -G prints settings and exits.",
+        "expect": "hostname/user/port fields; no normal connection is made.",
+        "verify": "Find user student and port 22. This does not confirm sshd on localhost."
+      },
+      {
+        "code": "node practice/network/fixtures.mjs 17 \\\n  --answer authentication,connection,host-identity",
+        "purpose": "Check three classifications after reading the fixture without --answer.",
+        "flags": "A: publickey denied, B: timeout, C: changed host key.",
+        "expect": "PASS or a mismatch explanation.",
+        "verify": "Name a next observation for each without changing keys or firewalls."
+      }
+    ],
+    "task": "Read fixture 17 without the answer. Classify A/B/C and record what to check next. Then inspect ssh -G. No private keys, real remote hosts or broader access are required.",
+    "variant": "The server name now points to a different IP, and the host key also changed. Why confirm the host first instead of immediately deleting known_hosts?",
+    "solution": "authentication,connection,host-identity. When a key changes, establish the expected host identity through a trusted method. Do not turn an identity-check failure into a “fix” by disabling the check.",
+    "errors": [
+      "Trying to fix publickey denied by opening every port. Fix: identify the authentication stage.",
+      "Ignoring a changed host key. Fix: confirm the host and the reason for the change."
+    ],
+    "questions": [
+      {
+        "prompt": "Permission denied (publickey) after the handshake concerns…",
+        "options": [
+          "User authentication",
+          "JSON format",
+          "Necessarily exhausted inodes"
+        ],
+        "answer": 0,
+        "why": "Networking and the handshake have already passed their relevant stages."
+      },
+      {
+        "prompt": "Does connect timeout prove a wrong key?",
+        "options": [
+          "Yes",
+          "No",
+          "Only for root"
+        ],
+        "answer": 1,
+        "why": "The key may not yet be involved in the exchange."
+      },
+      {
+        "prompt": "What is a host key for?",
+        "options": [
+          "Storing APP_MODE",
+          "Counting CPU usage",
+          "Verifying server identity"
+        ],
+        "answer": 2,
+        "why": "Host identity differs from user identity."
+      },
+      {
+        "prompt": "Does ssh -G in this exercise prove successful login?",
+        "options": [
+          "No",
+          "Yes",
+          "If the output is long"
+        ],
+        "answer": 0,
+        "why": "It reads configuration; it is not a remote login."
+      },
+      {
+        "prompt": "The server key changed unexpectedly. What should you do?",
+        "options": [
+          "Immediately disable checks",
+          "Verify expected identity and the reason",
+          "Give everyone the private key"
+        ],
+        "answer": 1,
+        "why": "Trusted evidence must explain the change."
+      }
+    ],
+    "english": {
+      "en": "SSH reports permission denied with publickey. What would you check?",
+      "ru": "SSH сообщает permission denied с publickey. Что проверишь?",
+      "answer": "I would check the username, the selected key, and the server authentication policy. I would keep this separate from a connection timeout. I would not expose a private key or disable host verification as a shortcut.",
+      "translation": "Я бы проверил имя пользователя, выбранный ключ и политику аутентификации сервера. Отделил бы это от timeout соединения. Не раскрывал бы private key и не отключал проверку сервера ради обходного пути.",
+      "logic": "The answer identifies the relevant stage and safe observations without inventing a production login.",
+      "follow": [
+        [
+          "How is host identity different from user authentication?",
+          "Чем identity сервера отличается от аутентификации пользователя?"
+        ],
+        [
+          "What does ssh -G verify?",
+          "Что проверяет ssh -G?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "authenticate",
+        "ru": "подтвердить личность",
+        "example": "The user must authenticate."
+      },
+      {
+        "en": "private key",
+        "ru": "приватный ключ",
+        "example": "Keep the private key private."
+      },
+      {
+        "en": "host key",
+        "ru": "ключ сервера",
+        "example": "Verify the host key change."
+      },
+      {
+        "en": "refused",
+        "ru": "отклонено",
+        "example": "The connection was refused."
+      },
+      {
+        "en": "source",
+        "ru": "источник",
+        "example": "Limit access to the required source."
+      },
+      {
+        "en": "filtering",
+        "ru": "фильтрация",
+        "example": "Check filtering separately from routing."
+      }
+    ],
+    "phrase": "That error points to authentication, not yet to a network rule change.",
+    "sources": [
+      "https://man.openbsd.org/ssh"
+    ]
+  },
+  {
+    "day": 18,
+    "title": "Request-path practicum",
+    "lead": "Investigate one complete path and confirm the fix with a new client request.",
+    "goal": "Separate DNS, connection, proxy and API-access failures; recover the training path and explain the evidence.",
+    "prerequisite": "Days 1–17: use observations you have already learned. Local networking practice requires Node.js; Docker is not required.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "Independent task context",
+        "body": [
+          "The local training app works, but the client uses a proxy. Use a fresh session: the proxy's upstream is still unconfigured. First record the initial direct and intermediary responses. Do not run configure before the initial attempt if you want to observe the failure.",
+          "After fixing it, /healthz through the proxy should return 200. However, /private without the training header returns 401. This is the next application check, not evidence that TCP broke again. It requires x-training-key: practice: a public training string, not a real secret or production authorization."
+        ]
+      },
+      {
+        "title": "Evidence sequence",
+        "body": [
+          "Problem: the required client request does not produce the expected result. Task: restore /healthz through the proxy and request /private with the specified training condition. Actions: compare paths, locate the proxy/upstream issue, fix the target, investigate 401 and pass the required header. Verification: make a new request to the same proxy URL and check expected status/body.",
+          "If you checked only the app directly, the user path is unverified. If you saw 200 without the body, it could be the wrong service. A successful response copied from old notes does not prove freshness. Checker 18 sends new requests to the live local session, but still does not test public DNS, TLS, SSH or AWS."
+        ]
+      },
+      {
+        "title": "An interview explanation",
+        "body": [
+          "First state the symptom in one sentence. Then give two observations that narrowed the search: direct=200 and proxy=502. Explain the narrow fix and name the new response. Next explain why 401 needed a different action. Do not turn a training story into an invented production incident.",
+          "For “what if DNS does not answer?”, return to the earlier layer instead of repeating the upstream fix. For “what if TLS reports name mismatch?”, explain the certificate boundary before ordinary HTTP. A good engineer changes hypotheses with new data and honestly names untested sections."
+        ]
+      },
+      {
+        "title": "Checkpoint result",
+        "body": [
+          "Save the client address, endpoint, initial status, change and new response in your notes. Review your free English answer for clarity, failure layer, causal connection and verification. Getting 200 in this lab is not load readiness or three years of experience.",
+          "Days 1–18 form completed Linux and networking foundation blocks. The next program topics are Git, Bash, Python, applications and data, followed by cloud. They remain a plan at this point; completing a block must not automatically award a Middle level."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Client endpoint",
+        "Proxy / upstream",
+        "API access",
+        "New expected response"
+      ],
+      "labels": [
+        "compare with direct",
+        "fix communication",
+        "check function"
+      ],
+      "caption": "The investigation order for the local case. Public DNS/TLS and real identity are absent; the training header is not a complete authentication system."
+    },
+    "example": "After configure, /healthz through the proxy=200; /private=401 without the header and 200 with x-training-key: practice. At every point, a new observation supports the action. This proxy is Node, not nginx or AWS ALB.",
+    "commands": [
+      {
+        "code": "node practice/network/configure.mjs SESSION_FILE\nnode practice/network/check.mjs SESSION_FILE 18",
+        "purpose": "Restore the training target and perform fresh checks. In a second Terminal; record the initial 502 first.",
+        "flags": "SESSION_FILE is the exact startup path. The checker tests private without/with the training header.",
+        "expect": "PASS for health 200, 401 without the header and 200 with the header through the proxy.",
+        "verify": "Compare the training-app body and /private responses. Keep this evidence separate from TLS/DNS fixtures."
+      },
+      {
+        "code": "curl --noproxy '*' -i --max-time 4 \\\n  -H 'x-training-key: practice' \\\n  http://127.0.0.1:8092/private",
+        "purpose": "Repeat the user's proxy path with the training API condition.",
+        "flags": "practice is a public exercise string, not a password or credential.",
+        "expect": "HTTP 200 with trainingOnly=true and resource=private-demo.",
+        "verify": "Without the header, expect 401; save both observations and explain the difference."
+      }
+    ],
+    "task": "Complete a fresh session from 502 to health 200 and from 401 to private 200. Do not disable checks or open ports on external interfaces. Save the five-part account and answer the main question with two follow-ups.",
+    "variant": "The proxy returns 200, but JSON contains a different service. Why is checking only 200 insufficient? How can you establish where the response actually came from?",
+    "solution": "You need expected status/body for the specific endpoint and a fresh request through the client path. A 200 from another service does not confirm the target function. configure is restricted to its own session; the checker compares responses, not production load.",
+    "errors": [
+      "Declaring every network ready from one local 200. Fix: state the boundaries.",
+      "Fixing 401 as a TCP failure. Fix: identify the application requirement."
+    ],
+    "questions": [
+      {
+        "prompt": "Direct app=200, proxy=502. Which section should you investigate first?",
+        "options": [
+          "Proxy/upstream",
+          "The answer's grammar",
+          "A random DNS reset"
+        ],
+        "answer": 0,
+        "why": "The comparison isolates the additional hop."
+      },
+      {
+        "prompt": "After the fix, private=401. What now?",
+        "options": [
+          "Immediately change the route again",
+          "Check the API access requirement",
+          "Kill any PID"
+        ],
+        "answer": 1,
+        "why": "The HTTP response reveals a new application condition."
+      },
+      {
+        "prompt": "Why check the expected body together with 200?",
+        "options": [
+          "To increase RAM load",
+          "For the UI color",
+          "To confirm the required service/result"
+        ],
+        "answer": 2,
+        "why": "Another service can also return 200."
+      },
+      {
+        "prompt": "Does checker 18 make fresh local HTTP requests?",
+        "options": [
+          "Yes",
+          "No, it only reads a checkbox",
+          "It configures AWS"
+        ],
+        "answer": 0,
+        "why": "It queries the live loopback session; other technology boundaries remain."
+      },
+      {
+        "prompt": "Does the local lab prove production-ready TLS?",
+        "options": [
+          "Yes",
+          "No: TLS is not separately deployed here",
+          "If the proxy works"
+        ],
+        "answer": 1,
+        "why": "A verified local HTTP path does not replace TLS and external operations."
+      }
+    ],
+    "english": {
+      "en": "Walk me through how you restored a request path in your training lab.",
+      "ru": "Расскажи по шагам, как восстановил путь запроса в учебном lab.",
+      "answer": "In my local lab, the app responded directly, but the proxy returned 502. I corrected the proxy target and verified the same client path again. Then I handled the API access requirement separately and checked the expected response body. I have not tested public DNS, TLS, or production traffic in this lab.",
+      "translation": "В локальном lab app отвечал напрямую, а proxy возвращал 502. Я исправил target и повторно проверил тот же клиентский путь. Затем отдельно выполнил условие доступа API и проверил ожидаемое тело ответа. Публичные DNS, TLS и production-трафик в этом lab я не проверял.",
+      "logic": "Use past tense after actual completion. The answer explains two different causes and the limits of experience.",
+      "follow": [
+        [
+          "What would change if name resolution failed?",
+          "Что изменится, если имя не разрешается?"
+        ],
+        [
+          "How do you know the 200 came from the expected app?",
+          "Как понять, что 200 пришёл от ожидаемого приложения?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "isolate",
+        "ru": "локализовать",
+        "example": "I isolated the failing hop."
+      },
+      {
+        "en": "upstream failure",
+        "ru": "отказ upstream",
+        "example": "The proxy reported an upstream failure."
+      },
+      {
+        "en": "expected",
+        "ru": "ожидаемый",
+        "example": "Check the expected response body."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "I collected evidence before changing the target."
+      },
+      {
+        "en": "restore",
+        "ru": "восстановить",
+        "example": "I restored the local request path."
+      },
+      {
+        "en": "scope",
+        "ru": "границы; область",
+        "example": "I explained the scope of the test."
+      }
+    ],
+    "phrase": "I verified the same path after the change. Specify the exact endpoint and response checked.",
+    "sources": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+    ]
+  }
+]

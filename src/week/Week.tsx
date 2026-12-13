@@ -1,6 +1,10 @@
+import { ErrorExplanation } from '../learning/ErrorExplanation';
+import { useLearningText } from '../learning/screen-locale';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from '../i18n';
-import lessons from '../curriculum/lesson-index.json';
+import lessonsRU from '../curriculum/lesson-index.json';
+import lessonsEN from '../curriculum/lesson-index.en.json';
+import { getFigures } from '../learning/content-locale';
 type CourseLesson = (typeof import('./content.json'))[number];
 const chapterLoaders = import.meta.glob<CourseLesson[]>('./chapters/*.json', { import: 'default' });
 const englishLoaders = import.meta.glob<CourseLesson[]>('./chapters-en/*.json', {
@@ -19,9 +23,10 @@ import { LessonPhoto } from '../learning/LessonPhoto';
 import blueprint from '../../docs/curriculum/90-day-blueprint.json';
 import scenarios from '../curriculum/scenarios.json';
 import { CaseLab } from '../curriculum/CaseLab';
+import { IndependentPractice } from '../curriculum/IndependentPractice';
 import { checkScenario } from '../curriculum/case-core';
 import type { Scenario } from '../curriculum/case-core';
-import figures from '../figures.json';
+
 const stageGuide: Record<WeekSection, { action: string; result: string }> = {
   read: {
     action: 'Прочитай объяснение и разберись в схеме.',
@@ -81,7 +86,10 @@ export function Week({
   entry?: CourseEntry;
   onOpenReview?: (day: number, words: string[]) => void;
 }) {
+  const tr = useLearningText();
   const { locale, t } = useLocale();
+  const lessons = locale === 'en' ? lessonsEN : lessonsRU;
+  const figures = getFigures(locale);
   const displaySteps = steps.map((step) => ({ ...step, title: t(`course.${step.id}`) }));
   const [initial] = useState(loadWeek);
   const [state, setState] = useState(() =>
@@ -142,7 +150,7 @@ export function Week({
           setLoadError(
             locale === 'en'
               ? 'Could not open this chapter. Check the local server and try again.'
-              : 'Не удалось открыть раздел. Проверь локальный сервер и повтори.',
+              : tr('Не удалось открыть раздел. Проверь локальный сервер и повтори.'),
           );
       });
     return () => {
@@ -159,7 +167,7 @@ export function Week({
       setSaved(true);
     } catch {
       setSaved(false);
-      setNotice('Не удалось сохранить. Скачай результат курса.');
+      setNotice(tr('Не удалось сохранить. Скачай результат курса.'));
     }
   }, [state]);
   useEffect(() => {
@@ -193,16 +201,18 @@ export function Week({
     });
     setNotice(
       all
-        ? 'Все пять ответов верны. Практику и объяснение оцениваем отдельно.'
-        : 'Есть ошибки: прочитай разбор, исправь ответы и проверь снова. Тема добавлена к повторению сегодня.',
+        ? tr('Все пять ответов верны. Практику и объяснение оцениваем отдельно.')
+        : tr(
+            'Есть ошибки: прочитай разбор, исправь ответы и проверь снова. Тема добавлена к повторению сегодня.',
+          ),
     );
   }
   async function importResult(file: File) {
     try {
-      if (file.size > 5000000) throw new Error('Файл больше 5 МБ.');
+      if (file.size > 5000000) throw new Error(tr('Файл больше 5 МБ.'));
       setPending(parseWeek(await file.text()));
     } catch (e) {
-      setNotice(`Импорт отменён: ${(e as Error).message}`);
+      setNotice(tr('Импорт отменён: {0}', (e as Error).message));
     }
   }
   function restore() {
@@ -212,20 +222,20 @@ export function Week({
       setPrevious(state);
       setState(pending);
       setPending(null);
-      setNotice('Результат курса восстановлен. Доступна отмена.');
+      setNotice(tr('Результат курса восстановлен. Доступна отмена.'));
     } catch {
-      setNotice('Браузер не позволил сохранить прежнюю попытку. Замена отменена.');
+      setNotice(tr('Браузер не позволил сохранить прежнюю попытку. Замена отменена.'));
       setPending(null);
     }
   }
   if (!lesson)
     return (
       <div className="week-course">
-        <p role="status">{loadError || 'Открываем раздел курса…'}</p>
+        <p role="status">{loadError || tr('Открываем раздел курса…')}</p>
         {loadError && (
-          <button onClick={() => setRetryLoad((x) => x + 1)}>Повторить загрузку</button>
+          <button onClick={() => setRetryLoad((x) => x + 1)}>{tr('Повторить загрузку')}</button>
         )}
-        <button onClick={onBack}>На главную</button>
+        <button onClick={onBack}>{tr('На главную')}</button>
       </div>
     );
   const scenario = scenarios.find((x) => x.day === state.day) as Scenario | undefined;
@@ -260,37 +270,38 @@ export function Week({
   ).length;
   return (
     <div className="week-course">
-      <h1 className="atlas-sr-only">DevOps: полный учебный маршрут из 90 занятий</h1>
+      <h1 className="atlas-sr-only">{tr('DevOps: полный учебный маршрут из 90 занятий')}</h1>
       <div className="week-toolbar">
         <button className="atlas-inline-link" onClick={onBack}>
-          ← На главную
+          {tr('← На главную')}
         </button>
-        <span>{saved ? 'Сохранено в этом браузере' : 'Сохранение недоступно'}</span>
+        <span>{saved ? tr('Сохранено в этом браузере') : tr('Сохранение недоступно')}</span>
       </div>
       <header className="week-heading">
-        <span className="atlas-eyebrow">DEVOPS PRACTICE / УЧЕБНЫЙ МАРШРУТ</span>
-        <h2>Практика понимания.</h2>
-        <p>90 занятий: объяснение, практика и английский. Проходи в своём темпе.</p>
+        <span className="atlas-eyebrow">{tr('DEVOPS PRACTICE / УЧЕБНЫЙ МАРШРУТ')}</span>
+        <h2>{tr('Практика понимания.')}</h2>
+        <p>{tr('90 занятий: объяснение, практика и английский. Проходи в своём темпе.')}</p>
       </header>
       <div className="week-overview">
         <strong>
           {completed} / {lessons.length}
         </strong>
         <span>
-          Маршрутов пройдено: тест + заявленная практика + свой английский ответ.
+          {tr('Маршрутов пройдено: тест + заявленная практика + свой английский ответ.')}
           <br />
-          Это учебный прогресс, а не независимая оценка навыка.
+          {tr('Это учебный прогресс, а не независимая оценка навыка.')}
         </span>
         <button onClick={() => go(due[0]?.day ?? state.day, 'review')}>
-          Повторить сейчас · {due.length}
+          {tr('Повторить сейчас ·') + ' '}
+          {due.length}
         </button>
       </div>
       <details className="editorial-course-index">
-        <summary>Содержание курса · выбрать занятие</summary>
+        <summary>{tr('Содержание курса · выбрать занятие')}</summary>
         <label className="week-block-select">
-          Раздел курса
+          {tr('Раздел курса')}
           <select
-            aria-label="Раздел курса"
+            aria-label={tr('Раздел курса')}
             value={
               blueprint.phases.find((p) => p.startDay <= state.day && p.endDay >= state.day)?.id
             }
@@ -301,12 +312,14 @@ export function Week({
           >
             {blueprint.phases.map((p, i) => (
               <option key={p.id} value={p.id}>
-                {String(i + 1).padStart(2, '0')} · {p.title} · дни {p.startDay}–{p.endDay}
+                {String(i + 1).padStart(2, '0')} · {tr(p.title)}
+                {' ' + tr('· дни') + ' '}
+                {p.startDay}–{p.endDay}
               </option>
             ))}
           </select>
         </label>
-        <nav className="week-days" aria-label="Занятия текущего блока">
+        <nav className="week-days" aria-label={tr('Занятия текущего блока')}>
           {lessons
             .filter((l) => {
               const phase = blueprint.phases.find(
@@ -320,12 +333,15 @@ export function Week({
                 aria-current={state.day === l.day ? 'page' : undefined}
                 onClick={() => go(l.day)}
               >
-                <span>ДЕНЬ {String(l.day).padStart(2, '0')}</span>
+                <span>
+                  {tr('ДЕНЬ') + ' '}
+                  {String(l.day).padStart(2, '0')}
+                </span>
                 <strong>{l.title}</strong>
                 <small>
                   {passed(state.days[l.day - 1], l.answers)
-                    ? 'Тест пройден'
-                    : 'Начать / продолжить'}
+                    ? tr('Тест пройден')
+                    : tr('Начать / продолжить')}
                 </small>
               </button>
             ))}
@@ -333,19 +349,19 @@ export function Week({
       </details>
       {notice && (
         <div role="status" className="atlas-notice">
-          <span>{notice}</span>
+          <span>{tr(notice)}</span>
           {previous && (
             <button
               onClick={() => {
                 setState(previous);
                 setPrevious(null);
-                setNotice('Прежний результат возвращён.');
+                setNotice(tr('Прежний результат возвращён.'));
               }}
             >
-              Отменить импорт
+              {tr('Отменить импорт')}
             </button>
           )}
-          <button aria-label="Закрыть уведомление курса" onClick={() => setNotice('')}>
+          <button aria-label={tr('Закрыть уведомление курса')} onClick={() => setNotice('')}>
             ×
           </button>
         </div>
@@ -357,14 +373,14 @@ export function Week({
           )}
         </p>
         <span className="atlas-eyebrow">
-          {locale === 'en' ? 'DAY' : 'ДЕНЬ'} {state.day} · {lesson.minutes}
+          {locale === 'en' ? 'DAY' : tr('ДЕНЬ')} {state.day} · {lesson.minutes}
         </span>
         <h2 ref={title} tabIndex={-1}>
           {lesson.title}
         </h2>
         <p>{lesson.lead}</p>
       </div>
-      <nav className="week-tabs" aria-label="Этапы занятия">
+      <nav className="week-tabs" aria-label={tr('Этапы занятия')}>
         {displaySteps.map((s, i) => (
           <button
             key={s.id}
@@ -377,19 +393,21 @@ export function Week({
         ))}
       </nav>
       <div className="lesson-workspace">
-        <article className="week-reading" lang="ru" key={`${state.day}-${state.section}`}>
+        <article className="week-reading" lang={locale} key={`${state.day}-${state.section}`}>
           {state.section === 'read' && (
             <>
               <div className="week-objective">
-                <strong>После занятия ты сможешь</strong>
+                <strong>{tr('После занятия ты сможешь')}</strong>
                 <p lang={lessonLocale}>{lesson.goal}</p>
                 <small>
-                  Перед началом: <span lang={lessonLocale}>{lesson.prerequisite}</span>
+                  {tr('Перед началом:') + ' '}
+                  <span lang={lessonLocale}>{lesson.prerequisite}</span>
                 </small>
               </div>
               <p className="week-pacing">
-                Три подхода по 20–30 минут: объяснение → практика → проверка и английский. Не спеши
-                к следующему дню, если не можешь объяснить текущий.
+                {tr(
+                  'Три подхода по 20–30 минут: объяснение → практика → проверка и английский. Не спеши к следующему дню, если не можешь объяснить текущий.',
+                )}
               </p>
               {lesson.sections.map((s) => (
                 <section key={s.title} lang={lessonLocale}>
@@ -405,24 +423,34 @@ export function Week({
               </div>
               {figure && (
                 <figure className="week-technical-figure">
-                  <img src={`/illustrations/${figure.key}.svg`} alt={figure.title} />
+                  <img
+                    src={`/${locale === 'en' ? 'illustrations-en' : 'illustrations'}/${figure.key}.svg`}
+                    alt={figure.title}
+                  />
                   <figcaption>
                     <strong>
-                      Схема {state.day}.1 · {figure.title}
+                      {tr('Схема') + ' '}
+                      {state.day}.1 · {figure.title}
                     </strong>
                     <p>{figure.shown}</p>
-                    <p>Как читать: {figure.how}</p>
-                    <p>Ошибка, которой избегаем: {figure.error}</p>
+                    <p>
+                      {tr('Как читать:') + ' '}
+                      {figure.how}
+                    </p>
+                    <p>
+                      {tr('Ошибка, которой избегаем:') + ' '}
+                      {figure.error}
+                    </p>
                   </figcaption>
                 </figure>
               )}
               <Mechanism key={state.day} day={state.day} />
               <section className="week-worked">
-                <span className="atlas-eyebrow">РАЗБЕРЁМ ПРИМЕР</span>
+                <span className="atlas-eyebrow">{tr('РАЗБЕРЁМ ПРИМЕР')}</span>
                 <p lang={lessonLocale}>{lesson.example}</p>
               </section>
               <section>
-                <h3>Типичные ошибки</h3>
+                <h3>{tr('Типичные ошибки')}</h3>
                 <ul>
                   {lesson.errors.map((e) => (
                     <li lang={lessonLocale} key={e}>
@@ -431,39 +459,40 @@ export function Week({
                   ))}
                 </ul>
               </section>
-              <Action onClick={() => go(state.day, 'practice')}>Перейти к практике</Action>
+              <Action onClick={() => go(state.day, 'practice')}>{tr('Перейти к практике')}</Action>
             </>
           )}
           {state.section === 'practice' && (
             <>
-              <h3>Настоящие команды — в своей среде</h3>
+              {state.day >= 19 && <IndependentPractice day={state.day} />}
+              <h3>{tr('Настоящие команды — в своей среде')}</h3>
               {state.day >= 19 ? (
                 <>
                   <p>
-                    Это проверяемая конфигурационная задача в браузере или Terminal. Она не
-                    выполняет команды из JSON и не создаёт облачные ресурсы. Для самостоятельных
-                    Git/Bash/Python/SQL упражнений дополнительно используй practice/automation;
-                    реальные локальные проверки и модели отмечены отдельно.
+                    {tr(
+                      'Это проверяемая конфигурационная задача в браузере или Terminal. Она не выполняет команды из JSON и не создаёт облачные ресурсы. Для самостоятельных Git/Bash/Python/SQL упражнений дополнительно используй practice/automation; реальные локальные проверки и модели отмечены отдельно.',
+                    )}
                   </p>
                   <details>
-                    <summary>Команды для самостоятельной локальной практики</summary>
+                    <summary>{tr('Команды для самостоятельной локальной практики')}</summary>
                     <p>
-                      Terminal, корень проекта devops-quest. Python 3 и Git требуются для
-                      упражнений; команды не запускают AWS. Не вставляй слово WORKSPACE буквально —
-                      замени напечатанным путём в кавычках.
+                      {tr(
+                        'Terminal, корень проекта devops-quest. Python 3 и Git требуются для упражнений; команды не запускают AWS. Не вставляй слово WORKSPACE буквально — замени напечатанным путём в кавычках.',
+                      )}
                     </p>
                     {state.day <= 34 ? (
                       <>
                         <Code code="python3 practice/automation/lab.py prepare" />
                         <p>
-                          Открой report.py в созданной папке, исправь обработку списка сервисов.
-                          Проверяй:
+                          {tr(
+                            'Открой report.py в созданной папке, исправь обработку списка сервисов. Проверяй:',
+                          )}
                         </p>
                         <Code code={'python3 practice/automation/lab.py check "WORKSPACE"'} />
                         <p>
-                          Инструкция и отдельные задания Git/Bash/SQL:
-                          practice/automation/README_RU.md. verify проверяет эталон и инструменты, а
-                          не твоё умение.
+                          {tr(
+                            'Инструкция и отдельные задания Git/Bash/SQL: practice/automation/README_RU.md. verify проверяет эталон и инструменты, а не твоё умение.',
+                          )}
                         </p>
                       </>
                     ) : (
@@ -473,21 +502,24 @@ export function Week({
                           code={`node practice/cases/cli.mjs check ${state.day} "INPUT_FILE"`}
                         />
                         <p>
-                          Проверяется модель из JSON. Права, сеть и поведение настоящего provider
-                          или cluster проверяются отдельно.
+                          {tr(
+                            'Проверяется модель из JSON. Права, сеть и поведение настоящего provider или cluster проверяются отдельно.',
+                          )}
                         </p>
                       </>
                     )}
                     {state.day === 90 && (
                       <>
                         <p>
-                          Итоговый реальный HTTP/SQLite-проект: запуск → регрессия release →
-                          rollback → восстановление данных.
+                          {tr(
+                            'Итоговый реальный HTTP/SQLite-проект: запуск → регрессия release → rollback → восстановление данных.',
+                          )}
                         </p>
                         <Code code="python3 practice/capstone/app.py serve" />
                         <p>
-                          Вторая вкладка Terminal: команды из practice/capstone/README_RU.md с
-                          SESSION из вывода сервера. Учебный сервер доступен только на loopback.
+                          {tr(
+                            'Вторая вкладка Terminal: команды из practice/capstone/README_RU.md с SESSION из вывода сервера. Учебный сервер доступен только на loopback.',
+                          )}
                         </p>
                       </>
                     )}
@@ -514,87 +546,89 @@ export function Week({
               ) : state.day <= 10 ? (
                 <>
                   <p>
-                    Веб-страница не исполняет эти команды и не получает доступ к Terminal.
-                    Приложенный комплект practice/week-one запускается отдельно в Docker. Все
-                    задания выполняются из /work внутри контейнера. На Mac не вводи пути /opt/quest
-                    и /work в обычном Terminal.
+                    {tr(
+                      'Веб-страница не исполняет эти команды и не получает доступ к Terminal. Приложенный комплект practice/week-one запускается отдельно в Docker. Все задания выполняются из /work внутри контейнера. На Mac не вводи пути /opt/quest и /work в обычном Terminal.',
+                    )}
                   </p>
                   <details>
-                    <summary>Подготовить лабораторию на Mac</summary>
+                    <summary>{tr('Подготовить лабораторию на Mac')}</summary>
                     <p>
-                      Открой Docker Desktop. В Terminal перейди в корень проекта devops-quest.
-                      Первый запуск собирает образ; нужен доступ к официальному registry и
-                      apt-репозиторию Ubuntu. Затем:
+                      {tr(
+                        'Открой Docker Desktop. В Terminal перейди в корень проекта devops-quest. Первый запуск собирает образ; нужен доступ к официальному registry и apt-репозиторию Ubuntu. Затем:',
+                      )}
                     </p>
                     <Code code={'bash practice/week-one/run.sh'} />
-                    <p>Откроется Bash внутри изолированной Linux-среды. Для проверки дня:</p>
+                    <p>
+                      {tr('Откроется Bash внутри изолированной Linux-среды. Для проверки дня:')}
+                    </p>
                     <Code code={`cd /work\nbash /opt/quest/check.sh ${state.day}`} />
                     <p>
-                      Проверяются файлы и отдельные результаты, а не весь ход работы. Выход exit
-                      удаляет временную среду; перед ним скопируй наблюдения в заметку. Полная
-                      инструкция — practice/week-one/README_RU.md. Для дня 7 systemd не запускается.
+                      {tr(
+                        'Проверяются файлы и отдельные результаты, а не весь ход работы. Выход exit удаляет временную среду; перед ним скопируй наблюдения в заметку. Полная инструкция — practice/week-one/README_RU.md. Для дня 7 systemd не запускается.',
+                      )}
                     </p>
                   </details>
                 </>
               ) : (
                 <>
                   <p>
-                    Команды ниже выполняются в Terminal Mac из корня проекта, отдельно от браузера.
-                    Для сетевого lab нужны установленный Node.js и curl. Docker, AWS, sudo,
-                    публичные порты и реальные ключи не требуются.
+                    {tr(
+                      'Команды ниже выполняются в Terminal Mac из корня проекта, отдельно от браузера. Для сетевого lab нужны установленный Node.js и curl. Docker, AWS, sudo, публичные порты и реальные ключи не требуются.',
+                    )}
                   </p>
                   <details>
-                    <summary>Подготовить сетевую практику на Mac</summary>
-                    <p>В первом окне Terminal запусти:</p>
+                    <summary>{tr('Подготовить сетевую практику на Mac')}</summary>
+                    <p>{tr('В первом окне Terminal запусти:')}</p>
                     <Code code="node practice/network/lab.mjs" />
                     <p>
-                      Оставь окно открытым. Во втором выполняй запросы. По умолчанию app слушает
-                      127.0.0.1:8091, proxy — 127.0.0.1:8092. Если порты заняты, не останавливай
-                      чужие процессы: выбери динамические порты по README.
+                      {tr(
+                        'Оставь окно открытым. Во втором выполняй запросы. По умолчанию app слушает 127.0.0.1:8091, proxy — 127.0.0.1:8092. Если порты заняты, не останавливай чужие процессы: выбери динамические порты по README.',
+                      )}
                     </p>
                     <p>
-                      SESSION_FILE в примерах замени точным путём sessionFile из startup. Если путь
-                      содержит пробелы, заключи его в кавычки. Фактические порты тоже смотри там.
-                      Остановить свои серверы: Control+C в первом окне. Дни 12, 13, 15, 17
-                      используют fixtures; реальные DNS/TLS/SSH-инфраструктура и nginx этим lab не
-                      развёртываются. Для дня 18 запусти свежую сессию, чтобы увидеть исходный 502.
+                      {tr(
+                        'SESSION_FILE в примерах замени точным путём sessionFile из startup. Если путь содержит пробелы, заключи его в кавычки. Фактические порты тоже смотри там. Остановить свои серверы: Control+C в первом окне. Дни 12, 13, 15, 17 используют fixtures; реальные DNS/TLS/SSH-инфраструктура и nginx этим lab не развёртываются. Для дня 18 запусти свежую сессию, чтобы увидеть исходный 502.',
+                      )}
                     </p>
                   </details>
                 </>
               )}
               {lesson.commands.map((c, i) => (
                 <section className="week-command" key={c.code} lang={lessonLocale}>
-                  <span className="atlas-eyebrow" lang="ru">
-                    КОМАНДА {state.day}.{i + 1}
+                  <span className="atlas-eyebrow" lang={locale}>
+                    {tr('КОМАНДА') + ' '}
+                    {state.day}.{i + 1}
                   </span>
                   <h3>{c.purpose}</h3>
                   <Code code={c.code} />
                   <p>
-                    <strong lang="ru">Как читать:</strong> {c.flags}
+                    <strong lang={locale}>{tr('Как читать:')}</strong> {c.flags}
                   </p>
                   <p>
-                    <strong lang="ru">Ожидаем:</strong> {c.expect}
+                    <strong lang={locale}>{tr('Ожидаем:')}</strong> {c.expect}
                   </p>
                   <p>
-                    <strong lang="ru">Проверяем:</strong> {c.verify}
+                    <strong lang={locale}>{tr('Проверяем:')}</strong> {c.verify}
                   </p>
                 </section>
               ))}
               <section className="week-assignment">
-                <h3>Твоя задача</h3>
+                <h3>{tr('Твоя задача')}</h3>
                 <p lang={lessonLocale}>{lesson.task}</p>
-                <h4>Новое условие — попробуй самостоятельно</h4>
+                <h4>{tr('Новое условие — попробуй самостоятельно')}</h4>
                 <p lang={lessonLocale}>{lesson.variant}</p>
               </section>
               <label className="week-field">
-                Наблюдения и вывод (минимум 40 символов)
+                {tr('Наблюдения и вывод (минимум 40 символов)')}
                 <textarea
                   maxLength={6000}
                   value={work.notes}
                   onChange={(e) =>
                     update((d) => ({ ...d, notes: e.target.value, practice: false }))
                   }
-                  placeholder="Среда → команда → наблюдение → что это доказывает → ограничение"
+                  placeholder={tr(
+                    'Среда → команда → наблюдение → что это доказывает → ограничение',
+                  )}
                 />
               </label>
               <button
@@ -603,36 +637,39 @@ export function Week({
                 onClick={() => update((d) => ({ ...d, practice: true }))}
               >
                 {work.practice
-                  ? 'Выполнение отмечено тобой ✓'
-                  : 'Сохранить своё выполнение практики'}
+                  ? tr('Выполнение отмечено тобой ✓')
+                  : tr('Сохранить своё выполнение практики')}
               </button>
               <p className="atlas-caption">
-                Для дней 19–90 сначала исправь конфигурационную задачу. Это твоя отметка о практике.
-                Приложение не проверяет Terminal и не выдаёт её за автоматический результат.
+                {tr(
+                  'Для дней 19–90 сначала исправь конфигурационную задачу. Это твоя отметка о практике. Приложение не проверяет Terminal и не выдаёт её за автоматический результат.',
+                )}
               </p>
               <details
                 onToggle={(e) => {
                   if (e.currentTarget.open) update((d) => ({ ...d, helped: true }));
                 }}
               >
-                <summary>Ответ и разбор — после своей попытки</summary>
+                <summary>{tr('Ответ и разбор — после своей попытки')}</summary>
                 <p lang={lessonLocale}>{lesson.solution}</p>
               </details>
-              <Action onClick={() => go(state.day, 'check')}>Проверить понимание</Action>
+              <Action onClick={() => go(state.day, 'check')}>{tr('Проверить понимание')}</Action>
             </>
           )}
           {state.section === 'check' && (
             <>
-              <h3>Вспомни без текста урока</h3>
+              <h3>{tr('Вспомни без текста урока')}</h3>
               <p>
-                Четыре вопроса и одно новое условие. Выбери ответы, затем проверь. После ошибки тема
-                вернётся в повторение; правильный ответ после разбора отмечается как работа с
-                поддержкой.
+                {tr(
+                  'Четыре вопроса и одно новое условие. Выбери ответы, затем проверь. После ошибки тема вернётся в повторение; правильный ответ после разбора отмечается как работа с поддержкой.',
+                )}
               </p>
               {lesson.questions.map((q, i) => (
                 <fieldset className="week-question" lang={lessonLocale} key={q.prompt}>
                   <legend>
-                    <span lang="ru">{i === 4 ? 'Новое условие' : `Вопрос ${i + 1}`}.</span>{' '}
+                    <span lang={locale}>
+                      {i === 4 ? tr('Новое условие') : tr('Вопрос {0}', i + 1)}.
+                    </span>{' '}
                     {q.prompt}
                   </legend>
                   {q.options.map((o, j) => (
@@ -660,41 +697,54 @@ export function Week({
                       }
                     >
                       <strong>
-                        <span lang="ru">
-                          {work.answers[i] === q.answer ? 'Верно.' : 'Нужно исправить.'}
+                        <span lang={locale}>
+                          {work.answers[i] === q.answer ? tr('Верно.') : tr('Нужно исправить.')}
                         </span>
                       </strong>{' '}
                       {q.why}
+                      {work.answers[i] !== q.answer && (
+                        <ErrorExplanation
+                          day={state.day}
+                          prompt={q.prompt}
+                          reason={q.why}
+                          attempt={q.options[work.answers[i]]}
+                          expected={q.options[q.answer]}
+                          onOpen={() => update((d) => ({ ...d, helped: true }))}
+                        />
+                      )}
                     </div>
                   )}
                 </fieldset>
               ))}
               <Action disabled={work.answers.some((a) => a < 0)} onClick={check}>
-                Проверить пять ответов
+                {tr('Проверить пять ответов')}
               </Action>
               {ok && (
                 <div className="week-objective">
-                  <h3>Тест пройден</h3>
+                  <h3>{tr('Тест пройден')}</h3>
                   <p>
-                    Теперь объясни тему вслух и своими словами на английском. Выбор вариантов —
-                    только часть навыка.
+                    {tr(
+                      'Теперь объясни тему вслух и своими словами на английском. Выбор вариантов — только часть навыка.',
+                    )}
                   </p>
-                  <Action onClick={() => go(state.day, 'english')}>Сформулировать ответ</Action>
+                  <Action onClick={() => go(state.day, 'english')}>
+                    {tr('Сформулировать ответ')}
+                  </Action>
                 </div>
               )}
             </>
           )}
           {state.section === 'english' && (
             <>
-              <span className="atlas-eyebrow">INTERVIEW · СВОЯ МЫСЛЬ ПРЕЖДЕ ОБРАЗЦА</span>
+              <span className="atlas-eyebrow">{tr('INTERVIEW · СВОЯ МЫСЛЬ ПРЕЖДЕ ОБРАЗЦА')}</span>
               <h3 lang="en">{lesson.english.en}</h3>
               <Speak text={lesson.english.en} />
               <details>
-                <summary>Перевод вопроса</summary>
+                <summary>{tr('Перевод вопроса')}</summary>
                 <p>{lesson.english.ru}</p>
               </details>
               <label className="week-field">
-                Твой ответ на английском
+                {tr('Твой ответ на английском')}
                 <textarea
                   maxLength={4000}
                   value={work.english}
@@ -703,8 +753,9 @@ export function Week({
                 />
               </label>
               <p>
-                Ориентир: 3–5 предложений. Определение → действие → наблюдение → проверка. Текст
-                сохраняется автоматически. Автоматической оценки свободной речи здесь нет.
+                {tr(
+                  'Ориентир: 3–5 предложений. Определение → действие → наблюдение → проверка. Текст сохраняется автоматически. Автоматической оценки свободной речи здесь нет.',
+                )}
               </p>
               <button
                 className="atlas-small-button"
@@ -713,20 +764,20 @@ export function Week({
                   update((d) => ({ ...d, helped: true }));
                 }}
               >
-                {showExample ? 'Скрыть образец' : 'Посмотреть образец и перевод'}
+                {showExample ? tr('Скрыть образец') : tr('Посмотреть образец и перевод')}
               </button>
               {showExample && (
                 <div className="week-answer">
-                  <h4>Пример B1–B2</h4>
+                  <h4>{tr('Пример B1–B2')}</h4>
                   <p lang="en">{lesson.english.answer}</p>
                   <Speak text={lesson.english.answer} />
                   <p>{lesson.english.translation}</p>
-                  <strong>Почему подходит</strong>
+                  <strong>{tr('Почему подходит')}</strong>
                   <p lang={lessonLocale}>{lesson.english.logic}</p>
                 </div>
               )}
               <section>
-                <h3>Будь готов к уточнениям</h3>
+                <h3>{tr('Будь готов к уточнениям')}</h3>
                 {lesson.english.follow.map(([en, ru]) => (
                   <div className="week-follow" key={en}>
                     <strong lang="en">{en}</strong>
@@ -734,19 +785,20 @@ export function Week({
                   </div>
                 ))}
                 <p>
-                  Ответь на оба вопроса без образца. Если не уверен, уточни условие: “Could you
-                  clarify which environment we are talking about?” — «Уточните, о каком окружении
-                  идёт речь?»
+                  {tr(
+                    'Ответь на оба вопроса без образца. Если не уверен, уточни условие: “Could you clarify which environment we are talking about?” — «Уточните, о каком окружении идёт речь?»',
+                  )}
                 </p>
               </section>
               <section className="week-phrase">
-                <h3>Естественная рабочая фраза</h3>
+                <h3>{tr('Естественная рабочая фраза')}</h3>
                 <p>{lesson.phrase}</p>
               </section>
-              <h3>Шесть слов в контексте</h3>
+              <h3>{tr('Шесть слов в контексте')}</h3>
               <p>
-                Послушай, произнеси вслух и используй каждое слово в своём предложении. Голос
-                зависит от браузера и ОС.
+                {tr(
+                  'Послушай, произнеси вслух и используй каждое слово в своём предложении. Голос зависит от браузера и ОС.',
+                )}
               </p>
               <div className="week-vocabulary">
                 {lesson.words.map((w) => (
@@ -761,8 +813,9 @@ export function Week({
               {onOpenReview && (
                 <section className="review-scope">
                   <p>
-                    Закрепи эти слова отдельно от технической самопроверки. Расписание и оценки
-                    хранятся в английском тренажёре.
+                    {tr(
+                      'Закрепи эти слова отдельно от технической самопроверки. Расписание и оценки хранятся в английском тренажёре.',
+                    )}
                   </p>
                   <button
                     className="atlas-small-button"
@@ -773,63 +826,65 @@ export function Week({
                       )
                     }
                   >
-                    Повторить слова этого урока
+                    {tr('Повторить слова этого урока')}
                   </button>
                 </section>
               )}
-              <Action onClick={() => go(state.day, 'review')}>Составить повторение</Action>
+              <Action onClick={() => go(state.day, 'review')}>{tr('Составить повторение')}</Action>
             </>
           )}
           {state.section === 'review' && (
             <>
-              <h3>Подтверди понимание, затем вернись позже</h3>
+              <h3>{tr('Подтверди понимание, затем вернись позже')}</h3>
               <ul>
                 <li>
-                  Могу своими словами объяснить: <span lang={lessonLocale}>{lesson.goal}</span>
+                  {tr('Могу своими словами объяснить:') + ' '}
+                  <span lang={lessonLocale}>{lesson.goal}</span>
                 </li>
-                <li>Могу назвать наблюдение, которое подтверждает вывод, и его границы.</li>
-                <li>Могу решить новое условие и ответить на два уточнения.</li>
+                <li>{tr('Могу назвать наблюдение, которое подтверждает вывод, и его границы.')}</li>
+                <li>{tr('Могу решить новое условие и ответить на два уточнения.')}</li>
               </ul>
               <div className="week-status">
                 <p>
-                  Тест: <strong>{ok ? '5 из 5 верно' : 'ещё не подтверждён'}</strong>
+                  {tr('Тест:') + ' '}
+                  <strong>{ok ? tr('5 из 5 верно') : tr('ещё не подтверждён')}</strong>
                 </p>
                 <p>
-                  Практика:{' '}
+                  {tr('Практика:')}{' '}
                   <strong>
-                    {work.practice ? 'отмечена тобой' : 'нужна заметка и своё выполнение'}
+                    {work.practice ? tr('отмечена тобой') : tr('нужна заметка и своё выполнение')}
                   </strong>
                 </p>
                 <p>
-                  Английский:{' '}
+                  {tr('Английский:')}{' '}
                   <strong>
-                    {work.english.trim().length >= 40 ? 'свой ответ сохранён' : 'добавь свой ответ'}
+                    {work.english.trim().length >= 40
+                      ? tr('свой ответ сохранён')
+                      : tr('добавь свой ответ')}
                   </strong>
                 </p>
               </div>
               <p>
-                Сначала вспомни, затем оцени себя. Самостоятельная оценка требует верного теста,
-                проверенного сегодня. Для нового повторения используй кнопку новой попытки ниже. При
-                успешных проверках в разные дни интервалы составляют 1, 3, 7, 14 и 30 дней от
-                очередной проверки. Ошибка возвращает тему на сегодня; подсказка — на завтра.
-                Повторные нажатия сегодня не продвигают этап.
+                {tr(
+                  'Сначала вспомни, затем оцени себя. Самостоятельная оценка требует верного теста, проверенного сегодня. Для нового повторения используй кнопку новой попытки ниже. При успешных проверках в разные дни интервалы составляют 1, 3, 7, 14 и 30 дней от очередной проверки. Ошибка возвращает тему на сегодня; подсказка — на завтра. Повторные нажатия сегодня не продвигают этап.',
+                )}
               </p>
               <div className="week-switch">
                 <button
                   onClick={() => {
                     setState((s) => gradeDay(s, correct, 'again'));
-                    setNotice('Тема назначена на сегодня.');
+                    setNotice(tr('Тема назначена на сегодня.'));
                   }}
                 >
-                  Пока не могу объяснить
+                  {tr('Пока не могу объяснить')}
                 </button>
                 <button
                   onClick={() => {
                     setState((s) => gradeDay(s, correct, 'hint'));
-                    setNotice('Повторение завтра: была нужна поддержка.');
+                    setNotice(tr('Повторение завтра: была нужна поддержка.'));
                   }}
                 >
-                  Нужна поддержка
+                  {tr('Нужна поддержка')}
                 </button>
                 <button
                   disabled={!ok || work.checkedOn !== dayKey()}
@@ -837,18 +892,19 @@ export function Week({
                     setState((s) => gradeDay(s, correct, 'good'));
                     setNotice(
                       work.helped
-                        ? 'Подсказка учтена: повторение завтра.'
-                        : 'Самопроверка сохранена. Следующая дата показана ниже.',
+                        ? tr('Подсказка учтена: повторение завтра.')
+                        : tr('Самопроверка сохранена. Следующая дата показана ниже.'),
                     );
                   }}
                 >
-                  Вспомнил самостоятельно
+                  {tr('Вспомнил самостоятельно')}
                 </button>
               </div>
               {work.helped && (
                 <p className="atlas-caption">
-                  В этой попытке был разбор/образец. Для новой самостоятельной попытки сбрось только
-                  ответы теста кнопкой ниже, затем отвечай без поддержки.
+                  {tr(
+                    'В этой попытке был разбор/образец. Для новой самостоятельной попытки сбрось только ответы теста кнопкой ниже, затем отвечай без поддержки.',
+                  )}
                 </p>
               )}
               <button
@@ -864,15 +920,16 @@ export function Week({
                   go(state.day, 'check');
                 }}
               >
-                Новая попытка теста без подсказок
+                {tr('Новая попытка теста без подсказок')}
               </button>
               <p>
-                <strong>Следующее повторение:</strong> {review?.due ?? 'выбери оценку выше'}
-                {review && ` · этап ${review.stage}`}
+                <strong>{tr('Следующее повторение:')}</strong>{' '}
+                {review?.due ?? tr('выбери оценку выше')}
+                {review && tr(' · этап {0}', review.stage)}
               </p>
               {due.length > 0 && (
                 <div>
-                  <h4>Сейчас к повторению</h4>
+                  <h4>{tr('Сейчас к повторению')}</h4>
                   {due.map((l) => (
                     <button
                       className="atlas-small-button"
@@ -896,32 +953,33 @@ export function Week({
                         }));
                       }}
                     >
-                      День {l.day}: {l.title}
+                      {tr('День') + ' '}
+                      {l.day}: {l.title}
                     </button>
                   ))}
                 </div>
               )}
               {state.day < lessons.length ? (
-                <Action onClick={() => go(state.day + 1)}>Следующий день</Action>
+                <Action onClick={() => go(state.day + 1)}>{tr('Следующий день')}</Action>
               ) : (
                 <div className="week-objective">
-                  <h3>Все 90 занятий доступны</h3>
+                  <h3>{tr('Все 90 занятий доступны')}</h3>
                   <p>
-                    Все девяносто занятий доступны. Повтори ошибки и выполни итоговую защиту на
-                    реальном локальном проекте. Конфигурационные модели помогают разобраться в
-                    механизме; они не заменяют самостоятельную работу с работающей системой.
+                    {tr(
+                      'Все девяносто занятий доступны. Повтори ошибки и выполни итоговую защиту на реальном локальном проекте. Конфигурационные модели помогают разобраться в механизме; они не заменяют самостоятельную работу с работающей системой.',
+                    )}
                   </p>
-                  <Action onClick={onBack}>К практике пути запроса</Action>
+                  <Action onClick={onBack}>{tr('К практике пути запроса')}</Action>
                 </div>
               )}
             </>
           )}
           <aside className="week-sources">
-            <h4>Основания и границы</h4>
+            <h4>{tr('Основания и границы')}</h4>
             <p>
-              Авторские объяснения. Для Linux указана Ubuntu 24.04; сетевой HTTP-lab использует
-              Node.js локально на Mac. DNS/TLS/SSH fixtures и реальные HTTP-запросы отмечены
-              отдельно. Источники:
+              {tr(
+                'Авторские объяснения. Для Linux указана Ubuntu 24.04; сетевой HTTP-lab использует Node.js локально на Mac. DNS/TLS/SSH fixtures и реальные HTTP-запросы отмечены отдельно. Источники:',
+              )}
             </p>
             {lesson.sources.map((u) => (
               <a key={u} href={u} target="_blank" rel="noreferrer">
@@ -929,28 +987,31 @@ export function Week({
               </a>
             ))}
             <p>
-              Сравнивай команды с документацией своей версии. Выполняй их только в указанном
-              окружении и проверяй фактический результат.
+              {tr(
+                'Сравнивай команды с документацией своей версии. Выполняй их только в указанном окружении и проверяй фактический результат.',
+              )}
             </p>
           </aside>
         </article>
-        <aside className="lesson-compass" aria-label="Ориентир занятия">
-          <span className="compass-label">СЕЙЧАС</span>
+        <aside className="lesson-compass" aria-label={tr('Ориентир занятия')}>
+          <span className="compass-label">{tr('СЕЙЧАС')}</span>
           <h3>{displaySteps.find((s) => s.id === state.section)?.title}</h3>
-          <p>{stageGuide[state.section].action}</p>
+          <p>{tr(stageGuide[state.section].action)}</p>
           <hr />
-          <span className="compass-label">ПЕРЕД СЛЕДУЮЩИМ ШАГОМ</span>
-          <p>{stageGuide[state.section].result}</p>
+          <span className="compass-label">{tr('ПЕРЕД СЛЕДУЮЩИМ ШАГОМ')}</span>
+          <p>{tr(stageGuide[state.section].result)}</p>
           <small>
-            День {state.day} / 90 · {phase.title}
+            {tr('День') + ' '}
+            {state.day} / 90 · {tr(phase.title)}
           </small>
         </aside>
       </div>
       <footer className="week-backup">
-        <strong>Сохрани свою работу</strong>
+        <strong>{tr('Сохрани свою работу')}</strong>
         <p>
-          Этот блок, атлас и библиотека имеют отдельные записи. Этот JSON переносит только текущий
-          курс. Аудио и Terminal в него не входят.
+          {tr(
+            'Этот блок, атлас и библиотека имеют отдельные записи. Этот JSON переносит только текущий курс. Аудио и Terminal в него не входят.',
+          )}
         </p>
         <div className="week-switch">
           <button
@@ -962,9 +1023,9 @@ export function Week({
               )
             }
           >
-            Скачать результат курса
+            {tr('Скачать результат курса')}
           </button>
-          <button onClick={() => input.current?.click()}>Восстановить курс из JSON</button>
+          <button onClick={() => input.current?.click()}>{tr('Восстановить курс из JSON')}</button>
         </div>
         <input
           hidden
@@ -976,7 +1037,7 @@ export function Week({
             e.currentTarget.value = '';
             if (file) void importResult(file);
           }}
-          aria-label="Файл курса"
+          aria-label={tr('Файл курса')}
         />
       </footer>
       <dialog
@@ -986,20 +1047,22 @@ export function Week({
         onCancel={() => setPending(null)}
         onClose={() => setPending(null)}
       >
-        <h2 id="week-import-title">Восстановить курс?</h2>
+        <h2 id="week-import-title">{tr('Восстановить курс?')}</h2>
         <p>
-          Ответы и место остановки будут заменены. Текущая попытка сохранится отдельно; сразу после
-          импорта можно отменить замену. Атлас и библиотека не изменятся.
+          {tr(
+            'Ответы и место остановки будут заменены. Текущая попытка сохранится отдельно; сразу после импорта можно отменить замену. Атлас и библиотека не изменятся.',
+          )}
         </p>
-        <Action onClick={restore}>Восстановить курс</Action>
+        <Action onClick={restore}>{tr('Восстановить курс')}</Action>
         <button className="atlas-small-button" onClick={() => setPending(null)}>
-          Отмена
+          {tr('Отмена')}
         </button>
       </dialog>
     </div>
   );
 }
 function Code({ code }: { code: string }) {
+  const tr = useLearningText();
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   return (
     <div className="week-code">
@@ -1017,16 +1080,16 @@ function Code({ code }: { code: string }) {
         }}
       >
         {copyStatus === 'copied'
-          ? 'Скопировано ✓'
+          ? tr('Скопировано ✓')
           : copyStatus === 'error'
-            ? 'Повторить копирование'
-            : 'Копировать'}
+            ? tr('Повторить копирование')
+            : tr('Копировать')}
       </button>
       <span role="status" className="week-copy-feedback">
         {copyStatus === 'error'
-          ? 'Не удалось скопировать. Выдели команду вручную и нажми Copy / Копировать.'
+          ? tr('Не удалось скопировать. Выдели команду вручную и нажми Copy / Копировать.')
           : copyStatus === 'copied'
-            ? 'Команда скопирована.'
+            ? tr('Команда скопирована.')
             : ''}
       </span>
     </div>

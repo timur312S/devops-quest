@@ -1,8 +1,10 @@
+import { useLearningText } from './screen-locale';
 import { useEffect, useRef } from 'react';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 export function ModelTerminal({ history }: { history: { command: string; output: string }[] }) {
+  const tr = useLearningText();
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!host.current) return;
@@ -24,8 +26,8 @@ export function ModelTerminal({ history }: { history: { command: string; output:
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(host.current);
-    term.writeln('DEVOPS PRACTICE / МОДЕЛЬ · команды вводятся в поле ниже');
-    if (!history.length) term.writeln('Начни с help или выбери команду исследования.');
+    term.writeln(tr('DEVOPS PRACTICE / МОДЕЛЬ · команды вводятся в поле ниже'));
+    if (!history.length) term.writeln(tr('Начни с help или выбери команду исследования.'));
     for (const line of history) {
       term.writeln(`learner@model $ ${line.command}`);
       term.writeln(line.output);
@@ -34,7 +36,7 @@ export function ModelTerminal({ history }: { history: { command: string; output:
       observer.disconnect();
       term.dispose();
     };
-  }, [history]);
+  }, [history, tr]);
   return (
     <div
       ref={host}
@@ -46,7 +48,7 @@ export function ModelTerminal({ history }: { history: { command: string; output:
         background: '#171717',
         boxSizing: 'border-box',
       }}
-      aria-label="Вывод терминала учебной модели"
+      aria-label={tr('Вывод терминала учебной модели')}
     />
   );
 }

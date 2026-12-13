@@ -1,8 +1,13 @@
+import { ErrorExplanation } from '../learning/ErrorExplanation';
+import { useLearningText } from '../learning/screen-locale';
 import { useState, lazy, Suspense } from 'react';
 const ConfigEditor = lazy(() =>
   import('../learning/ConfigEditor').then((m) => ({ default: m.ConfigEditor })),
 );
 import scenarios from './scenarios.json';
+import { getScenarioCopy } from '../learning/content-locale';
+import { useLocale } from '../i18n';
+import { localizeModelText } from '../learning/screen-locale';
 import { checkScenario } from './case-core';
 import type { CaseCheck, Scenario } from './case-core';
 import { lessonId } from '../week/model';
@@ -17,6 +22,9 @@ export function CaseLab({
   onDraft: (raw: string) => void;
   onHint: () => void;
 }) {
+  const tr = useLearningText();
+  const { locale } = useLocale();
+  const copy = getScenarioCopy(locale, day);
   const scenario = scenarios.find((s) => s.day === day) as Scenario | undefined;
   const [checks, setChecks] = useState<CaseCheck[]>([]),
     [error, setError] = useState(''),
@@ -27,15 +35,19 @@ export function CaseLab({
   const pass = checks.length > 0 && checks.every((c) => c.pass);
   return (
     <section className="week-model case-lab">
-      <span className="atlas-eyebrow">КОНФИГУРАЦИОННЫЙ ТРЕНАЖЁР · ДЕНЬ {day}</span>
-      <h3>Измени условие. Проверь следствие.</h3>
+      <span className="atlas-eyebrow">
+        {tr('КОНФИГУРАЦИОННЫЙ ТРЕНАЖЁР · ДЕНЬ') + ' '}
+        {day}
+      </span>
+      <h3>{tr('Измени условие. Проверь следствие.')}</h3>
       <p>
-        Редактируй JSON ниже. Это модель решения без вызовов AWS, Docker, Ansible или Kubernetes.
-        Проверка ограничена заданными полями и неизменностью исходных наблюдений.
+        {tr(
+          'Редактируй JSON ниже. Это модель решения без вызовов AWS, Docker, Ansible или Kubernetes. Проверка ограничена заданными полями и неизменностью исходных наблюдений.',
+        )}
       </p>
-      <Suspense fallback={<p role="status">Открываем редактор…</p>}>
+      <Suspense fallback={<p role="status">{tr('Открываем редактор…')}</p>}>
         <ConfigEditor
-          label={`Конфигурация ${lessonId(day)}`}
+          label={tr('Конфигурация {0}', lessonId(day))}
           value={raw}
           onChange={(value) => {
             onDraft(value);
@@ -58,7 +70,7 @@ export function CaseLab({
             }
           }}
         >
-          Проверить конфигурацию
+          {tr('Проверить конфигурацию')}
         </button>
         <button
           onClick={() => {
@@ -66,13 +78,13 @@ export function CaseLab({
             onHint();
           }}
         >
-          {showHint ? 'Скрыть подсказку' : 'Подсказка по причине'}
+          {showHint ? tr('Скрыть подсказку') : tr('Подсказка по причине')}
         </button>
-        <button onClick={() => setReset(true)}>Начать этот случай заново</button>
+        <button onClick={() => setReset(true)}>{tr('Начать этот случай заново')}</button>
       </div>
       {reset && (
         <div role="alert">
-          <p>Будет заменён только JSON этого дня. Заметки и английский останутся.</p>
+          <p>{tr('Будет заменён только JSON этого дня. Заметки и английский останутся.')}</p>
           <button
             onClick={() => {
               onDraft(JSON.stringify(scenario.initial, null, 2));
@@ -81,32 +93,48 @@ export function CaseLab({
               setReset(false);
             }}
           >
-            Подтвердить сброс JSON
+            {tr('Подтвердить сброс JSON')}
           </button>
-          <button onClick={() => setReset(false)}>Отмена</button>
+          <button onClick={() => setReset(false)}>{tr('Отмена')}</button>
         </div>
       )}
-      {showHint && <p>{scenario.reason}</p>}
-      {error && <p role="alert">Проверка не выполнена: {error}</p>}
+      {showHint && <p>{copy?.reason ?? scenario.reason}</p>}
+      {error && (
+        <p role="alert">
+          {tr('Проверка не выполнена:') + ' '}
+          {localizeModelText(locale, error)}
+        </p>
+      )}
       {checks.length > 0 && (
         <div role="status">
           <ul>
             {checks.map((c) => (
-              <li key={c.label}>
-                {c.pass ? 'PASS' : 'FAIL'} · {c.label}
+              <li key={localizeModelText(locale, c.label)}>
+                {c.pass ? 'PASS' : 'FAIL'} · {localizeModelText(locale, c.label)}
               </li>
             ))}
           </ul>
           <strong>
             {pass
-              ? 'Условия модели выполнены. Теперь объясни решение и его границы.'
-              : 'Исправь невыполненные условия и проверь снова.'}
+              ? tr('Условия модели выполнены. Теперь объясни решение и его границы.')
+              : tr('Исправь невыполненные условия и проверь снова.')}
           </strong>
         </div>
       )}
+      {(error || (checks.length > 0 && !pass)) && (
+        <ErrorExplanation
+          key={raw}
+          day={day}
+          prompt={scenario.term}
+          raw={raw}
+          reason={copy?.reason ?? scenario.reason}
+          onOpen={onHint}
+        />
+      )}
       <p className="atlas-caption">
-        Для реальной системы понадобилось бы: {scenario.evidence} Успех модели этим доказательством
-        не является.
+        {tr('Для реальной системы понадобилось бы:') + ' '}
+        {copy?.evidence ?? scenario.evidence}
+        {' ' + tr('Успех модели этим доказательством не является.')}
       </p>
     </section>
   );

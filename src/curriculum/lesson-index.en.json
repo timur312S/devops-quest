@@ -1,0 +1,992 @@
+[
+  {
+    "day": 1,
+    "title": "The operating system and the application",
+    "answers": [
+      0,
+      1,
+      2,
+      1,
+      0
+    ]
+  },
+  {
+    "day": 2,
+    "title": "Terminal and safe navigation",
+    "answers": [
+      1,
+      1,
+      2,
+      1,
+      0
+    ]
+  },
+  {
+    "day": 3,
+    "title": "Files, configuration and links",
+    "answers": [
+      1,
+      0,
+      2,
+      1,
+      0
+    ]
+  },
+  {
+    "day": 4,
+    "title": "Streams, redirection and search",
+    "answers": [
+      0,
+      1,
+      1,
+      0,
+      2
+    ]
+  },
+  {
+    "day": 5,
+    "title": "Permissions, users and least privilege",
+    "answers": [
+      1,
+      0,
+      0,
+      0,
+      2
+    ]
+  },
+  {
+    "day": 6,
+    "title": "Processes, signals and exit codes",
+    "answers": [
+      0,
+      1,
+      2,
+      1,
+      0
+    ]
+  },
+  {
+    "day": 7,
+    "title": "Services, startup and logs",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 8,
+    "title": "CPU, memory, disk space and inodes",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 9,
+    "title": "Packages, dependencies and environment",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 10,
+    "title": "Linux practicum and first interview",
+    "answers": [
+      1,
+      0,
+      2,
+      1,
+      0
+    ]
+  },
+  {
+    "day": 11,
+    "title": "Sockets, TCP, UDP and ports",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 12,
+    "title": "IP, subnets and routes",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 13,
+    "title": "DNS and name resolution",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 14,
+    "title": "HTTP: request, response and status",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 15,
+    "title": "HTTPS and TLS",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 16,
+    "title": "Reverse proxy and load balancing",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 17,
+    "title": "SSH and network restrictions",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 18,
+    "title": "Request-path practicum",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 19,
+    "title": "Git: working files, index and commits",
+    "answers": [
+      1,
+      2,
+      0,
+      0,
+      2
+    ]
+  },
+  {
+    "day": 20,
+    "title": "Branches, pull requests and review",
+    "answers": [
+      2,
+      0,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 21,
+    "title": "Git conflicts, undo and recovery",
+    "answers": [
+      0,
+      1,
+      2,
+      2,
+      0
+    ]
+  },
+  {
+    "day": 22,
+    "title": "Bash: variables, quotes and arguments",
+    "answers": [
+      1,
+      2,
+      0,
+      1,
+      0
+    ]
+  },
+  {
+    "day": 23,
+    "title": "Bash: conditions, loops and errors",
+    "answers": [
+      2,
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 24,
+    "title": "Bash: useful automation",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      2
+    ]
+  },
+  {
+    "day": 25,
+    "title": "Python: values and data structures",
+    "answers": [
+      1,
+      2,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 26,
+    "title": "Python: functions, files and exceptions",
+    "answers": [
+      2,
+      0,
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "day": 27,
+    "title": "APIs and JSON in Python",
+    "answers": [
+      0,
+      1,
+      2,
+      1,
+      0
+    ]
+  },
+  {
+    "day": 28,
+    "title": "Automation and testing practicum",
+    "answers": [
+      1,
+      2,
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 29,
+    "title": "How a web service works",
+    "answers": [
+      2,
+      0,
+      1,
+      0,
+      2
+    ]
+  },
+  {
+    "day": 30,
+    "title": "SQL and data models",
+    "answers": [
+      0,
+      1,
+      2,
+      1,
+      0
+    ]
+  },
+  {
+    "day": 31,
+    "title": "Transactions, indexes and connections",
+    "answers": [
+      1,
+      2,
+      0,
+      2,
+      1
+    ]
+  },
+  {
+    "day": 32,
+    "title": "PostgreSQL backup and restore",
+    "answers": [
+      2,
+      0,
+      1,
+      0,
+      0
+    ]
+  },
+  {
+    "day": 33,
+    "title": "Migrations and application dependencies",
+    "answers": [
+      0,
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 34,
+    "title": "Application and data practicum",
+    "answers": [
+      1,
+      2,
+      0,
+      0,
+      2
+    ]
+  },
+  {
+    "day": 35,
+    "title": "AWS: account, Region, AZ, and responsibility",
+    "answers": [
+      2,
+      0,
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "day": 36,
+    "title": "IAM, roles, STS, and temporary access",
+    "answers": [
+      0,
+      1,
+      2,
+      2,
+      1
+    ]
+  },
+  {
+    "day": 37,
+    "title": "VPC, subnet, and routing",
+    "answers": [
+      1,
+      2,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "day": 38,
+    "title": "Security Groups and NACLs",
+    "answers": [
+      2,
+      0,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 39,
+    "title": "EC2, AMI, instance role, and SSM",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      2
+    ]
+  },
+  {
+    "day": 40,
+    "title": "ALB and target health",
+    "answers": [
+      1,
+      2,
+      0,
+      1,
+      0
+    ]
+  },
+  {
+    "day": 41,
+    "title": "Auto Scaling and a stateless application",
+    "answers": [
+      2,
+      0,
+      1,
+      2,
+      1
+    ]
+  },
+  {
+    "day": 42,
+    "title": "S3, CloudFront, and the file upload path",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      0
+    ]
+  },
+  {
+    "day": 43,
+    "title": "RDS: availability, backup, and recovery",
+    "answers": [
+      1,
+      2,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 44,
+    "title": "Secrets, SSM, and CloudWatch",
+    "answers": [
+      2,
+      0,
+      1,
+      1,
+      2
+    ]
+  },
+  {
+    "day": 45,
+    "title": "AWS cost and operational constraints",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 46,
+    "title": "AWS architecture workshop",
+    "answers": [
+      1,
+      2,
+      0,
+      2,
+      0
+    ]
+  },
+  {
+    "day": 47,
+    "title": "Image, container, and virtual machine",
+    "answers": [
+      2,
+      0,
+      1,
+      0,
+      0
+    ]
+  },
+  {
+    "day": 48,
+    "title": "Dockerfile and reproducible builds",
+    "answers": [
+      0,
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 49,
+    "title": "Build cache, multi-stage builds, and registry",
+    "answers": [
+      1,
+      2,
+      0,
+      0,
+      2
+    ]
+  },
+  {
+    "day": 50,
+    "title": "Container networking and port publishing",
+    "answers": [
+      2,
+      0,
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "day": 51,
+    "title": "Volumes and the data lifecycle",
+    "answers": [
+      0,
+      1,
+      2,
+      2,
+      1
+    ]
+  },
+  {
+    "day": 52,
+    "title": "Docker Compose and dependencies",
+    "answers": [
+      1,
+      2,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "day": 53,
+    "title": "Container security and resources",
+    "answers": [
+      2,
+      0,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 54,
+    "title": "Docker workshop",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      2
+    ]
+  },
+  {
+    "day": 55,
+    "title": "IaC and Terraform’s declarative model",
+    "answers": [
+      1,
+      2,
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 56,
+    "title": "HCL: resources, inputs, and outputs",
+    "answers": [
+      2,
+      0,
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "day": 57,
+    "title": "Plan, apply, and change review",
+    "answers": [
+      0,
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 58,
+    "title": "State, backend, and locking",
+    "answers": [
+      1,
+      2,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "day": 59,
+    "title": "Modules and environment isolation",
+    "answers": [
+      2,
+      0,
+      1,
+      1,
+      2
+    ]
+  },
+  {
+    "day": 60,
+    "title": "Drift, import, and address changes",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 61,
+    "title": "Terraform checks and recovery",
+    "answers": [
+      1,
+      2,
+      0,
+      2,
+      0
+    ]
+  },
+  {
+    "day": 62,
+    "title": "Ansible: inventory and playbook",
+    "answers": [
+      2,
+      0,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 63,
+    "title": "Ansible: roles, templates, and secrets",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      0
+    ]
+  },
+  {
+    "day": 64,
+    "title": "Infrastructure workshop",
+    "answers": [
+      1,
+      2,
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "day": 65,
+    "title": "CI, delivery and deployment",
+    "answers": [
+      2,
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 66,
+    "title": "GitHub Actions: event, job, runner and step",
+    "answers": [
+      0,
+      1,
+      2,
+      2,
+      0
+    ]
+  },
+  {
+    "day": 67,
+    "title": "Tests, cache, artifacts and the supply chain",
+    "answers": [
+      1,
+      2,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 68,
+    "title": "OIDC and pipeline identities",
+    "answers": [
+      2,
+      0,
+      1,
+      0,
+      0
+    ]
+  },
+  {
+    "day": 69,
+    "title": "Build, scan and publication to ECR",
+    "answers": [
+      0,
+      1,
+      2,
+      1,
+      2
+    ]
+  },
+  {
+    "day": 70,
+    "title": "Dev, Staging and Production",
+    "answers": [
+      1,
+      2,
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 71,
+    "title": "Deployment and rollback",
+    "answers": [
+      2,
+      0,
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "day": 72,
+    "title": "CI/CD practicum",
+    "answers": [
+      0,
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 73,
+    "title": "Kubernetes: components and reconciliation",
+    "answers": [
+      1,
+      2,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 74,
+    "title": "Pod, Deployment and ReplicaSet",
+    "answers": [
+      2,
+      0,
+      1,
+      0,
+      2
+    ]
+  },
+  {
+    "day": 75,
+    "title": "Service, DNS and EndpointSlices",
+    "answers": [
+      0,
+      1,
+      2,
+      1,
+      0
+    ]
+  },
+  {
+    "day": 76,
+    "title": "Readiness, liveness and startup",
+    "answers": [
+      1,
+      2,
+      0,
+      2,
+      1
+    ]
+  },
+  {
+    "day": 77,
+    "title": "Configuration, secrets, RBAC and workload identity",
+    "answers": [
+      2,
+      0,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 78,
+    "title": "Requests, limits, Pending and OOM",
+    "answers": [
+      0,
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 79,
+    "title": "PVC, PV and stateful workloads",
+    "answers": [
+      1,
+      2,
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "day": 80,
+    "title": "Ingress and HTTP 503",
+    "answers": [
+      2,
+      0,
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "day": 81,
+    "title": "Scaling Pods and nodes",
+    "answers": [
+      0,
+      1,
+      2,
+      2,
+      1
+    ]
+  },
+  {
+    "day": 82,
+    "title": "Helm and configuration changes",
+    "answers": [
+      1,
+      2,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 83,
+    "title": "Argo CD and GitOps",
+    "answers": [
+      2,
+      0,
+      1,
+      0,
+      0
+    ]
+  },
+  {
+    "day": 84,
+    "title": "Kubernetes and GitOps practicum",
+    "answers": [
+      0,
+      1,
+      2,
+      1,
+      2
+    ]
+  },
+  {
+    "day": 85,
+    "title": "Observability, SLI/SLO and alerting",
+    "answers": [
+      1,
+      2,
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "day": 86,
+    "title": "Incident and postmortem",
+    "answers": [
+      2,
+      0,
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "day": 87,
+    "title": "Recovery: infrastructure, data and RTO/RPO",
+    "answers": [
+      0,
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "day": 88,
+    "title": "System design and engineering trade-offs",
+    "answers": [
+      1,
+      2,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "day": 89,
+    "title": "Three interviewers and the project story",
+    "answers": [
+      2,
+      0,
+      1,
+      1,
+      2
+    ]
+  },
+  {
+    "day": 90,
+    "title": "Final defense and an unfamiliar task",
+    "answers": [
+      0,
+      1,
+      2,
+      0,
+      1
+    ]
+  }
+]

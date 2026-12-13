@@ -2,6 +2,11 @@ import { create, insertMultiple, search } from '@orama/orama';
 import { createEmptyCard, fsrs, Rating } from 'ts-fsrs';
 import type { Card, Grade } from 'ts-fsrs';
 import catalog from './catalog.json' with { type: 'json' };
+import englishCatalog from './catalog.en.json' with { type: 'json' };
+export const getCatalog = (locale: 'ru' | 'en' = 'ru') =>
+  locale === 'en' ? englishCatalog : catalog;
+export const getTerms = (locale: 'ru' | 'en' = 'ru') =>
+  getCatalog(locale).filter((row) => row.kind === 'word');
 export const REVIEW_KEY = 'devops-quest.fsrs.v1';
 export const terms = catalog.filter((r) => r.kind === 'word');
 export type Deck = { version: 1; introduced: Record<string, string>; cards: Record<string, Card> };
@@ -101,21 +106,23 @@ export function dueTerms(deck: Deck, now = new Date()) {
     .filter((t) => deck.cards[t.id] && +deck.cards[t.id].due <= +now)
     .sort((a, b) => +deck.cards[a.id].due - +deck.cards[b.id].due);
 }
-let index: ReturnType<typeof buildIndex> | undefined;
-async function buildIndex() {
+const indexes = new Map<'ru' | 'en', ReturnType<typeof buildIndex>>();
+async function buildIndex(locale: 'ru' | 'en') {
   const db = await create({
     schema: { id: 'string', kind: 'string', day: 'number', title: 'string', body: 'string' },
-    components: { tokenizer: { language: 'russian', stemming: false } },
+    components: {
+      tokenizer: { language: locale === 'en' ? 'english' : 'russian', stemming: false },
+    },
   });
   await insertMultiple(
     db,
-    catalog.map(({ id, kind, day, title, body }) => ({ id, kind, day, title, body })),
+    getCatalog(locale).map(({ id, kind, day, title, body }) => ({ id, kind, day, title, body })),
   );
   return db;
 }
-export async function findMaterials(query: string, kind = 'all') {
-  index ??= buildIndex();
-  const result = await search(await index, {
+export async function findMaterials(query: string, kind = 'all', locale: 'ru' | 'en' = 'ru') {
+  if (!indexes.has(locale)) indexes.set(locale, buildIndex(locale));
+  const result = await search(await indexes.get(locale)!, {
     term: query.trim(),
     properties: ['title', 'body'],
     boost: { title: 3 },
@@ -125,7 +132,7 @@ export async function findMaterials(query: string, kind = 'all') {
   });
   return {
     count: result.count,
-    items: result.hits.map((h) => catalog.find((r) => r.id === h.id)!),
+    items: result.hits.map((h) => getCatalog(locale).find((r) => r.id === h.id)!),
   };
 }
 export { Rating };

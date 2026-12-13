@@ -1,3 +1,5 @@
+import { libraryFor } from './locales/library-data';
+import { useLibraryCopy } from './locales/library-copy';
 import { useEffect, useState } from 'react';
 import { cases, mocks, practices } from './data';
 import type { Grade } from './core';
@@ -15,27 +17,33 @@ export function CaseExercise({
   onDraft: (text: string) => void;
   onRate: (grade: Grade) => void;
 }) {
+  const { tr, locale } = useLibraryCopy();
+  const { cases } = libraryFor(locale);
+
   const item = cases.find((c) => c.id === id)!;
   const [reveal, setReveal] = useState(false),
     [spoken, setSpoken] = useState(false),
     [helped, setHelped] = useState(false);
   return (
     <div className="exercise-content">
-      <Pill tone="purple">Учебный кейс · {id}</Pill>
+      <Pill tone="purple">
+        {tr('Учебный кейс · ')}
+        {id}
+      </Pill>
       <h2>{item.title}</h2>
       <p className="lead">{item.context}</p>
-      <h3>Что уже известно</h3>
+      <h3>{tr('Что уже известно')}</h3>
       <ol className="observations">
         {item.observations.map((x) => (
           <li key={x}>{x}</li>
         ))}
       </ol>
       <section className="explanation">
-        <h3>Твоя задача</h3>
+        <h3>{tr('Твоя задача')}</h3>
         <p>{item.task}</p>
       </section>
       <label className="field-label" htmlFor="case-answer">
-        Гипотеза, первая проверка и следующий шаг
+        {tr(' Гипотеза, первая проверка и следующий шаг ')}
       </label>
       <textarea
         id="case-answer"
@@ -43,12 +51,12 @@ export function CaseExercise({
         value={draft}
         maxLength={12000}
         onChange={(e) => onDraft(e.target.value)}
-        placeholder="Что подтверждено? Какое наблюдение разделит возможные причины?"
+        placeholder={tr('Что подтверждено? Какое наблюдение разделит возможные причины?')}
       />
       <Recorder onRecorded={() => setSpoken(true)} />
       <label className="check-line">
-        <input type="checkbox" checked={spoken} onChange={(e) => setSpoken(e.target.checked)} />Я
-        разобрал задачу вслух
+        <input type="checkbox" checked={spoken} onChange={(e) => setSpoken(e.target.checked)} />
+        {tr('Я разобрал задачу вслух ')}
       </label>
       {!reveal ? (
         <div className="exercise-actions">
@@ -57,7 +65,7 @@ export function CaseExercise({
             onClick={() => setReveal(true)}
             disabled={draft.trim().length < 12 && !spoken}
           >
-            Открыть разбор
+            {tr(' Открыть разбор ')}
           </button>
           <button
             className="text-button"
@@ -66,25 +74,25 @@ export function CaseExercise({
               setReveal(true);
             }}
           >
-            Нужна помощь
+            {tr(' Нужна помощь ')}
           </button>
         </div>
       ) : (
         <>
-          <h3>Последовательный разбор</h3>
+          <h3>{tr('Последовательный разбор')}</h3>
           <ol className="observations">
             {item.solution.map((x) => (
               <li key={x}>{x}</li>
             ))}
           </ol>
           <p>
-            <strong>Чем подтвердить результат.</strong> {item.verify}
+            <strong>{tr('Чем подтвердить результат.')}</strong> {item.verify}
           </p>
           <p className="mistake">
-            <strong>Слабое решение.</strong> {item.rejected}
+            <strong>{tr('Слабое решение.')}</strong> {item.rejected}
           </p>
           <details>
-            <summary>Как объяснить на английском</summary>
+            <summary>{tr('Как объяснить на английском')}</summary>
             <Speak text={item.en} />
             <p className="english-answer" lang="en">
               {item.en}
@@ -92,19 +100,20 @@ export function CaseExercise({
             <p className="translation">{item.ru}</p>
           </details>
           <p className="muted">
-            Данные кейса заранее подготовлены. Это разбор сценария, а не подключение к реальному
-            terminal или AWS.
+            {tr(
+              ' Данные кейса заранее подготовлены. Это разбор сценария, а не подключение к реальному terminal или AWS. ',
+            )}
           </p>
-          <h3>Оцени свою первую попытку</h3>
+          <h3>{tr('Оцени свою первую попытку')}</h3>
           <div className="grade-buttons">
             <button className="button secondary" onClick={() => onRate('again')}>
-              Повторить
+              {tr(' Повторить ')}
             </button>
             <button className="button secondary" onClick={() => onRate('hint')}>
-              С подсказкой
+              {tr(' С подсказкой ')}
             </button>
             <button className="button" disabled={helped} onClick={() => onRate('good')}>
-              Разобрал сам
+              {tr(' Разобрал сам ')}
             </button>
           </div>
         </>
@@ -113,20 +122,23 @@ export function CaseExercise({
   );
 }
 export function CodeExercise({ index }: { index: number }) {
+  const { tr, locale } = useLibraryCopy();
+  const { practices } = libraryFor(locale);
+
   const p = practices[index];
   const [show, setShow] = useState(false),
     [status, setStatus] = useState('');
   async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text);
-      setStatus('Код скопирован.');
+      setStatus(tr('Код скопирован.'));
     } catch {
-      setStatus('Копирование недоступно. Выдели код и скопируй вручную.');
+      setStatus(tr('Копирование недоступно. Выдели код и скопируй вручную.'));
     }
   }
   return (
     <div className="exercise-content">
-      <Pill tone="purple">Разбор конфигурации</Pill>
+      <Pill tone="purple">{tr('Разбор конфигурации')}</Pill>
       <h2>{p.title}</h2>
       <p>{p.intro}</p>
       {p.blocks.map(([title, lang, code]) => (
@@ -135,7 +147,7 @@ export function CodeExercise({ index }: { index: number }) {
             <h3>{title}</h3>
             <button className="text-button" onClick={() => copy(code)}>
               <Icon name="copy" size={18} />
-              Копировать
+              {tr(' Копировать ')}
             </button>
           </div>
           <pre>
@@ -147,22 +159,22 @@ export function CodeExercise({ index }: { index: number }) {
         {status}
       </p>
       <section className="explanation">
-        <h3>Задание</h3>
+        <h3>{tr('Задание')}</h3>
         <p>{p.task}</p>
       </section>
       <button className="button secondary" onClick={() => setShow(!show)}>
-        {show ? 'Скрыть решение' : 'Я попробовал — показать решение'}
+        {show ? tr('Скрыть решение') : tr('Я попробовал — показать решение')}
       </button>
       {show && (
         <>
-          <h3>Разбор</h3>
+          <h3>{tr('Разбор')}</h3>
           <p>{p.notes}</p>
-          <h3>Ответ</h3>
+          <h3>{tr('Ответ')}</h3>
           <p>{p.solution}</p>
         </>
       )}
       <p className="muted">
-        Фрагмент предназначен для анализа. Приложение не выполняет его в твоей среде.
+        {tr(' Фрагмент предназначен для анализа. Приложение не выполняет его в твоей среде. ')}
       </p>
     </div>
   );
@@ -176,6 +188,9 @@ export function MockInterview({
   onDraft: (text: string) => void;
   onRate: (grade: Grade, scores: { technical?: number; english?: number }) => void;
 }) {
+  const { tr, locale } = useLibraryCopy();
+  const { mocks } = libraryFor(locale);
+
   const mock = mocks.find((m) => m.id === id)!;
   const all = [...mock.questions, ...mock.followups];
   const [started, setStarted] = useState(false),
@@ -195,7 +210,13 @@ export function MockInterview({
   }, [started, index, all.length]);
   const done = index >= all.length;
   function next() {
-    const record = `${all[index][0]}\n${text.trim() || '(Ответ вслух или пропуск)'}`;
+    const record = [
+      '',
+      String(all[index][0]),
+      '\n',
+      String(text.trim() || tr('(Ответ вслух или пропуск)')),
+      '',
+    ].join('');
     const nextNotes = [...notes, record];
     setNotes(nextNotes);
     onDraft(nextNotes.join('\n\n'));
@@ -207,7 +228,10 @@ export function MockInterview({
   }
   return (
     <div className="exercise-content">
-      <Pill tone="purple">Тренировочное интервью · {id}</Pill>
+      <Pill tone="purple">
+        {tr('Тренировочное интервью · ')}
+        {id}
+      </Pill>
       <h2>{mock.title}</h2>
       <p className="lead">{mock.goal}</p>
       {!started ? (
@@ -216,23 +240,27 @@ export function MockInterview({
           <div className="interview-guide">
             <Icon name="clock" />
             <span>
-              {mock.duration} · {all.length} вопросов с уточнениями
+              {mock.duration} · {all.length}
+              {tr(' вопросов с уточнениями ')}
             </span>
           </div>
           <p>
-            Вопросы идут последовательно. Сначала отвечай, затем переходи дальше. В конце сравни
-            логику с ориентиром. Это подготовленный сценарий, без автоматической AI-оценки.
+            {tr(
+              ' Вопросы идут последовательно. Сначала отвечай, затем переходи дальше. В конце сравни логику с ориентиром. Это подготовленный сценарий, без автоматической AI-оценки. ',
+            )}
           </p>
           <button className="button" onClick={() => setStarted(true)}>
-            Начать интервью
+            {tr(' Начать интервью ')}
           </button>
         </>
       ) : !done ? (
         <>
           <div className="exercise-meta">
             <span>
-              {index + 1} из {all.length}
-              {index >= mock.questions.length ? ' · уточнение' : ''}
+              {index + 1}
+              {tr(' из ')}
+              {all.length}
+              {index >= mock.questions.length ? tr(' · уточнение') : ''}
             </span>
             <span>
               <Icon name="clock" size={17} /> {Math.floor(seconds / 60)}:
@@ -248,12 +276,12 @@ export function MockInterview({
           <div className="question-tools">
             <Speak text={all[index][0]} />
             <button className="text-button" onClick={() => setTranslation(!translation)}>
-              Перевод вопроса
+              {tr(' Перевод вопроса ')}
             </button>
           </div>
           {translation && <p className="translation">{all[index][1]}</p>}
           <label className="field-label" htmlFor="mock-answer">
-            Мой ответ
+            {tr(' Мой ответ ')}
           </label>
           <textarea
             id="mock-answer"
@@ -269,28 +297,28 @@ export function MockInterview({
           <Recorder key={index} onRecorded={() => setSpoken(true)} />
           <label className="check-line">
             <input type="checkbox" checked={spoken} onChange={(e) => setSpoken(e.target.checked)} />
-            Я ответил вслух
+            {tr(' Я ответил вслух ')}
           </label>
           <div className="exercise-actions">
             <button className="button" disabled={text.trim().length < 12 && !spoken} onClick={next}>
-              {index === all.length - 1 ? 'Завершить и разобрать' : 'Следующий вопрос'}
+              {index === all.length - 1 ? tr('Завершить и разобрать') : tr('Следующий вопрос')}
             </button>
             <button className="text-button" onClick={next}>
-              Не знаю — вернуться при повторении
+              {tr(' Не знаю — вернуться при повторении ')}
             </button>
           </div>
         </>
       ) : (
         <>
-          <h3>Разбор интервью</h3>
+          <h3>{tr('Разбор интервью')}</h3>
           <p>
-            <strong>Критерии.</strong> {mock.rubric}
+            <strong>{tr('Критерии.')}</strong> {mock.rubric}
           </p>
           <p className="mistake">
-            <strong>Частая ошибка.</strong> {mock.pitfall}
+            <strong>{tr('Частая ошибка.')}</strong> {mock.pitfall}
           </p>
           <details open>
-            <summary>Мои заметки</summary>
+            <summary>{tr('Мои заметки')}</summary>
             <div className="mock-notes">
               {notes.map((n, i) => (
                 <p key={i}>{n}</p>
@@ -298,20 +326,20 @@ export function MockInterview({
             </div>
           </details>
           <details>
-            <summary>Ориентир для итогового объяснения</summary>
+            <summary>{tr('Ориентир для итогового объяснения')}</summary>
             <Speak text={mock.answer} />
             <p lang="en">{mock.answer}</p>
             <p className="translation">{mock.translation}</p>
           </details>
-          <Score label="Техническая логика" value={technical} onChange={setTechnical} />
-          <Score label="Объяснение на английском" value={english} onChange={setEnglish} />
+          <Score label={tr('Техническая логика')} value={technical} onChange={setTechnical} />
+          <Score label={tr('Объяснение на английском')} value={english} onChange={setEnglish} />
           <div className="grade-buttons">
             <button
               className="button secondary"
               disabled={technical === undefined || english === undefined}
               onClick={() => onRate('again', { technical, english })}
             >
-              Повторить интервью
+              {tr(' Повторить интервью ')}
             </button>
             <button
               className="button"
@@ -327,7 +355,7 @@ export function MockInterview({
                 )
               }
             >
-              Сохранить самооценку
+              {tr(' Сохранить самооценку ')}
             </button>
           </div>
         </>

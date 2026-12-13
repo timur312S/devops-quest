@@ -1,3 +1,5 @@
+import { libraryFor } from './locales/library-data';
+import { useLibraryCopy } from './locales/library-copy';
 import { useState, useRef, useEffect } from 'react';
 import course from './course.json';
 import { byId, vocabulary } from './data';
@@ -13,20 +15,24 @@ export function CourseRoute({
   progress: Progress;
   onOpen: (id: string) => void;
 }) {
+  const { tr, locale } = useLibraryCopy();
+  const { lessons, courseStages } = libraryFor(locale);
+
   const done = lessons.filter((l) => progress.reviews[l.id]?.grade === 'good').length;
   return (
     <>
       <div className="course-overview">
         <div>
-          <Pill tone="purple">30 МОДУЛЕЙ · ЧАСТЯМИ ПО 15–20 МИНУТ</Pill>
+          <Pill tone="purple">{tr('30 МОДУЛЕЙ · ЧАСТЯМИ ПО 15–20 МИНУТ')}</Pill>
           <h2>
-            От первой команды
+            {tr(' От первой команды ')}
             <br />
-            до защиты своего решения.
+            {tr(' до защиты своего решения. ')}
           </h2>
           <p>
-            Читай объяснение, разбирай механизм, пробуй в своей среде и учись говорить на
-            английском. У каждого модуля четыре части.
+            {tr(
+              ' Читай объяснение, разбирай механизм, пробуй в своей среде и учись говорить на английском. У каждого модуля четыре части. ',
+            )}
           </p>
         </div>
         <span className="course-count">
@@ -34,7 +40,7 @@ export function CourseRoute({
             {done}
             <small> / 30</small>
           </strong>
-          <span>модулей отмечено</span>
+          <span>{tr('модулей отмечено')}</span>
         </span>
       </div>
       {courseStages.map((stage, s) => (
@@ -64,15 +70,19 @@ export function CourseRoute({
                         <h3>{l.title}</h3>
                         <Pill tone={progress.reviews[l.id]?.grade === 'good' ? 'lime' : 'neutral'}>
                           {progress.reviews[l.id]?.grade === 'good'
-                            ? 'Отмечен'
-                            : `Части: ${steps}/4`}
+                            ? tr('Отмечен')
+                            : [tr('Части: '), String(steps), '/4'].join('')}
                         </Pill>
                       </div>
                       <p>{l.goal}</p>
                       <div className="module-bottom">
-                        <span>Разборов: {l.questionIds.length} · практика · английский</span>
+                        <span>
+                          {tr('Разборов: ')}
+                          {l.questionIds.length}
+                          {tr(' · практика · английский')}
+                        </span>
                         <button className="button secondary small" onClick={() => onOpen(l.id)}>
-                          {steps ? 'Продолжить модуль' : 'Начать модуль'}
+                          {steps ? tr('Продолжить модуль') : tr('Начать модуль')}
                         </button>
                       </div>
                     </div>
@@ -83,15 +93,16 @@ export function CourseRoute({
         </section>
       ))}
       <div className="prose">
-        <h3>Когда переходить дальше</h3>
+        <h3>{tr('Когда переходить дальше')}</h3>
         <p>
-          Рекомендуемый порядок задан маршрутом, но модули открыты. Если тема знакома, сначала
-          объясни её без подсказок и реши практическое задание. Отметка прохождения — твоя запись, а
-          не подтверждение стажа или сертификация уровня Middle.
+          {tr(
+            ' Рекомендуемый порядок задан маршрутом, но модули открыты. Если тема знакома, сначала объясни её без подсказок и реши практическое задание. Отметка прохождения — твоя запись, а не подтверждение стажа или сертификация уровня Middle. ',
+          )}
         </p>
         <p>
-          Финальный проект: локальное приложение, Git, CI, Docker, Terraform, осмысленный AWS-план,
-          проверка версии, rollback и защита архитектуры.
+          {tr(
+            ' Финальный проект: локальное приложение, Git, CI, Docker, Terraform, осмысленный AWS-план, проверка версии, rollback и защита архитектуры. ',
+          )}
         </p>
       </div>
     </>
@@ -114,6 +125,9 @@ export function CourseLesson({
   onQuestions: (ids: string[]) => void;
   onWord: (id: string) => void;
 }) {
+  const { tr, locale } = useLibraryCopy();
+  const { lessons, courseStages, byId, vocabulary } = libraryFor(locale);
+
   const lesson = lessons.find((l) => l.id === id)!;
   const completed = progress.lessonSteps[id] ?? [];
   const [tab, setTab] = useState(() => [0, 1, 2, 3].find((i) => !completed.includes(i)) ?? 3),
@@ -131,12 +145,15 @@ export function CourseLesson({
         <Pill tone="purple">
           {id} · {courseStages[lesson.stage].title}
         </Pill>
-        <span>{completed.length}/4 части отмечено</span>
+        <span>
+          {completed.length}
+          {tr('/4 части отмечено')}
+        </span>
       </div>
       <h2>{lesson.title}</h2>
       <p className="lead">{lesson.goal}</p>
       <div className="lesson-tabs">
-        {['Объяснение', 'Разбор', 'Практика', 'English'].map((name, i) => (
+        {[tr('Объяснение'), tr('Разбор'), tr('Практика'), 'English'].map((name, i) => (
           <button className={tab === i ? 'active' : ''} key={name} onClick={() => setTab(i)}>
             {completed.includes(i) && <Icon name="check" size={14} />}
             <span>{name}</span>
@@ -145,14 +162,14 @@ export function CourseLesson({
       </div>
       {tab === 0 && (
         <>
-          <h3>Как это работает</h3>
+          <h3>{tr('Как это работает')}</h3>
           <p>{lesson.explain}</p>
           {lesson.project && (
             <section className="explanation">
-              <h3>Связь с твоей практикой</h3>
+              <h3>{tr('Связь с твоей практикой')}</h3>
               <p>{lesson.project}</p>
               <small>
-                Учебный опыт помогает понять механизм; production-опыт не предполагается.
+                {tr(' Учебный опыт помогает понять механизм; production-опыт не предполагается. ')}
               </small>
             </section>
           )}
@@ -166,13 +183,19 @@ export function CourseLesson({
               <p>{example.expected}</p>
             </section>
           ))}
-          <h3>На что опереться</h3>
+          <h3>{tr('На что опереться')}</h3>
           <p>
             {lesson.prerequisites.length
-              ? `Предыдущий модуль: ${lessons.find((l) => l.id === lesson.prerequisites[0])?.title}. Если он знаком, проверь себя без текста.`
-              : 'Предыдущие технические знания не нужны. Открой Terminal и двигайся по одному действию.'}
+              ? [
+                  tr('Предыдущий модуль: '),
+                  String(lessons.find((l) => l.id === lesson.prerequisites[0])?.title),
+                  tr('. Если он знаком, проверь себя без текста.'),
+                ].join('')
+              : tr(
+                  'Предыдущие технические знания не нужны. Открой Terminal и двигайся по одному действию.',
+                )}
           </p>
-          <h3>После этого фрагмента</h3>
+          <h3>{tr('После этого фрагмента')}</h3>
           <ul>
             {lesson.checks.map((c) => (
               <li key={c}>{c}</li>
@@ -183,8 +206,9 @@ export function CourseLesson({
       {tab === 1 && (
         <>
           <p className="muted">
-            Разбирай по одному понятию за сессию. После чтения закрой текст и объясни его своими
-            словами.
+            {tr(
+              ' Разбирай по одному понятию за сессию. После чтения закрой текст и объясни его своими словами. ',
+            )}
           </p>
           {lesson.questionIds.map((qid) => {
             const q = byId[qid];
@@ -193,10 +217,10 @@ export function CourseLesson({
                 <h3>{q.title}</h3>
                 <p>{q.mechanism}</p>
                 <p className="mistake">
-                  <strong>Ошибка.</strong> {q.weak}
+                  <strong>{tr('Ошибка.')}</strong> {q.weak}
                 </p>
                 <details>
-                  <summary>Вопрос интервью и перевод</summary>
+                  <summary>{tr('Вопрос интервью и перевод')}</summary>
                   <p lang="en">{q.en}</p>
                   <p className="translation">{q.ru}</p>
                 </details>
@@ -204,30 +228,30 @@ export function CourseLesson({
             );
           })}
           <button className="button secondary" onClick={() => onQuestions(lesson.questionIds)}>
-            Попробовать ответить без подсказки
+            {tr(' Попробовать ответить без подсказки ')}
           </button>
         </>
       )}
       {tab === 2 && (
         <>
           <section className="explanation">
-            <h3>Где запускать и что нужно</h3>
+            <h3>{tr('Где запускать и что нужно')}</h3>
             <p>{lesson.environment}</p>
           </section>
-          <h3>Разобранный пример</h3>
+          <h3>{tr('Разобранный пример')}</h3>
           <pre className="course-code">
             <code>{lesson.command}</code>
           </pre>
           <p>
-            <strong>Команды и параметры.</strong> {lesson.parameters}
+            <strong>{tr('Команды и параметры.')}</strong> {lesson.parameters}
           </p>
           <p>
-            <strong>Как проверить.</strong> {lesson.expected}
+            <strong>{tr('Как проверить.')}</strong> {lesson.expected}
           </p>
-          <h3>Самостоятельная задача</h3>
+          <h3>{tr('Самостоятельная задача')}</h3>
           <p>{lesson.task}</p>
           <label className="field-label" htmlFor="course-notes">
-            Мой результат и что осталось непонятным
+            {tr(' Мой результат и что осталось непонятным ')}
           </label>
           <textarea
             id="course-notes"
@@ -235,10 +259,12 @@ export function CourseLesson({
             maxLength={12000}
             value={progress.drafts[id] ?? ''}
             onChange={(e) => onDraft(e.target.value)}
-            placeholder="Что сделал, что увидел, чем подтвердил. Если среда недоступна — явно отметь это."
+            placeholder={tr(
+              'Что сделал, что увидел, чем подтвердил. Если среда недоступна — явно отметь это.',
+            )}
           />
           <button className="text-button" onClick={() => setShowSolution(!showSolution)}>
-            {showSolution ? 'Скрыть ориентир' : 'Я попробовал — показать ориентир'}
+            {showSolution ? tr('Скрыть ориентир') : tr('Я попробовал — показать ориентир')}
           </button>
           {showSolution && (
             <ol className="observations">
@@ -248,38 +274,39 @@ export function CourseLesson({
             </ol>
           )}
           <p className="notice">
-            Приложение показывает инструкции и не выполняет команды. AWS-изменения требуют
-            отдельного account/region/plan и понимания стоимости.
+            {tr(
+              ' Приложение показывает инструкции и не выполняет команды. AWS-изменения требуют отдельного account/region/plan и понимания стоимости. ',
+            )}
           </p>
         </>
       )}
       {tab === 3 && (
         <>
-          <h3>Слова этого модуля</h3>
+          <h3>{tr('Слова этого модуля')}</h3>
           <div className="lesson-words">
             {words.map((w) => (
               <div key={w.id}>
                 <div>
                   <strong lang="en">{w.term}</strong>
-                  <span>{w.ru}</span>
+                  <span>{locale === 'en' ? w.definition : w.ru}</span>
                 </div>
                 <button className="text-button" onClick={() => onWord(w.id)}>
-                  Тренировать
+                  {tr(' Тренировать ')}
                 </button>
               </div>
             ))}
           </div>
-          <h3>Скажи одну главную мысль</h3>
+          <h3>{tr('Скажи одну главную мысль')}</h3>
           <p lang="en" className="english-answer">
             {first.en}
           </p>
           <Speak text={first.en} />
           <details>
-            <summary>Образец и перевод</summary>
+            <summary>{tr('Образец и перевод')}</summary>
             <p lang="en">{first.answer}</p>
             <p className="translation">{first.translation}</p>
           </details>
-          <h3>Проверка понимания</h3>
+          <h3>{tr('Проверка понимания')}</h3>
           {lesson.checks.map((text, i) => (
             <label className="check-line" key={text}>
               <input
@@ -293,12 +320,13 @@ export function CourseLesson({
             </label>
           ))}
           <p className="muted">
-            Ставь отметки по своей попытке. Если получалось только с текстом, выбери повторение с
-            опорой.
+            {tr(
+              ' Ставь отметки по своей попытке. Если получалось только с текстом, выбери повторение с опорой. ',
+            )}
           </p>
           <div className="grade-buttons">
             <button className="button secondary" onClick={() => onRate('hint')}>
-              Вернуться с опорой
+              {tr(' Вернуться с опорой ')}
             </button>
             <button
               className="button"
@@ -308,13 +336,13 @@ export function CourseLesson({
                 onRate('good');
               }}
             >
-              Отметить модуль разобранным
+              {tr(' Отметить модуль разобранным ')}
             </button>
           </div>
         </>
       )}
       <div className="lesson-bottom">
-        <span className="muted">Отметка чтения не означает освоение навыка.</span>
+        <span className="muted">{tr('Отметка чтения не означает освоение навыка.')}</span>
         <button
           className="button secondary"
           onClick={() => {
@@ -322,7 +350,7 @@ export function CourseLesson({
             if (tab < 3) setTab(tab + 1);
           }}
         >
-          {tab < 3 ? 'Отметить часть и продолжить' : 'Отметить часть прочитанной'}
+          {tab < 3 ? tr('Отметить часть и продолжить') : tr('Отметить часть прочитанной')}
         </button>
       </div>
     </div>

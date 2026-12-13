@@ -1,0 +1,1211 @@
+{
+  "chapters": [
+    {
+      "number": 101,
+      "title": "Linux and the terminal",
+      "icon": "terminal",
+      "level": "foundation",
+      "goal": "Understand the foundations before tackling Middle-level questions.",
+      "outcome": "Explain the mechanism in simple words and verify the result.",
+      "prereq": "You can start from scratch.",
+      "intro": [],
+      "sources": [
+        "S03",
+        "S71"
+      ],
+      "figures": [
+        "02_resources"
+      ],
+      "questionIds": [
+        "B001",
+        "B002",
+        "B003",
+        "B004",
+        "B005",
+        "B006"
+      ]
+    },
+    {
+      "number": 102,
+      "title": "Networking without magic",
+      "icon": "network",
+      "level": "foundation",
+      "goal": "Understand the foundations before tackling Middle-level questions.",
+      "outcome": "Explain the mechanism in simple words and verify the result.",
+      "prereq": "You can start from scratch.",
+      "intro": [],
+      "sources": [
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "figures": [
+        "04_request_path"
+      ],
+      "questionIds": [
+        "B007",
+        "B008",
+        "B009",
+        "B010",
+        "B011",
+        "B012"
+      ]
+    },
+    {
+      "number": 103,
+      "title": "Git and delivering changes",
+      "icon": "git",
+      "level": "foundation",
+      "goal": "Understand the foundations before tackling Middle-level questions.",
+      "outcome": "Explain the mechanism in simple words and verify the result.",
+      "prereq": "You can start from scratch.",
+      "intro": [],
+      "sources": [
+        "S08",
+        "S09",
+        "S43"
+      ],
+      "figures": [
+        "01_three_results"
+      ],
+      "questionIds": [
+        "B013",
+        "B014",
+        "B015",
+        "B016",
+        "B017",
+        "B018"
+      ]
+    },
+    {
+      "number": 104,
+      "title": "AWS foundations",
+      "icon": "cloud",
+      "level": "foundation",
+      "goal": "Understand the foundations before tackling Middle-level questions.",
+      "outcome": "Explain the mechanism in simple words and verify the result.",
+      "prereq": "You can start from scratch.",
+      "intro": [],
+      "sources": [
+        "S11",
+        "S12",
+        "S13",
+        "S18"
+      ],
+      "figures": [
+        "08_identities"
+      ],
+      "questionIds": [
+        "B019",
+        "B020",
+        "B021",
+        "B022",
+        "B023",
+        "B024"
+      ]
+    },
+    {
+      "number": 105,
+      "title": "Containers and Kubernetes",
+      "icon": "box",
+      "level": "foundation",
+      "goal": "Understand the foundations before tackling Middle-level questions.",
+      "outcome": "Explain the mechanism in simple words and verify the result.",
+      "prereq": "You can start from scratch.",
+      "intro": [],
+      "sources": [
+        "S25",
+        "S29",
+        "S30",
+        "S31"
+      ],
+      "figures": [
+        "07_images",
+        "09_cluster"
+      ],
+      "questionIds": [
+        "B025",
+        "B026",
+        "B027",
+        "B028",
+        "B029",
+        "B030"
+      ]
+    },
+    {
+      "number": 106,
+      "title": "Changing systems reliably",
+      "icon": "shield",
+      "level": "foundation",
+      "goal": "Understand the foundations before tackling Middle-level questions.",
+      "outcome": "Explain the mechanism in simple words and verify the result.",
+      "prereq": "You can start from scratch.",
+      "intro": [],
+      "sources": [
+        "S20",
+        "S21",
+        "S22",
+        "S32",
+        "S50"
+      ],
+      "figures": [
+        "06_terraform",
+        "16_restore"
+      ],
+      "questionIds": [
+        "B031",
+        "B032",
+        "B033",
+        "B034",
+        "B035",
+        "B036"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "B001",
+      "chapter": 101,
+      "level": "foundation",
+      "title": "Current working directory",
+      "en": "What is the current working directory?",
+      "ru": "Что такое текущая рабочая папка?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "This is the directory the shell uses as the starting point for relative paths. The pwd command shows it; cd changes it. Changing into a directory does not run the programs stored there.",
+      "answer": "It is the directory my shell is currently using. Relative paths start there. I can check it with pwd and change it with cd.",
+      "translation": "Это папка, которую сейчас использует оболочка. Относительные пути начинаются в ней. Я могу проверить её командой pwd и изменить через cd.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Run pwd in your project directory. Explain where the path ./README.md will be read from.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B002",
+      "chapter": 101,
+      "level": "foundation",
+      "title": "Commands and options",
+      "en": "What does a command-line option change?",
+      "ru": "Что меняет параметр командной строки?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A program receives arguments. In ls -l, the ls command lists directory contents, while -l selects a detailed format. An option’s meaning depends on the program: the same letter can mean different things in different commands.",
+      "answer": "An option changes how a command behaves. For example, ls -l uses a detailed listing. I check the help for that specific command.",
+      "translation": "Параметр меняет поведение команды. Например, ls -l показывает подробный список. Я проверяю справку именно этой команды.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Compare ls and ls -l in your working directory. Explain what changed.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B003",
+      "chapter": 101,
+      "level": "foundation",
+      "title": "Absolute paths",
+      "en": "How is an absolute path different from a relative path?",
+      "ru": "Чем абсолютный путь отличается от относительного?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "In Linux, an absolute path starts at the root /. A relative path depends on the working directory. A dot . means the current directory; .. means its parent. A container has its own filesystem namespace: a host path does not necessarily exist inside it.",
+      "answer": "An absolute path starts at the filesystem root. A relative path depends on the current directory. The same relative path can point to different files in different directories.",
+      "translation": "Абсолютный путь начинается от корня файловой системы. Относительный зависит от текущей папки. Один относительный путь может указывать на разные файлы в разных папках.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Give an absolute path and a relative path to one of your files. Do not delete anything.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B004",
+      "chapter": 101,
+      "level": "foundation",
+      "title": "Processes",
+      "en": "What is a process?",
+      "ru": "Что такое процесс?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A process is a running instance of a program, with an identifier, memory, permissions and open resources. A program file on disk and a running process are different things. The same program can be started multiple times.",
+      "answer": "A process is a running instance of a program. It has an ID, memory, permissions, and resources. A program file is not the same as a running process.",
+      "translation": "Процесс — выполняющийся экземпляр программы. У него есть идентификатор, память, права и ресурсы. Файл программы отличается от запущенного процесса.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "On a training Linux system, find one process in ps. Name its program, PID and user; do not terminate it.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B005",
+      "chapter": 101,
+      "level": "foundation",
+      "title": "Services and applications",
+      "en": "What is a service?",
+      "ru": "Что такое сервис?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "The word service depends on the context. In Linux, it usually means background work managed by a service manager such as systemd. In Kubernetes, a Service is a networking API object. The Linux active state does not yet confirm a useful application response.",
+      "answer": "On Linux, a service is usually a background application managed by a service manager. I check both the process and the application response. Kubernetes Service has a different meaning.",
+      "translation": "В Linux сервисом обычно называют фоновое приложение под управлением service manager. Я проверяю и процесс, и ответ приложения. Kubernetes Service означает другое.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Explain why a running process might not respond to a user. Name one check for each level.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B006",
+      "chapter": 101,
+      "level": "foundation",
+      "title": "Environment variables",
+      "en": "What is an environment variable?",
+      "ru": "Что такое переменная окружения?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "An environment variable is a string value passed to a process when it starts. An application can read configuration from it. Changing a variable in one terminal does not automatically change the environment of an already running process. Secrets must not be written to logs.",
+      "answer": "It is a named value available to a process. Applications can use it for configuration. Changing it in my shell does not automatically update an already running service.",
+      "translation": "Это именованное значение, доступное процессу. Приложения могут использовать его для конфигурации. Изменение в оболочке автоматически не обновляет работающий сервис.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Describe in words how a PORT value gets from the launch configuration to the process. Do not use real secrets.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B007",
+      "chapter": 102,
+      "level": "foundation",
+      "title": "IP addresses",
+      "en": "What is an IP address used for?",
+      "ru": "Для чего нужен IP-адрес?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "An IP address is used to address and deliver packets between network interfaces. It does not mean that an application is reachable: routes, allowed traffic and a listening process are also needed. A private IP is not a publicly reachable internet address.",
+      "answer": "An IP address helps identify a network destination. It does not prove that an application is reachable. I also check routing, access rules, and the listening service.",
+      "translation": "IP-адрес помогает определить сетевое назначение. Он не доказывает доступность приложения. Я также проверяю маршрутизацию, правила доступа и слушающий сервис.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Explain what else needs checking when the IP address is known but the application is unreachable.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B008",
+      "chapter": 102,
+      "level": "foundation",
+      "title": "DNS",
+      "en": "What does DNS do?",
+      "ru": "Что делает DNS?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "The Domain Name System associates domain names with records, such as A/AAAA address records. A DNS response does not establish an HTTP connection. Caching and TTL affect when clients see an update.",
+      "answer": "DNS resolves a name using records such as IP address records. It does not make the HTTP request. A cached answer may remain in use until its cache rules allow a refresh.",
+      "translation": "DNS разрешает имя через записи, например записи IP-адресов. Он не выполняет HTTP-запрос. Кэшированный ответ может использоваться до обновления по правилам кэша.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Describe what happens after a DNS response is received and before the application responds.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B009",
+      "chapter": 102,
+      "level": "foundation",
+      "title": "Ports",
+      "en": "What does a TCP port identify?",
+      "ru": "Что обозначает TCP-порт?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A port helps direct a transport connection to the correct endpoint on a host. For example, port 443 is commonly used for HTTPS. Allowing traffic in a network rule does not start a listener; declaring containerPort does not start an application either.",
+      "answer": "A port helps identify a transport endpoint on a host. HTTPS commonly uses port 443. Allowing a port in a firewall does not start a listening application.",
+      "translation": "Порт помогает определить транспортную конечную точку на хосте. HTTPS обычно использует 443. Разрешение порта в firewall не запускает слушающее приложение.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Distinguish three things: the port number in a URL, a firewall rule and the process’s listener.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B010",
+      "chapter": 102,
+      "level": "foundation",
+      "title": "HTTP requests",
+      "en": "What is an HTTP request?",
+      "ru": "Что такое HTTP-запрос?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "The Hypertext Transfer Protocol defines the exchange of requests and responses. A request has a method, a target, headers and sometimes a body. Status 200 describes the HTTP result of that response, but does not by itself confirm the entire business operation.",
+      "answer": "An HTTP request asks a server to perform an action on a resource. It includes a method, a target, headers, and sometimes a body. I check the response and the expected application result.",
+      "translation": "HTTP-запрос просит сервер выполнить действие над ресурсом. В нём есть метод, цель, заголовки и иногда тело. Я проверяю ответ и ожидаемый результат приложения.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "For a file upload, name the data that might go in the headers and the data that might go in the request body.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B011",
+      "chapter": 102,
+      "level": "foundation",
+      "title": "HTTPS and TLS",
+      "en": "What does HTTPS add to HTTP?",
+      "ru": "Что HTTPS добавляет к HTTP?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "HTTPS carries HTTP over Transport Layer Security. TLS protects the transport and allows the server to be verified using its certificate and name. It does not fix application errors or replace user authorization.",
+      "answer": "HTTPS uses TLS to protect the connection and authenticate the server when validation succeeds. It does not replace application authorization or guarantee that the application is correct.",
+      "translation": "HTTPS использует TLS для защиты соединения и проверки сервера при успешной валидации. Он не заменяет авторизацию в приложении и не гарантирует его правильность.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Explain the difference between a valid certificate and a user’s permission to download someone else’s file.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B012",
+      "chapter": 102,
+      "level": "foundation",
+      "title": "Latency and errors",
+      "en": "How is latency different from an error rate?",
+      "ru": "Чем задержка отличается от доли ошибок?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "Latency is the time taken to complete an operation. Error rate is the proportion of operations that failed according to the chosen definition. A service can respond successfully but too slowly. An average hides slow requests: percentiles and the distribution are useful.",
+      "answer": "Latency measures how long a request takes. Error rate measures how many requests fail. A service can have few errors and still be too slow for users.",
+      "translation": "Задержка измеряет длительность запроса. Доля ошибок показывает, сколько запросов неуспешны. Ошибок может быть мало, а сервис всё равно слишком медленный.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Name two independent metrics for checking a user-facing API.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B013",
+      "chapter": 103,
+      "level": "foundation",
+      "title": "Repositories and commits",
+      "en": "What is a Git commit?",
+      "ru": "Что такое commit в Git?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A repository stores version history. A commit records a snapshot of tracked files, with metadata and links to its ancestors. It is not a deployment command: the running system may use a different commit or artifact.",
+      "answer": "A commit records a version of tracked files and its history links. It identifies a source version. It does not prove that this version is running in an environment.",
+      "translation": "Commit фиксирует версию отслеживаемых файлов и связи истории. Он определяет версию исходного кода, но не доказывает, что она работает в среде.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Explain what evidence is needed between a commit and a running version of the application.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B014",
+      "chapter": 103,
+      "level": "foundation",
+      "title": "Branches",
+      "en": "What is a Git branch?",
+      "ru": "Что такое ветка Git?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A branch is a movable name pointing to a commit. It allows a separate line of work. Switching a local branch does not by itself change the remote repository or production.",
+      "answer": "A branch is a movable name pointing to a commit. It helps organize a line of work. Switching my local branch does not deploy a change or update the remote by itself.",
+      "translation": "Ветка — перемещаемое имя, указывающее на commit. Она помогает организовать линию работы. Локальное переключение не развёртывает изменение и само не обновляет remote.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Explain the difference between a local branch, a remote branch and a production environment.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B015",
+      "chapter": 103,
+      "level": "foundation",
+      "title": "Pull requests",
+      "en": "Why use a pull request?",
+      "ru": "Для чего нужен pull request?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A pull request is a proposed change on a collaboration platform. It connects a diff, discussion and checks. Review and passing checks reduce specific risks, but do not prove the behavior of the entire production system.",
+      "answer": "A pull request makes a change reviewable. It brings together the diff, discussion, and automated checks. I still verify deployment and application behavior after the change is released.",
+      "translation": "Pull request делает изменение доступным для review. Он объединяет diff, обсуждение и автоматические проверки. После выпуска я отдельно проверяю deployment и поведение приложения.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Name what to check in a PR besides whether the code runs.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B016",
+      "chapter": 103,
+      "level": "foundation",
+      "title": "Continuous Integration",
+      "en": "What does CI do?",
+      "ru": "Что делает CI?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "Continuous Integration is the practice of frequently integrating changes with automated checks. An event starts a workflow, and a runner executes its steps. A successful CI run means the configured checks succeeded, not that every possible check would succeed.",
+      "answer": "CI runs automated checks when changes are integrated. A runner executes the workflow steps. A passing result only covers the checks that were actually configured and run.",
+      "translation": "CI выполняет автоматические проверки при интеграции изменений. Runner исполняет шаги workflow. Успешный результат покрывает только настроенные и выполненные проверки.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Name three useful checks for this application before release.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B017",
+      "chapter": 103,
+      "level": "foundation",
+      "title": "Build and deployment",
+      "en": "How is a build different from a deployment?",
+      "ru": "Чем сборка отличается от deployment?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A build creates an artifact, such as a web bundle or container image. Deployment selects a version and delivers it to the runtime environment. Publishing an artifact to a registry is not the same as running it.",
+      "answer": "A build creates an artifact. A deployment selects a version and makes it available in an environment. Publishing an image to a registry does not prove that the application is running.",
+      "translation": "Сборка создаёт artifact. Deployment выбирает версию и делает её доступной в среде. Публикация image в registry не доказывает, что приложение работает.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Distinguish creating an S3 bucket, building the frontend and uploading website files to the bucket.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B018",
+      "chapter": 103,
+      "level": "foundation",
+      "title": "Secrets",
+      "en": "Why should secrets stay out of Git?",
+      "ru": "Почему секреты нельзя хранить в Git?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "Git history preserves old values, and copies spread between users and systems. Deleting a line does not revoke a credential. After a leak, first limit the risk and revoke or rotate the secret, then address the consequences according to the procedure.",
+      "answer": "Git history and copies can preserve an exposed secret. Deleting the latest line is not enough. I would revoke or rotate the credential and follow the incident procedure.",
+      "translation": "История и копии Git могут сохранить утёкший секрет. Удалить строку в последней версии недостаточно. Я отозвал бы или сменил credential и следовал процедуре инцидента.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "How do a .gitignore file, revoking a key and cleaning up history differ?",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B019",
+      "chapter": 104,
+      "level": "foundation",
+      "title": "Regions and Availability Zones",
+      "en": "How is an AWS Region different from an Availability Zone?",
+      "ru": "Чем Region отличается от Availability Zone?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A Region is an AWS geographic region. An Availability Zone is an isolated infrastructure zone within a Region. Spreading resources across AZs helps protect against specific failures if dependencies, capacity and failover are also designed for them.",
+      "answer": "A Region is a geographic area. An Availability Zone is an isolated infrastructure zone within a Region. Using multiple zones helps only when the full system can handle a zone failure.",
+      "translation": "Region — географическая область. Availability Zone — изолированная зона инфраструктуры внутри региона. Несколько зон помогают, только если вся система выдерживает отказ зоны.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Name a dependency that could remain a single point of failure even with two EC2 instances in different AZs.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B020",
+      "chapter": 104,
+      "level": "foundation",
+      "title": "Virtual machines",
+      "en": "What is an EC2 instance?",
+      "ru": "Что такое EC2 instance?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "Amazon Elastic Compute Cloud provides compute instances. A virtual machine needs an operating system, configuration, an application and monitoring. Creating an instance does not automatically install the required program or guarantee service availability.",
+      "answer": "An EC2 instance provides compute capacity. I still need to configure the operating system, run the application, and verify its health and network access.",
+      "translation": "EC2 instance предоставляет вычислительную мощность. Мне ещё нужно настроить ОС, запустить приложение и проверить его состояние и сетевой доступ.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Explain what actions remain after an EC2 instance has been successfully created.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B021",
+      "chapter": 104,
+      "level": "foundation",
+      "title": "VPCs and subnets",
+      "en": "What is a VPC?",
+      "ru": "Что такое VPC?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A Virtual Private Cloud is a logically isolated AWS virtual network. A subnet resides in one AZ and allocates part of the address space. Reachability is determined by routes and other components, not just by the public/private name.",
+      "answer": "A VPC is a logically isolated virtual network in AWS. A subnet uses part of its address range and belongs to one Availability Zone. Routes and access rules determine connectivity.",
+      "translation": "VPC — логически изолированная виртуальная сеть AWS. Subnet использует часть её адресов и принадлежит одной AZ. Связность определяют маршруты и правила доступа.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Explain why the name public-subnet does not by itself expose anything to the internet.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B022",
+      "chapter": 104,
+      "level": "foundation",
+      "title": "Security groups",
+      "en": "What does a security group control?",
+      "ru": "Что контролирует security group?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A security group provides stateful inbound and outbound traffic rules for supported resources. It does not grant IAM permissions or check business authorization. The source and port must match the actual request path.",
+      "answer": "A security group controls network traffic for attached resources. It does not grant IAM permissions or application access. I match its rules to the actual traffic path.",
+      "translation": "Security group контролирует сетевой трафик прикреплённых ресурсов. Она не выдаёт IAM permissions и доступ внутри приложения. Я согласую правила с реальным путём трафика.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Distinguish network access to a database from permission to execute an SQL query as a database user.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B023",
+      "chapter": 104,
+      "level": "foundation",
+      "title": "IAM roles",
+      "en": "What is an IAM role?",
+      "ru": "Что такое IAM role?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "AWS Identity and Access Management manages identities and access. A role can be assumed through an allowed trust path to obtain temporary credentials. Trust determines who can assume the role; permissions determine which actions are allowed afterward.",
+      "answer": "An IAM role provides temporary permissions when an allowed identity assumes it. The trust policy controls who can assume it. Permission policies control what the resulting session can do.",
+      "translation": "IAM role предоставляет временные полномочия, когда разрешённая identity принимает роль. Trust policy определяет, кто может это сделать. Permission policies определяют разрешённые действия сессии.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Explain the difference between trusting a GitHub token and allowing a file to be uploaded to S3.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B024",
+      "chapter": 104,
+      "level": "foundation",
+      "title": "Object storage",
+      "en": "What does Amazon S3 store?",
+      "ru": "Что хранит Amazon S3?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "Simple Storage Service stores objects in buckets. An object is addressed by a key and contains data and metadata. This is not an ordinary local disk. Having a bucket does not make its contents public or create an application.",
+      "answer": "S3 stores objects in buckets. Each object has a key, data, and metadata. It is not a normal local disk, and access depends on the configured permissions.",
+      "translation": "S3 хранит объекты в buckets. У объекта есть key, данные и metadata. Это не обычный локальный диск; доступ зависит от настроенных разрешений.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "For a static application, explain what is stored in S3 and who executes the JavaScript.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B025",
+      "chapter": 105,
+      "level": "foundation",
+      "title": "Docker images",
+      "en": "What is a container image?",
+      "ru": "Что такое container image?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "An image packages filesystem layers and startup metadata. It contains an application and its dependencies, but is not itself a running process. An image digest identifies its content; a tag can be reassigned.",
+      "answer": "An image packages application files, dependencies, and startup metadata. It is not a running process. A digest identifies the content, while a tag can point to different versions over time.",
+      "translation": "Image упаковывает файлы приложения, зависимости и metadata запуска. Он не является работающим процессом. Digest определяет содержимое, а tag со временем может указывать на разные версии.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Describe the path from a Dockerfile to an HTTP response and name where a running process appears.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B026",
+      "chapter": 105,
+      "level": "foundation",
+      "title": "Containers",
+      "en": "What is a container?",
+      "ru": "Что такое container?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A container runs processes with isolation and resource limits, using a selected image. It is not a complete separate virtual machine with its own independent kernel. On macOS, Linux containers usually run through a Linux VM.",
+      "answer": "A container runs isolated processes from an image with configured resources and runtime settings. Linux containers share the host kernel. On macOS, a Linux virtual machine usually provides that kernel.",
+      "translation": "Container запускает изолированные процессы из image с заданными ресурсами и runtime-настройками. Linux containers разделяют kernel хоста. На macOS её обычно предоставляет Linux VM.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Name what can differ between two containers created from the same image.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B027",
+      "chapter": 105,
+      "level": "foundation",
+      "title": "Registries",
+      "en": "What is a container registry?",
+      "ru": "Что такое container registry?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A registry stores and distributes container images. ECR is an AWS managed registry. Push and pull operations may use different identities and permissions. After an image is pulled, it still needs to be started and checked.",
+      "answer": "A registry stores and distributes container images. The publisher and the runtime may use different identities. A successful push does not prove that the runtime can pull or run the image.",
+      "translation": "Registry хранит и распространяет container images. Публикация и runtime могут использовать разные identities. Успешный push не доказывает, что runtime может скачать и запустить image.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "If CI can push but a node receives pull denied, whose permissions should be checked?",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B028",
+      "chapter": 105,
+      "level": "foundation",
+      "title": "Kubernetes Pods",
+      "en": "What is a Pod?",
+      "ru": "Что такое Pod?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A Pod is a Kubernetes execution unit with one or more co-located containers, a shared network environment and specified volumes. A Pod can exist in the API before it is assigned to a node and before the application is ready.",
+      "answer": "A Pod is a Kubernetes execution unit containing one or more colocated containers. Creating a Pod object does not prove that it has been scheduled, started, or made ready.",
+      "translation": "Pod — единица исполнения Kubernetes с одним или несколькими совместно размещёнными containers. Создание объекта не доказывает его назначение, запуск или readiness.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Name three different observations: the Pod is created, the container is running and the application is ready.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B029",
+      "chapter": 105,
+      "level": "foundation",
+      "title": "Deployments",
+      "en": "What does a Deployment manage?",
+      "ru": "Чем управляет Deployment?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A Deployment describes the desired state of an updatable set of Pods through ReplicaSets. A controller responds to differences between the current and desired state. A Deployment does not replace a Service, volumes or a check of the business result.",
+      "answer": "A Deployment manages a desired set of Pods through ReplicaSets and supports updates. Controllers work toward that desired state. I verify rollout and application behavior separately.",
+      "translation": "Deployment управляет желаемым набором Pods через ReplicaSets и поддерживает обновления. Controllers приближают систему к desired state. Rollout и работу приложения я проверяю отдельно.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "What happens to the desired replica count if one managed Pod is deleted?",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B030",
+      "chapter": 105,
+      "level": "foundation",
+      "title": "Kubernetes Services",
+      "en": "How does a Kubernetes Service find Pods?",
+      "ru": "Как Kubernetes Service находит Pods?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "For a typical selector-based Service, labels select Pods, and a controller maintains EndpointSlices. Endpoint readiness affects normal routing. Matching Deployment and Service names is not the selection mechanism.",
+      "answer": "A typical Service selects Pods by labels. EndpointSlices describe its backends and their conditions. Matching resource names is not how a Service selects Pods.",
+      "translation": "Обычный Service выбирает Pods по labels. EndpointSlices описывают backends и их состояния. Совпадение имён ресурсов не определяет выбор.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Explain why a Service with an incorrect selector might have no matching backends.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B031",
+      "chapter": 106,
+      "level": "foundation",
+      "title": "Infrastructure as Code",
+      "en": "What is Infrastructure as Code?",
+      "ru": "Что такое Infrastructure as Code?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "Infrastructure as Code describes infrastructure in version-controlled configuration executed by a tool. Review and a plan make the change inspectable. This does not eliminate actual API errors, permissions, result verification or costs.",
+      "answer": "Infrastructure as Code describes infrastructure in version-controlled files. Tools use that configuration to manage resources. I review the proposed change and verify the real result.",
+      "translation": "Infrastructure as Code описывает инфраструктуру в файлах под контролем версий. Инструменты управляют ресурсами по этой конфигурации. Я проверяю предполагаемое изменение и реальный результат.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Distinguish Terraform source files, resource creation and uploading an application version.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B032",
+      "chapter": 106,
+      "level": "foundation",
+      "title": "Terraform plans",
+      "en": "What does terraform plan show?",
+      "ru": "Что показывает terraform plan?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "A plan shows proposed changes based on configuration, state and data read from the system. It does not reserve resources or guarantee a successful apply. A saved plan is tied to specific inputs and requires protection because it may contain sensitive values.",
+      "answer": "A plan shows proposed infrastructure changes. It does not guarantee that apply will succeed. I review the target environment, replacements, and sensitive artifacts before applying it.",
+      "translation": "Plan показывает предполагаемые изменения инфраструктуры. Он не гарантирует успешный apply. Перед применением я проверяю целевую среду, replacements и чувствительные artifacts.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Name what to check in a plan before creating a CloudFront distribution and an S3 bucket.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B033",
+      "chapter": 106,
+      "level": "foundation",
+      "title": "Terraform state",
+      "en": "Why does Terraform use state?",
+      "ru": "Зачем Terraform использует state?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "State stores the relationships between managed configuration addresses and real objects, along with their known attributes. It is not a backup of user data or a perfect reflection of the current world. Drift is detected by reading and comparing.",
+      "answer": "State maps Terraform resource addresses to real objects and records known attributes. It is not a backup of application data. I protect it and use supported locking for shared work.",
+      "translation": "State связывает адреса ресурсов Terraform с реальными объектами и хранит известные атрибуты. Это не backup данных приложения. Я защищаю его и использую поддерживаемое locking при совместной работе.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Why are restoring state and restoring user files different tasks?",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B034",
+      "chapter": 106,
+      "level": "foundation",
+      "title": "Readiness",
+      "en": "What does readiness tell Kubernetes?",
+      "ru": "Что readiness сообщает Kubernetes?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "Readiness reports whether a container is ready to participate in a Pod’s work according to the configured check. Failure usually removes the endpoint from normal Service traffic, but does not by itself cause a restart. Liveness and startup have different functions.",
+      "answer": "Readiness indicates whether the application is ready to receive work according to its probe. A failed readiness check does not itself restart the container. Liveness serves a different purpose.",
+      "translation": "Readiness показывает, готово ли приложение получать работу по условиям probe. Неуспех readiness сам по себе не перезапускает container. Liveness выполняет другую задачу.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Why should Running and Ready not be treated as synonyms?",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B035",
+      "chapter": 106,
+      "level": "foundation",
+      "title": "Observability",
+      "en": "How do logs differ from metrics?",
+      "ru": "Чем logs отличаются от metrics?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "Logs describe individual events; metrics are numerical observations over time. Traces connect work across a chain of operations. The choice starts with a question about the symptom; a large amount of telemetry does not provide an answer by itself.",
+      "answer": "Logs describe events, while metrics summarize numerical observations over time. Traces connect operations across a request path. I choose the signal based on the question I need to answer.",
+      "translation": "Logs описывают события, metrics — числовые наблюдения во времени. Traces связывают операции по пути запроса. Я выбираю сигнал по вопросу, на который нужно ответить.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "What data would help distinguish an increase in latency from an increase in error rate after a release?",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    },
+    {
+      "id": "B036",
+      "chapter": 106,
+      "level": "foundation",
+      "title": "Backup and restore",
+      "en": "Why should you test a restore?",
+      "ru": "Зачем проверять восстановление из backup?",
+      "check": "Explain the concept and distinguish it from adjacent parts of the system.",
+      "mechanism": "The presence of a backup file does not prove that recovery is possible. It requires a readable copy, permissions, keys, a compatible procedure and verification of the data and application in an isolated environment. Recovery time and data loss are evaluated through an actual test.",
+      "answer": "A backup file does not prove recovery. I need a working restore procedure, the required access and keys, and checks of the restored data and application.",
+      "translation": "Файл backup не доказывает возможность восстановления. Нужны работающая процедура, доступ и ключи, а также проверка восстановленных данных и приложения.",
+      "logic": "The answer directly addresses the question, explains the mechanism and states the limits of what it confirms.",
+      "weak": "Listing familiar tools instead of explaining the action and its result.",
+      "followups": [
+        [
+          "How would you check that?",
+          "Как это проверить?",
+          "Name an observation that would specifically confirm your answer."
+        ],
+        [
+          "What does that not prove?",
+          "Чего это не доказывает?",
+          "Distinguish the result of this step from the next part of the system."
+        ]
+      ],
+      "task": "Design a safe restore check that will not overwrite production.",
+      "solution": "Check your understanding against the mechanism above: name the input, the component performing the action, the result and how to verify it. For a command, specify where it runs. Do not present someone else’s experience as your own.",
+      "extra": null
+    }
+  ]
+}

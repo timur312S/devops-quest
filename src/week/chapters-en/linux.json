@@ -175,10 +175,1625 @@
         "example": "I check files and processes separately."
       }
     ],
-    "phrase": "I would first check… — Сначала я бы проверил… Use this for a hypothetical approach. Say “I checked” only when you actually performed the action.",
+    "phrase": "I would first check… Use this for a hypothetical approach. Say “I checked” only when you actually performed the action.",
     "sources": [
       "https://docs.kernel.org/admin-guide/README.html",
       "https://docs.docker.com/engine/containers/run/"
+    ]
+  },
+  {
+    "day": 2,
+    "title": "Terminal and safe navigation",
+    "lead": "The same command can work with different files when you run it from another directory.",
+    "goal": "Explain the current directory, absolute and relative paths; create and check a training structure without sudo.",
+    "prerequisite": "Day 1: a shell runs commands in a specific environment.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "Where a path starts",
+        "body": [
+          "A directory stores the names of file system entries. The current working directory (cwd) is the starting point for a process's relative paths. The shell has its own cwd. A program started by the shell usually inherits this directory. cd changes the shell's directory; it does not move an independent process that is already running.",
+          "An absolute path starts with / and describes a location from the file system root. A relative path starts from cwd. For example, from /work/project, config/app.conf means /work/project/config/app.conf. From /work, the same text means /work/config/app.conf. Before changing files, run pwd and inspect the contents."
+        ]
+      },
+      {
+        "title": "Special names and quotes",
+        "body": [
+          "A dot, ., means the current directory; .. means its parent. At the start of an unquoted shell word, ~ usually expands to the user's home directory. / is the root, not the home directory. Do not confuse them. The name \"my project\" contains a space, so quotes keep it as one argument.",
+          "A command contains a program name, options and arguments. In mkdir -p project/config, -p creates any missing parent directories. The argument gives the location. Do not start your input with the $ shown in examples: it is the shell prompt, not part of the command. No such file or directory asks you to check the path and cwd, not immediately add sudo."
+        ]
+      },
+      {
+        "title": "Navigation as part of diagnosis",
+        "body": [
+          "In a work task, first check which machine and user you are using, then cwd, then the target of the change. This week we use one separate training directory. Do not use recursive deletion commands or experiment in system directories.",
+          "A DevOps example: a pipeline looks for configuration using a relative path. If the runner starts the step in a different directory, the file is not found even when its name is correct. The engineer should check the step's working directory and the actual checkout structure. This explains the cause; it is not a “random CI error.”"
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "/work",
+        "project",
+        "config",
+        "app.conf"
+      ],
+      "labels": [
+        "contains directory",
+        "contains directory",
+        "contains file"
+      ],
+      "caption": "The path hierarchy /work/project/config/app.conf. If cwd=/work/project, config/app.conf is enough. This is a hierarchy of names, not a network route."
+    },
+    "example": "From /work, run mkdir -p project/config. This creates the configuration directory. After cd project, pwd should end in /work/project; ls -ld config checks the directory. The path config now refers to the new cwd.",
+    "commands": [
+      {
+        "code": "pwd\nls -la",
+        "purpose": "Check cwd and its contents.",
+        "flags": "-l gives a detailed list; -a includes names starting with a dot.",
+        "expect": "An absolute path and a list of entries. The names depend on the environment.",
+        "verify": "Compare the printed path with the location you intend to edit."
+      },
+      {
+        "code": "mkdir -p project/config project/logs\ncd project\nprintf \"ready\\n\" > config/ready.txt",
+        "purpose": "Create the training project and marker. Only in the lab's /work directory.",
+        "flags": "-p creates parents; > writes stdout to a file and replaces its old contents.",
+        "expect": "project contains config and logs; config/ready.txt contains ready.",
+        "verify": "pwd; ls -ld config logs; cat config/ready.txt."
+      }
+    ],
+    "task": "From /work, create project/config and project/logs. Write ready to project/config/ready.txt. Return to /work before checking. In your notes, explain the absolute path to the marker and the relative path from /work/project.",
+    "variant": "Now cwd=/work/project/logs. How can you access the neighboring config/ready.txt without changing cwd? Predict the result first, then check.",
+    "solution": "From /work/project/logs, use ../config/ready.txt: .. goes up to project. The absolute path is /work/project/config/ready.txt. For the main task, use mkdir -p and printf as in the example; check with pwd and cat.",
+    "errors": [
+      "Confusing / with ~. Fix: identify the file system root and the home directory separately.",
+      "Copying $ before a command. Fix: enter only the command text."
+    ],
+    "questions": [
+      {
+        "prompt": "cwd=/work/project. What does config/app.conf mean?",
+        "options": [
+          "/config/app.conf",
+          "/work/project/config/app.conf",
+          "The home directory"
+        ],
+        "answer": 1,
+        "why": "A relative path starts from cwd."
+      },
+      {
+        "prompt": "What does cd .. do?",
+        "options": [
+          "Deletes a directory",
+          "Moves to the parent directory",
+          "Creates a hidden file"
+        ],
+        "answer": 1,
+        "why": ".. refers to the parent of the current directory."
+      },
+      {
+        "prompt": "How can you pass the name my project as one argument?",
+        "options": [
+          "mkdir my project",
+          "mkdir /",
+          "mkdir \"my project\""
+        ],
+        "answer": 2,
+        "why": "Quotes keep the space inside one argument."
+      },
+      {
+        "prompt": "How should you start investigating file not found?",
+        "options": [
+          "With sudo",
+          "With pwd and a path check",
+          "With chmod 777"
+        ],
+        "answer": 1,
+        "why": "A path error first requires checking the location."
+      },
+      {
+        "prompt": "cwd=/work/project/logs. How can you read the neighboring config/ready.txt?",
+        "options": [
+          "cat ../config/ready.txt",
+          "cat ./logs/config/ready.txt",
+          "cd /ready.txt"
+        ],
+        "answer": 0,
+        "why": "The shared parent of logs and config is project."
+      }
+    ],
+    "english": {
+      "en": "Why can a relative path work locally but fail in CI?",
+      "ru": "Почему относительный путь работает локально, но не работает в CI?",
+      "answer": "The working directory may be different. I would print the current directory and list the expected files. Then I would use the correct working directory or a clear path.",
+      "translation": "Текущий каталог может отличаться. Я бы вывел его путь и список ожидаемых файлов. Затем выбрал бы правильный рабочий каталог или явно указанный путь.",
+      "logic": "The answer gives a cause, an observation and a corrective action. You do not need to claim immediately that the CI service itself is the problem.",
+      "follow": [
+        [
+          "What is an absolute path?",
+          "Что такое абсолютный путь?"
+        ],
+        [
+          "Would sudo fix a wrong path?",
+          "Исправит ли sudo неправильный путь?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "directory",
+        "ru": "каталог",
+        "example": "The directory is empty."
+      },
+      {
+        "en": "relative",
+        "ru": "относительный",
+        "example": "This is a relative path."
+      },
+      {
+        "en": "current",
+        "ru": "текущий",
+        "example": "Check the current directory."
+      },
+      {
+        "en": "argument",
+        "ru": "аргумент",
+        "example": "The command takes one argument."
+      },
+      {
+        "en": "parent",
+        "ru": "родительский",
+        "example": "Go to the parent directory."
+      },
+      {
+        "en": "locate",
+        "ru": "найти расположение",
+        "example": "I need to locate the config file."
+      }
+    ],
+    "phrase": "Let me check the working directory first. Use this natural phrase to explain an action during troubleshooting.",
+    "sources": [
+      "https://www.gnu.org/software/coreutils/manual/coreutils.html",
+      "https://www.gnu.org/software/bash/manual/bash.html"
+    ]
+  },
+  {
+    "day": 3,
+    "title": "Files, configuration and links",
+    "lead": "A service has settings and data. Their roles differ, even when both look like text files.",
+    "goal": "Distinguish configuration, data, executable files and symbolic links. Understand why changing a file does not always change a running process.",
+    "prerequisite": "Day 2: absolute and relative paths.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "A file's role matters more than its extension",
+        "body": [
+          "Configuration contains behavior settings, such as MODE=training. Data is information that an application processes or stores. An executable file contains a program or a script that can be passed to an interpreter. A log stores observations about events. The .conf extension helps people, but does not itself define OS behavior.",
+          "An application may read configuration at startup, reload it on command or watch the file. Do not assume a configuration change has been applied automatically. First learn how the particular application works, then check its state, logs and required behavior. Restarting without these checks may hide the original cause."
+        ]
+      },
+      {
+        "title": "A name and an object",
+        "body": [
+          "A symbolic link (symlink) is a separate object that stores a path to a target. When you access the link, the system follows it to the target. If the target path disappears, the link can remain and become broken. It is not a backup: changes to the target are visible through the link.",
+          "A relative link target is resolved from the directory containing the link, not the directory from which you later read it. /work/day3/current.conf can store the target config/app.conf. It then reads /work/day3/config/app.conf. Moving the link without the target can break the connection. A hard link is different: another name for the same file object. We do not create one today."
+        ]
+      },
+      {
+        "title": "What to check before editing",
+        "body": [
+          "First check the object type, location and actual contents. ls -l shows the object and where a symlink points; cat shows readable data; comparison with the expected value checks the result. Pay attention to case: app.conf and App.conf can be different names. The training disk in Linux is case-sensitive.",
+          "A training .env must not contain real passwords. Do not copy the contents of work secret files into notes or logs. This week uses only MODE=training. Future lessons cover secret management separately. For now, distinguish a training configuration example from permission to print production credentials."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "current.conf (link)",
+        "config/app.conf",
+        "MODE=training",
+        "Process reads"
+      ],
+      "labels": [
+        "path resolution",
+        "contents",
+        "at startup / reload"
+      ],
+      "caption": "The link leads to the configuration; the process uses it according to the application's rules. The arrow does not mean the process updates automatically after every write."
+    },
+    "example": "Create config/app.conf and a link current.conf next to config. ln -s config/app.conf current.conf stores a relative path. cat current.conf shows the same settings. If you use app.conf as the target instead of config/app.conf, the link points elsewhere and reading fails.",
+    "commands": [
+      {
+        "code": "mkdir -p day3/config\nprintf \"MODE=training\\n\" > day3/config/app.conf\ncd day3\nln -s config/app.conf current.conf",
+        "purpose": "Create a configuration file and link. Run once from /work.",
+        "flags": "-s creates a symbolic link. The target comes first, then the link name.",
+        "expect": "current.conf -> config/app.conf. Creating an existing link again produces an expected error.",
+        "verify": "ls -l current.conf; cat current.conf."
+      },
+      {
+        "code": "cat config/app.conf\nls -l current.conf",
+        "purpose": "Compare the target and the link. From /work/day3.",
+        "flags": "-l shows the link's type and target.",
+        "expect": "MODE=training and an arrow pointing to config/app.conf.",
+        "verify": "Reading current.conf should return the same contents."
+      }
+    ],
+    "task": "In /work/day3, create config/app.conf containing only MODE=training and a relative link current.conf pointing to it. Check both the contents and object type. Return to /work. Explain in your notes why the link is not a backup.",
+    "variant": "If you move the file to config/v2.conf and leave the link unchanged, what will cat current.conf show? Which connection should you check before restarting the service?",
+    "solution": "cat current.conf cannot read the previous target if it no longer exists. ls -l current.conf shows the stored path. For the main task, the link must contain config/app.conf and point to an existing file with MODE=training. Changing a link or file alone does not prove that the process applied the setting.",
+    "errors": [
+      "Treating a symlink as a copy. Fix: read the target and identify the shared data source.",
+      "Restarting the service before checking the path. Fix: first check that the configuration exists and inspect its contents."
+    ],
+    "questions": [
+      {
+        "prompt": "What does a symbolic link store?",
+        "options": [
+          "A guaranteed copy of the data",
+          "A path to the target",
+          "A process PID"
+        ],
+        "answer": 1,
+        "why": "A link points through a path; it can remain without its target."
+      },
+      {
+        "prompt": "The link /work/day3/current.conf contains config/app.conf. Where is the target?",
+        "options": [
+          "/work/day3/config/app.conf",
+          "In the reading process's cwd",
+          "Always in /config"
+        ],
+        "answer": 0,
+        "why": "A relative target is resolved from the link's directory."
+      },
+      {
+        "prompt": "A file has changed. What should you check next?",
+        "options": [
+          "Nothing: everything is already applied",
+          "Only the file name",
+          "How the process applies settings and whether the required behavior works"
+        ],
+        "answer": 2,
+        "why": "The application defines how configuration is reloaded."
+      },
+      {
+        "prompt": "What best confirms that a link works?",
+        "options": [
+          "One name in a listing",
+          "Its type/target and successful reading of the required contents",
+          ".conf in the name"
+        ],
+        "answer": 1,
+        "why": "A name does not prove that the target exists or is correct."
+      },
+      {
+        "prompt": "The link's target was deleted. What can happen?",
+        "options": [
+          "The link remains, but reading fails",
+          "The link becomes a backup",
+          "The process always stops"
+        ],
+        "answer": 0,
+        "why": "The link's lifecycle is separate from the target file."
+      }
+    ],
+    "english": {
+      "en": "Is a symbolic link a backup of a file?",
+      "ru": "Является ли символическая ссылка резервной копией файла?",
+      "answer": "No. A symbolic link points to a path. If the target is missing, the link may be broken. I would check both the link and its target before changing the service.",
+      "translation": "Нет. Символическая ссылка указывает на путь. Если цель отсутствует, ссылка может не работать. Я бы проверил и ссылку, и цель до изменения сервиса.",
+      "logic": "The answer shows the mechanism, consequence and a reasonable diagnostic order. A backup is an independent, recoverable copy, which a link does not provide.",
+      "follow": [
+        [
+          "When does an app read its configuration?",
+          "Когда приложение читает конфигурацию?"
+        ],
+        [
+          "What happens if you move the target?",
+          "Что произойдёт при перемещении цели?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "configuration",
+        "ru": "конфигурация",
+        "example": "The configuration defines the mode."
+      },
+      {
+        "en": "target",
+        "ru": "цель",
+        "example": "The target file is missing."
+      },
+      {
+        "en": "link",
+        "ru": "ссылка",
+        "example": "The link points to the config."
+      },
+      {
+        "en": "contents",
+        "ru": "содержимое",
+        "example": "I checked the file contents."
+      },
+      {
+        "en": "apply",
+        "ru": "применить",
+        "example": "The app must apply the new setting."
+      },
+      {
+        "en": "missing",
+        "ru": "отсутствующий",
+        "example": "A required file is missing."
+      }
+    ],
+    "phrase": "The file exists, but that does not confirm… Continue with a specific limit of the observation.",
+    "sources": [
+      "https://www.gnu.org/software/coreutils/manual/coreutils.html"
+    ]
+  },
+  {
+    "day": 4,
+    "title": "Streams, redirection and search",
+    "lead": "Useful diagnosis keeps the original data and extracts the signal you need.",
+    "goal": "Separate stdin, stdout and stderr. Explain a pipe, > and >>; select errors from a log while keeping the original.",
+    "prerequisite": "Day 3: files and their contents.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "Three standard streams",
+        "body": [
+          "Standard input (stdin), number 0, is the channel from which a program receives input. Standard output (stdout), number 1, usually carries results. Standard error (stderr), number 2, usually carries diagnostic messages. “Usually” matters: each program chooses what to write to each stream.",
+          "By default, stdout and stderr often appear in the same Terminal window, but they are different channels. Therefore, > result.txt can save a result while an error still appears on screen. Use 2> to redirect stderr explicitly. An empty result.txt does not prove there was no error."
+        ]
+      },
+      {
+        "title": "What the shell connects",
+        "body": [
+          "The > redirection opens a file for output and replaces its previous contents. >> appends to the end. A pipe, written |, connects one command's stdout to the next command's stdin. It transfers a stream; it does not require an intermediate file. A normal | does not pass stderr onward.",
+          "In grep ERROR app.log > errors.txt, grep reads app.log, selects matching lines and prints them to stdout. The shell redirects stdout to errors.txt. The input file stays unchanged. However, grep ERROR app.log > app.log is dangerous: the shell opens the output before the command reads it and may erase the original data. Do not use the same path for input and an output that replaces contents."
+        ]
+      },
+      {
+        "title": "Reading results and exit codes",
+        "body": [
+          "Grep searches lines using a pattern. Here ERROR is a plain pattern without special characters. -n adds line numbers: useful for investigation, but it changes the output file's format. An exit code reports a command's result separately from text. For grep, 0 means matches were found, 1 means no matches, and 2 means an error. No matches does not always mean a failure.",
+          "By default, Bash uses the last command's exit code for a pipeline. A successful wc -l after a failed input read does not make every stage successful. set -o pipefail changes this rule; the Bash block covers it later. For now, do not judge by one count: check stderr and the source file."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "app.log (original)",
+        "grep ERROR",
+        "stdout → errors.txt",
+        "stderr → Terminal"
+      ],
+      "labels": [
+        "read",
+        "matches",
+        "separate errors"
+      ],
+      "caption": "The first three blocks show data flow; the last is grep's separate diagnostic channel, not the next step after errors.txt. A normal pipe carries only stdout. The original and output files must have different paths."
+    },
+    "example": "The prepared app.log has four lines: two INFO and two ERROR. grep ERROR app.log > errors.txt saves the two errors. cat errors.txt checks the contents; wc -l errors.txt checks the number of lines. The number 2 does not prove the filter is correct without inspecting the lines themselves.",
+    "commands": [
+      {
+        "code": "grep ERROR app.log > errors.txt\ncat errors.txt\nwc -l errors.txt",
+        "purpose": "Extract errors from the prepared log. From /work.",
+        "flags": "> replaces errors.txt; wc -l counts lines.",
+        "expect": "ERROR config missing and ERROR worker stopped: two lines in total.",
+        "verify": "cat app.log confirms that the original four lines remain."
+      },
+      {
+        "code": "grep ERROR app.log | wc -l",
+        "purpose": "Count matches without an intermediate file.",
+        "flags": "| sends grep's stdout to wc's stdin.",
+        "expect": "The number 2 when the input is valid.",
+        "verify": "Compare with errors.txt; check command errors, not only the number."
+      }
+    ],
+    "task": "Without changing app.log, create errors.txt containing only the original ERROR lines, without line numbers. Then independently create infos.txt with the INFO lines. Explain in your notes where stderr goes and why input and output need different names.",
+    "variant": "grep UNKNOWN app.log prints no lines and returns 1. Does this prove the command is broken? Explain the difference between “not found” and “file cannot be read.”",
+    "solution": "grep ERROR app.log > errors.txt; grep INFO app.log > infos.txt. Each selection contains two lines. In the variant, grep's 1 means no matches; a read error is different (usually 2 for GNU grep) and also produces stderr. Do not mix the meanings used by different utilities.",
+    "errors": [
+      "Writing > app.log while reading the same app.log. Fix: use a separate result file.",
+      "Assuming a pipe passes all visible text. Fix: trace stdout and stderr separately."
+    ],
+    "questions": [
+      {
+        "prompt": "What does a normal pipe | connect?",
+        "options": [
+          "stdout on the left to stdin on the right",
+          "Always stderr to stdout",
+          "Two configuration files"
+        ],
+        "answer": 0,
+        "why": "A pipe connects process streams; stderr is separate."
+      },
+      {
+        "prompt": "What does > errors.txt do?",
+        "options": [
+          "Always appends",
+          "Opens the file and replaces its previous contents",
+          "Reads stdin"
+        ],
+        "answer": 1,
+        "why": "Appending requires >>."
+      },
+      {
+        "prompt": "Which option preserves the original?",
+        "options": [
+          "grep ERROR app.log > app.log",
+          "grep ERROR app.log > errors.txt",
+          "cat app.log > app.log"
+        ],
+        "answer": 1,
+        "why": "Different input and output paths prevent this operation from erasing the original."
+      },
+      {
+        "prompt": "grep returned 1 with no output. What does this usually mean?",
+        "options": [
+          "No matches",
+          "Always a disk failure",
+          "One match was found"
+        ],
+        "answer": 0,
+        "why": "For grep, 1 means no matches; this is not a universal rule for all programs."
+      },
+      {
+        "prompt": "grep ERROR missing.log | wc -l shows 0. What should you check?",
+        "options": [
+          "Nothing: everything succeeded",
+          "Only the CPU",
+          "stderr and whether each stage succeeded"
+        ],
+        "answer": 2,
+        "why": "Zero can result from a read error; the last stage does not prove the whole chain succeeded."
+      }
+    ],
+    "english": {
+      "en": "How would you extract errors from a log without changing the original file?",
+      "ru": "Как выбрать ошибки из журнала, не меняя исходный файл?",
+      "answer": "I would filter the log with grep and write the result to a separate file. Then I would inspect the result and confirm that the original log is unchanged. I would also check stderr.",
+      "translation": "Я бы отфильтровал журнал с помощью grep и записал результат в отдельный файл. Затем посмотрел бы результат и подтвердил, что исходный журнал не изменился. Также проверил бы stderr.",
+      "logic": "The answer includes input, transformation, separate output and verification. It does not claim every ERROR line has the same cause.",
+      "follow": [
+        [
+          "What is the difference between > and >>?",
+          "Чем отличаются > и >>?"
+        ],
+        [
+          "Does a pipe include stderr by default?",
+          "Включает ли pipe stderr по умолчанию?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "stream",
+        "ru": "поток",
+        "example": "This stream contains errors."
+      },
+      {
+        "en": "append",
+        "ru": "дописать",
+        "example": "Append the result to the file."
+      },
+      {
+        "en": "overwrite",
+        "ru": "перезаписать",
+        "example": "Do not overwrite the original log."
+      },
+      {
+        "en": "match",
+        "ru": "совпадение",
+        "example": "The command found two matches."
+      },
+      {
+        "en": "filter",
+        "ru": "отфильтровать",
+        "example": "I filtered the log."
+      },
+      {
+        "en": "unchanged",
+        "ru": "неизменённый",
+        "example": "The original file is unchanged."
+      }
+    ],
+    "phrase": "The output suggests…, but I would verify… Separate an observation from a final conclusion.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/bash.html",
+      "https://www.gnu.org/software/grep/manual/grep.html"
+    ]
+  },
+  {
+    "day": 5,
+    "title": "Permissions, users and least privilege",
+    "lead": "Permission denied is a reason to find out who needs which access.",
+    "goal": "Read owner/group/other and r/w/x. Choose a narrow change; explain directory permissions and the limits of sudo.",
+    "prerequisite": "Days 2–4: paths, file types and reading results.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "Who accesses the file",
+        "body": [
+          "A process runs with a user and group identity. A regular file has an owner, a group and a set of permissions. In our training case, without ACLs or special mechanisms, the relevant owner, group or other class is selected; permissions are not simply added across “all matching classes.” A service may run as a different user from your shell.",
+          "r means read: read the file. w means write: change its contents. x means execute: permission to run it. In ls -l, -rw-r----- means a regular file; the owner can read and write, the group can read, and others have no access. The first character is the object type; the next nine are three permission groups."
+        ]
+      },
+      {
+        "title": "Why a directory needs a separate check",
+        "body": [
+          "For a directory, r allows listing names, x allows following a known path (search/traverse), and w allows changing entries when other required conditions are met. Therefore, even a readable file may be unavailable to a process if its directory is inaccessible. Removing a file name depends on directory permissions and additional rules such as the sticky bit, not only on the file's own w permission.",
+          "In numeric mode, r=4, w=2 and x=1. 640 means owner rw (6), group r (4), and nothing for others (0). These numbers describe permissions, not ownership. chmod changes permissions; chown changes the owner. Do not apply chown to work resources without understanding the service identity and access policy."
+        ]
+      },
+      {
+        "title": "A narrow fix",
+        "body": [
+          "The training file config/private.conf belongs to you and has mode 000. The task is to allow only its owner to read and write. chmod 600 solves this; chmod 777 also gives everyone write and execute permissions that the task does not require. For group reading, 640 is another deliberate choice with the correct group.",
+          "sudo runs an allowed command with another identity under the sudo policy, often root. It does not fix every path problem or replace understanding permissions. The learner is not root in our container, and sudo is unnecessary. There is no SELinux, ACL or network file system here; these can affect access in real systems. State the limits of your conclusion in an interview."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Process: user",
+        "Path directories: x",
+        "File: owner/group/other",
+        "Required action r / w / x"
+      ],
+      "labels": [
+        "path access",
+        "permission class",
+        "allow or deny"
+      ],
+      "caption": "A simplified sequence for checking normal Unix permissions without ACL/SELinux. Correct file permissions do not compensate for missing directory traversal access."
+    },
+    "example": "ls -l config/private.conf shows ----------. The path is known, directories are accessible, and the current user owns the file. chmod 600 config/private.conf gives only that user rw. Check with ls -l and by reading the file. This changes exactly the access needed.",
+    "commands": [
+      {
+        "code": "id\nls -ld config\nls -l config/private.conf",
+        "purpose": "Find the identity and path permissions. From /work.",
+        "flags": "id shows UID/GID and groups; -d shows the directory itself.",
+        "expect": "User numbers/names and the file/directory mode.",
+        "verify": "Compare the owner with id and the required read operation."
+      },
+      {
+        "code": "chmod 600 config/private.conf\nls -l config/private.conf\ncat config/private.conf",
+        "purpose": "Give the owner read/write access. Only the training file.",
+        "flags": "600 = rw for the owner, 0 for the group and others.",
+        "expect": "-rw------- and the training line MODE=training.",
+        "verify": "Reading succeeds; the mode has no group/other permissions."
+      }
+    ],
+    "task": "In /work, fix config/private.conf so only the owner can read and write. Keep the file and its contents. Collect id, ls -ld config and ls -l for the file. Explain why 777 is excessive and how directory permissions affect the result.",
+    "variant": "New requirement: the owner needs rw, the group r, and others nothing. Which mode should you choose? What additional condition is needed for the service to read the file as a group member?",
+    "solution": "Main task: chmod 600 config/private.conf. New requirement: 640; the process user must belong to the relevant group, and path directories must allow traversal. chmod does not change owner/group and does not resolve every additional policy.",
+    "errors": [
+      "Giving 777 before checking identity. Fix: check id, owner, group, operation and the minimum mode needed.",
+      "Checking only the final file. Fix: check path directories and additional policies."
+    ],
+    "questions": [
+      {
+        "prompt": "What does 600 mean for a regular file?",
+        "options": [
+          "rw for everyone",
+          "rw for the owner, nothing for others",
+          "Only x for the owner"
+        ],
+        "answer": 1,
+        "why": "6=4+2; the remaining classes have 0."
+      },
+      {
+        "prompt": "Which command changes normal mode bits?",
+        "options": [
+          "chmod",
+          "pwd",
+          "grep"
+        ],
+        "answer": 0,
+        "why": "chmod changes permissions, not ownership."
+      },
+      {
+        "prompt": "A file is readable, but the process lacks x on its directory. What can happen?",
+        "options": [
+          "File access is still denied",
+          "The file is automatically copied",
+          "The process always uses root"
+        ],
+        "answer": 0,
+        "why": "Directory search/execute permission is needed to follow a path."
+      },
+      {
+        "prompt": "A service only needs to read settings. Why is 777 a poor fix?",
+        "options": [
+          "It gives everyone unnecessary write and execute access",
+          "Because 7 is not valid",
+          "Because it does not change the name"
+        ],
+        "answer": 0,
+        "why": "Minimum access depends on the action and identity."
+      },
+      {
+        "prompt": "Owner rw, group r, others nothing. Which mode?",
+        "options": [
+          "777",
+          "600",
+          "640"
+        ],
+        "answer": 2,
+        "why": "6 is owner rw; 4 is group r; 0 is others."
+      }
+    ],
+    "english": {
+      "en": "How would you troubleshoot a permission denied error?",
+      "ru": "Как ты стал бы разбирать ошибку отказа в доступе?",
+      "answer": "I would identify the user running the process. Then I would check the file owner, group, permissions, and parent directories. I would grant only the access the service needs and test the operation again.",
+      "translation": "Я бы определил пользователя процесса. Затем проверил владельца, группу, права файла и родительские каталоги. Выдал бы только нужный сервису доступ и повторно проверил операцию.",
+      "logic": "The answer considers identity, path, a narrow change and verification. Real systems may also require checking ACLs and security policies.",
+      "follow": [
+        [
+          "Why not use chmod 777?",
+          "Почему не использовать chmod 777?"
+        ],
+        [
+          "What does execute permission mean for a directory?",
+          "Что означает execute для каталога?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "permission",
+        "ru": "разрешение; право",
+        "example": "The process needs read permission."
+      },
+      {
+        "en": "owner",
+        "ru": "владелец",
+        "example": "Check the file owner."
+      },
+      {
+        "en": "grant",
+        "ru": "предоставить",
+        "example": "Grant only the required access."
+      },
+      {
+        "en": "deny",
+        "ru": "отказать",
+        "example": "The system denied access."
+      },
+      {
+        "en": "identity",
+        "ru": "идентичность",
+        "example": "Check the service identity."
+      },
+      {
+        "en": "required",
+        "ru": "необходимый",
+        "example": "This is the required permission."
+      }
+    ],
+    "phrase": "I would avoid broad permissions. Follow this with the specific action needed instead of a general slogan.",
+    "sources": [
+      "https://www.gnu.org/software/coreutils/manual/coreutils.html",
+      "https://www.gnu.org/software/coreutils/manual/html_node/Setting-Permissions.html"
+    ]
+  },
+  {
+    "day": 6,
+    "title": "Processes, signals and exit codes",
+    "lead": "Stopping a process and proving the result are different actions.",
+    "goal": "Find your process by PID, send SIGTERM and check termination; distinguish a signal, error text and exit code.",
+    "prerequisite": "Days 1 and 5: processes, users and permissions.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "How a process receives a stop request",
+        "body": [
+          "A PID is a numeric process identifier within its PID namespace. It changes between runs and may eventually be reused. Before sending a signal, check both the number and the program/context. Do not copy a PID from someone else's example.",
+          "A signal is a notification to a process from the OS or another process with the required permissions. SIGTERM requests termination and can be handled by the program, allowing it to close resources. SIGKILL cannot be caught; the process cannot perform its own cleanup. It is not a universal first step and does not fix the cause of a failure."
+        ]
+      },
+      {
+        "title": "Termination as an observation",
+        "body": [
+          "kill without an explicit signal usually sends SIGTERM. The name kill does not mean the process must disappear immediately: a handler can delay termination. Verification must consider timing and application behavior. In the exercise, we start our own sleep, save its PID, send TERM and wait for termination.",
+          "wait waits for a child process of the current shell and returns its status. Successfully sending a signal does not confirm that a user-facing function has completed. Successful process termination does not confirm data safety either. Later, service shutdown will require checking ongoing requests and data."
+        ]
+      },
+      {
+        "title": "Exit code is separate from output",
+        "body": [
+          "An exit code is an integer available to the shell after a command. 0 usually means success; a nonzero value means another result. Check its meaning in the documentation: grep 1 means no matches. $? holds the last executed command's status; the next command replaces it. Save it immediately if you need to analyze it later.",
+          "In Bash, signal termination is often represented as 128 plus the signal number; for example, TERM on Linux usually gives 143. Do not base portable conclusions only on a number: how the process ended and what the environment guarantees matter. The example shows output and status separately. A zombie is a terminated process whose parent has not yet collected its status; a PID's presence alone does not always mean useful work is running."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Shell starts",
+        "Child process",
+        "SIGTERM",
+        "wait receives status"
+      ],
+      "labels": [
+        "new PID",
+        "notification",
+        "termination"
+      ],
+      "caption": "The lifecycle of your own process. The controlling shell sends the signal and runs wait; the exit code describes termination, not the state of all service data."
+    },
+    "example": "Start sleep 300 in the background with &, and save $! in job_pid. ps confirms the command for that PID. kill -TERM sends the signal specifically to our child process. wait returns a status; save it immediately. Do not apply this example to another application's PID.",
+    "commands": [
+      {
+        "code": "sleep 300 &\njob_pid=$!\nps -p \"$job_pid\" -o pid=,comm=\nkill -TERM \"$job_pid\"\nwait \"$job_pid\"\njob_status=$?\nprintf \"status=%s\\n\" \"$job_status\"",
+        "purpose": "Start and gracefully stop your own test job. In the lab's interactive Bash, without set -e.",
+        "flags": "& means background; $! is the latest background job's PID; -TERM selects the signal; wait waits for a child.",
+        "expect": "ps shows sleep; wait returns a nonzero signal status, usually 143 in Bash/Linux.",
+        "verify": "Repeat ps for the saved PID immediately after wait: sleep should no longer be running."
+      },
+      {
+        "code": "false\nresult=$?\nprintf \"exit=%s\\n\" \"$result\"",
+        "purpose": "Observe a nonzero status separately, without stderr.",
+        "flags": "false returns failure without normal output. Save $? immediately.",
+        "expect": "exit=1; this does not require a printed error.",
+        "verify": "Compare the absence of text from false with the saved value."
+      }
+    ],
+    "task": "In the lab, start only your own sleep, get its PID, check ps, stop it with TERM and wait. Save the nonzero status in exit-status.txt. Record your observations and explain why you must not start with kill -9 for an unknown PID.",
+    "variant": "false finishes without text, then printf \"done\\n\" runs. Which status will $? now show, and why? How can you save false's actual result?",
+    "solution": "Use result=$? immediately after false. After successful printf, $? refers to printf instead. The main task's commands are in the example; write the saved job_status to exit-status.txt with printf \"%s\\n\" \"$job_status\" > exit-status.txt. A file containing a number is a training artifact, not proof of the origin of every action.",
+    "errors": [
+      "Treating every nonzero code as the same crash. Fix: read the status meaning for that utility.",
+      "Stopping a process using a copied PID. Fix: create your own process and verify it before signaling."
+    ],
+    "questions": [
+      {
+        "prompt": "What should you do before sending a signal to a PID?",
+        "options": [
+          "Check the intended process and context",
+          "Always choose PID 1",
+          "Restart the computer"
+        ],
+        "answer": 0,
+        "why": "PIDs can change and be reused."
+      },
+      {
+        "prompt": "What does SIGTERM offer compared with SIGKILL?",
+        "options": [
+          "It guarantees data safety",
+          "It lets the program handle the stop request",
+          "There is no difference"
+        ],
+        "answer": 1,
+        "why": "TERM can be handled; KILL cannot. This does not replace application guarantees."
+      },
+      {
+        "prompt": "When should you save $? for a command?",
+        "options": [
+          "After several other commands",
+          "Before running the command",
+          "Immediately after it finishes"
+        ],
+        "answer": 2,
+        "why": "$? refers to the last executed command."
+      },
+      {
+        "prompt": "false printed no error. What does this prove?",
+        "options": [
+          "The status is definitely 0",
+          "Text and status are separate result channels",
+          "The command did not run"
+        ],
+        "answer": 1,
+        "why": "Failure can occur without stderr."
+      },
+      {
+        "prompt": "kill returned 0. What else should you check?",
+        "options": [
+          "Actual termination and the required result",
+          "Nothing: all data is saved",
+          "Only the command's length"
+        ],
+        "answer": 0,
+        "why": "Accepting a signal is not the same as completing work or preserving data."
+      }
+    ],
+    "english": {
+      "en": "Why would you try SIGTERM before SIGKILL?",
+      "ru": "Почему стоит попробовать SIGTERM перед SIGKILL?",
+      "answer": "SIGTERM gives the process a chance to shut down cleanly. SIGKILL stops it without that chance. I would confirm the target process, send SIGTERM, and check whether it has exited before considering a stronger action.",
+      "translation": "SIGTERM даёт процессу возможность завершиться корректно. SIGKILL останавливает его без такой возможности. Я бы подтвердил нужный процесс, отправил SIGTERM и проверил завершение перед более жёстким действием.",
+      "logic": "The answer explains the mechanism and sequence. “Cleanly” describes the shutdown protocol's intention, not a promise that this program saved everything.",
+      "follow": [
+        [
+          "What does $? contain?",
+          "Что содержит $?"
+        ],
+        [
+          "Does a successful kill command prove the app is stopped?",
+          "Доказывает ли успешный kill, что приложение остановилось?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "signal",
+        "ru": "сигнал",
+        "example": "I sent a termination signal."
+      },
+      {
+        "en": "terminate",
+        "ru": "завершить",
+        "example": "Terminate only the test process."
+      },
+      {
+        "en": "graceful",
+        "ru": "корректный; мягкий",
+        "example": "The app supports graceful shutdown."
+      },
+      {
+        "en": "exit status",
+        "ru": "статус завершения",
+        "example": "Check the exit status."
+      },
+      {
+        "en": "background",
+        "ru": "фоновый режим",
+        "example": "The job runs in the background."
+      },
+      {
+        "en": "confirm",
+        "ru": "подтвердить",
+        "example": "Confirm the target process first."
+      }
+    ],
+    "phrase": "I haven’t done this in production yet, but I practiced… Continue with a training action you actually completed.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/bash.html"
+    ]
+  },
+  {
+    "day": 7,
+    "title": "Services, startup and logs",
+    "lead": "Bring the week together in one investigation: a service fails because of configuration, and restarting alone does not help.",
+    "goal": "Separate the manager, process, configuration and log. Recover the training worker and explain the limits of its checks.",
+    "prerequisite": "Days 1–6: files, permissions, streams, processes and termination.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "What we call a service",
+        "body": [
+          "A service is a program that performs a function for a system or its users, often over a long period. A service manager can start, stop and monitor it and apply restart policies. Linux VMs often use systemd; its unit describes management settings. Not every process is a systemd service, and not every container runs systemd.",
+          "In systemd, active and enabled answer different questions. Active describes a unit's current state; enabled usually configures activation through dependencies when the relevant target starts. enable alone does not mean the process is already running. Active also does not guarantee successful user requests: the unit type and the function being checked matter."
+        ]
+      },
+      {
+        "title": "From observation to a fix",
+        "body": [
+          "A reasonable order: clarify the symptom and time; inspect state; read the relevant log; check configuration and required permissions; make a small change; start or reload according to the service's rules; check the function. A log connects an event with time, but its last line is not always the root cause.",
+          "Our training worker needs INTERVAL to be an integer from 1 to 5. The initial value broken is invalid. The process writes ERROR invalid interval and exits. Blindly starting it again repeats the failure. INTERVAL=1 fixes the input; a new run creates RUNNING lines and a heartbeat. This is a controlled training process, not an HTTP server."
+        ]
+      },
+      {
+        "title": "Distinguishing containers and Linux VMs",
+        "body": [
+          "In the provided lab, worker.sh is a real Bash process, not a browser simulation. We start it manually; this container has no systemd. A successful worker run therefore does not mean you completed a systemctl exercise. This lab checks configuration, logs and observable process activity.",
+          "On a separate Linux VM with systemd, systemctl status demo.service --no-pager and journalctl -u demo.service -n 30 --no-pager are useful. These examples inspect an already installed demo.service unit, which a new VM may not have. Do not run them in macOS expecting the same output. Creating a unit and managing startup require a separate controlled environment; they do not happen automatically here."
+        ]
+      },
+      {
+        "title": "Your final explanation",
+        "body": [
+          "After the fix, ask: what was broken; which entry showed it; what did I change; which function now works; what have I not checked? The worker created a heartbeat line, but reboot survival, networking and production load were not tested. This precision makes an answer professional without invented experience.",
+          "Three roles listen for different details. A DevOps engineer expects mechanisms and evidence. An application developer wants to know which input prevented execution and how to reproduce it. A manager wants impact, a controlled fix and prevention. You can tell everyone the same honest training story with different levels of detail."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "INTERVAL configuration",
+        "Worker process",
+        "Log and heartbeat",
+        "Check result"
+      ],
+      "labels": [
+        "read at startup",
+        "observable action",
+        "compare with goal"
+      ],
+      "caption": "The training worker's verification flow. There is no systemd, network or automatic restart here. A real service adds a manager and an application check for the required function."
+    },
+    "example": "Starting with broken returned code 2. Read worker.log: invalid interval. Check worker.conf and change only the value. A new run produces RUNNING and a heartbeat. Stop your own PID and wait for termination. Three pieces of evidence: correct configuration, expected log and a nonempty heartbeat.",
+    "commands": [
+      {
+        "code": "bash /opt/quest/worker.sh\nworker_code=$?\nprintf \"worker exit=%s\\n\" \"$worker_code\"\ncat worker.log\ncat worker.conf",
+        "purpose": "Reproduce the failure in the prepared /work lab.",
+        "flags": "The script reads worker.conf; broken causes exit 2. Do not enable set -e in the interactive shell.",
+        "expect": "ERROR invalid interval; status 2. This is the expected first attempt.",
+        "verify": "Compare the message with INTERVAL in the file."
+      },
+      {
+        "code": "printf \"INTERVAL=1\\n\" > worker.conf\nbash /opt/quest/worker.sh &\nworker_pid=$!\nsleep 2\ncat heartbeat.txt\nkill -TERM \"$worker_pid\"\nwait \"$worker_pid\"",
+        "purpose": "Fix and check the worker, then stop your own job. Only in the lab.",
+        "flags": "& runs in the background; sleep allows observation time; worker_pid saves your worker's PID.",
+        "expect": "A line in heartbeat; RUNNING and STOPPED in worker.log after TERM is handled.",
+        "verify": "cat worker.conf; cat worker.log; bash /opt/quest/check.sh 7."
+      },
+      {
+        "code": "systemctl status demo.service --no-pager\njournalctl -u demo.service -n 30 --no-pager",
+        "purpose": "Reference example for inspecting a Linux VM with systemd and an installed demo.service. Do not run in this week's container.",
+        "flags": "status shows current state; -u filters by unit; -n 30 limits log entries; --no-pager prints directly.",
+        "expect": "State and entries for that unit; a VM without demo.service may report not found.",
+        "verify": "Compare error timing and configuration. These commands do not fix anything themselves."
+      }
+    ],
+    "task": "In /work, reproduce the worker failure, save the observation, fix worker.conf, obtain a heartbeat and stop your process. Run the day 7 checker. Write your account as: problem → task → action → verification → limits of the result.",
+    "variant": "After the edit, the file is correct, but the old process still uses the old value. How can you find out whether reload or restart is needed? Why is “the file is fixed” insufficient? Check application rules and verify new behavior.",
+    "solution": "The example gives the sequence. Verification should find INTERVAL=1, RUNNING, STOPPED and a heartbeat; this confirms the training scenario, not automatic startup through systemd. For the variant, learn how the application reads configuration, perform a supported reload/restart and check the applied behavior while considering operational impact.",
+    "errors": [
+      "Treating enabled as a synonym for running. Fix: separate startup configuration from current state.",
+      "Presenting a manual worker as a systemd lab. Fix: name the manager precisely, or state its absence."
+    ],
+    "questions": [
+      {
+        "prompt": "What does a service log mainly provide?",
+        "options": [
+          "Events for forming and checking a hypothesis",
+          "A guaranteed root cause in one line",
+          "Always a health confirmation"
+        ],
+        "answer": 0,
+        "why": "Logs are observations. Connect them with configuration and behavior."
+      },
+      {
+        "prompt": "Does systemctl enable alone mean a process is running?",
+        "options": [
+          "Yes, always",
+          "No: enabled and active differ",
+          "Only on a Mac"
+        ],
+        "answer": 1,
+        "why": "Enable configures unit activation; start/current state is a different action/state."
+      },
+      {
+        "prompt": "What should we check after a configuration edit?",
+        "options": [
+          "Only that the file was saved",
+          "Only a green UI color",
+          "That the setting was applied and the required function works"
+        ],
+        "answer": 2,
+        "why": "Editing disk contents does not update process state by itself."
+      },
+      {
+        "prompt": "The week's container starts the worker manually. Is this a systemd lab?",
+        "options": [
+          "No, it is a Bash worker with real files and a process",
+          "Yes, any background job is systemd",
+          "Yes, if there is a log"
+        ],
+        "answer": 0,
+        "why": "A process and a log do not imply a systemd manager."
+      },
+      {
+        "prompt": "A heartbeat appeared. What remains unproven?",
+        "options": [
+          "That the file exists",
+          "That the application survives reboot and is ready for production",
+          "That at least one write occurred"
+        ],
+        "answer": 1,
+        "why": "The check covers one specific function in the current training run."
+      }
+    ],
+    "english": {
+      "en": "Tell me how you would investigate a service that keeps failing to start.",
+      "ru": "Расскажи, как ты стал бы исследовать сервис, который постоянно не запускается.",
+      "answer": "I would check its status and recent logs first. In this training lab, the log showed an invalid interval. I corrected the configuration, started the worker, and verified its heartbeat. I have not tested this with systemd or production traffic yet.",
+      "translation": "Сначала я проверил бы состояние и последние записи журнала. В этой учебной работе журнал показал некорректный интервал. Я исправил конфигурацию, запустил worker и проверил heartbeat. С systemd и production-трафиком я это пока не проверял.",
+      "logic": "Use the sample after completing the real lab. Before completion, say “would” instead of “I corrected.” The account connects symptom, evidence, change, verification and an honest limit.",
+      "follow": [
+        [
+          "Why did restarting alone not help?",
+          "Почему одного перезапуска было недостаточно?"
+        ],
+        [
+          "What would you verify after a restart?",
+          "Что ты проверил бы после перезапуска?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "service",
+        "ru": "сервис",
+        "example": "The service failed to start."
+      },
+      {
+        "en": "restart",
+        "ru": "перезапустить",
+        "example": "A restart did not fix the configuration."
+      },
+      {
+        "en": "recent",
+        "ru": "недавний",
+        "example": "I checked the recent logs."
+      },
+      {
+        "en": "invalid",
+        "ru": "некорректный",
+        "example": "The interval was invalid."
+      },
+      {
+        "en": "recover",
+        "ru": "восстановить",
+        "example": "I recovered the training worker."
+      },
+      {
+        "en": "verify",
+        "ru": "проверить результат",
+        "example": "I verified the heartbeat."
+      }
+    ],
+    "phrase": "The root cause was…; I verified the fix by… Say “root cause” only when the causal connection is actually confirmed.",
+    "sources": [
+      "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html",
+      "https://www.freedesktop.org/software/systemd/man/latest/journalctl.html"
+    ]
+  },
+  {
+    "day": 8,
+    "title": "CPU, memory, disk space and inodes",
+    "lead": "The same symptom, “the service does not work,” can have very different causes. First identify the limited resource.",
+    "goal": "Distinguish CPU usage, available memory, file system space and free inodes; form a hypothesis from several observations.",
+    "prerequisite": "Days 1–7: processes, files, logs and result verification.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "Four different limits",
+        "body": [
+          "The CPU executes instructions, memory holds working data, and the file system stores file contents and metadata. A shortage of one resource does not prove a shortage of others. “Disk full” and “application out of memory” require different checks and fixes. Even high CPU usage alone is not an incident: connect it with latency, errors and expected load.",
+          "One measurement snapshot describes a moment, not the whole history. First clarify the symptom, time and environment; then compare measurements before and during failure. A cloud VM, container and process can have different limits. Free memory on a container host does not mean a particular container may use all of it."
+        ]
+      },
+      {
+        "title": "Memory: available matters more than free alone",
+        "body": [
+          "Linux uses memory for purposes including file caching. Low MemFree alone therefore does not prove a shortage. MemAvailable estimates the memory available for new applications without swapping. It is more useful for an initial check, but does not promise that every allocation will succeed. Consider container limits and failure messages.",
+          "In Linux, free -m shows memory in MiB, not free disk space. If a process stops unexpectedly, check its status and log instead of automatically declaring OOM (out of memory). Our exercises use prepared data. We do not trigger a real OOM, maximize CPU load or fill your computer's disk."
+        ]
+      },
+      {
+        "title": "Bytes and inodes",
+        "body": [
+          "On file systems with inodes, every file object needs metadata. An inode (index node) stores object information: type, permissions, owner and other attributes; a directory connects its name to it. Free bytes and the ability to create another object are different limits. Many small files can exhaust inodes while bytes remain available.",
+          "GNU df -h shows file system space usage in readable units; df -i shows inodes. Check the file system of the relevant path with df -h /work, not an unrelated mount. This summarizes used space; it does not identify the responsible process. du can estimate directory usage, but its result need not fully match df: open deleted files and other accounting details affect the picture."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Symptom and time",
+        "CPU / memory / FS",
+        "Compare limits",
+        "Check hypothesis"
+      ],
+      "labels": [
+        "collect observations",
+        "identify resource",
+        "after the change"
+      ],
+      "caption": "An investigation sequence, not a physical data path. Metrics do not replace a user-facing function check. Separating memory, bytes and inodes helps avoid scaling the wrong resource."
+    },
+    "example": "Dataset A: 12 GiB of space available, inode available=0, and an error creating a file. Inode exhaustion is a strong hypothesis. Dataset B: inodes and space are available, MemAvailable=40 MiB out of 4096, and the log records OOM. Investigate memory and process limits. These are fictional training snapshots, not measurements of your Mac.",
+    "commands": [
+      {
+        "code": "df -h /work\ndf -i /work",
+        "purpose": "Inspect space and inodes for the relevant file system. In the Linux container.",
+        "flags": "-h gives readable units; -i shows inodes. /work selects the path to investigate.",
+        "expect": "Tables with Available/Use% and IFree/IUse%; actual values depend on the environment.",
+        "verify": "Compare bytes and inodes separately. Another file system may use a different format."
+      },
+      {
+        "code": "free -m\nps -p \"$$\" -o pid=,comm=",
+        "purpose": "Inspect memory in Linux and your own process.",
+        "flags": "free -m uses MiB; ps selects the current shell. Do not run free on macOS expecting Linux output.",
+        "expect": "A memory table and a shell row. free may show the Linux VM host's memory rather than the container limit.",
+        "verify": "Check available memory and the container limit separately; do not conclude from free alone."
+      },
+      {
+        "code": "cat cases/resources.txt",
+        "purpose": "Read two prepared snapshots. From /work.",
+        "flags": "This is a fixture: training data, not a monitoring command.",
+        "expect": "CASE_A with inode_available=0; CASE_B with memory_available_mib=40 and OOM.",
+        "verify": "Connect the resource, symptom and supporting evidence."
+      }
+    ],
+    "task": "Read cases/resources.txt. Without creating a real resource shortage, write diagnoses to diagnosis8.txt: CASE_A=inodes and CASE_B=memory, one per line. Support your choice with numbers in your notes, propose a next check and state the limits of the conclusion.",
+    "variant": "free memory is low, but available memory is sufficient, there is no OOM, and the application responds normally. Must you increase RAM immediately? What additional data would you collect?",
+    "solution": "Create the file with printf \"CASE_A=inodes\\nCASE_B=memory\\n\" > diagnosis8.txt. A points to inodes; B points to memory with log confirmation. In the variant, low free alone is insufficient: inspect available memory, limits, load over time and symptoms. Do not delete others' files to free inodes without understanding their purpose.",
+    "errors": [
+      "Equating low free with OOM. Fix: check available memory, limits and logs.",
+      "Increasing disk size when inode_available=0 without checking the file system. Fix: check bytes, inodes and a safe way to remove the cause separately."
+    ],
+    "questions": [
+      {
+        "prompt": "Free GiB remain, but inode_available=0. What can happen?",
+        "options": [
+          "A new file cannot be created because of inode exhaustion",
+          "Memory must be full",
+          "The Git branch must be changed"
+        ],
+        "answer": 0,
+        "why": "Bytes and file object metadata have different limits."
+      },
+      {
+        "prompt": "MemFree is low, but MemAvailable is sufficient. What can you conclude?",
+        "options": [
+          "OOM is proven",
+          "MemFree alone is insufficient for diagnosis",
+          "The disk is empty"
+        ],
+        "answer": 1,
+        "why": "Some memory is used by potentially reclaimable cache; consider available memory and limits."
+      },
+      {
+        "prompt": "Which GNU command shows inodes for a specific path?",
+        "options": [
+          "free -m",
+          "ps -p 1",
+          "df -i /work"
+        ],
+        "answer": 2,
+        "why": "df -i switches from block accounting to inode accounting."
+      },
+      {
+        "prompt": "The Linux VM has free memory. Can a container still experience OOM?",
+        "options": [
+          "Yes, because of its own limit",
+          "No, there are no limits",
+          "Only when disk space is full"
+        ],
+        "answer": 0,
+        "why": "Host resources and a container's allowed resources are not the same."
+      },
+      {
+        "prompt": "CPU usage is high, with no errors and normal latency. Is this already an incident?",
+        "options": [
+          "Always",
+          "Not necessarily: consider the goal and operational impact",
+          "It is definitely a faulty disk"
+        ],
+        "answer": 1,
+        "why": "A metric needs a user symptom and expected load for context."
+      }
+    ],
+    "english": {
+      "en": "How would you investigate a server that cannot create new files?",
+      "ru": "Как исследовать сервер, который не может создавать новые файлы?",
+      "answer": "I would check permissions, free space, and available inodes on the relevant filesystem. Free bytes alone do not prove that a new file can be created. I would connect the error message with the resource limits before choosing a fix.",
+      "translation": "Я бы проверил права, свободное место и доступные inode на нужной файловой системе. Одни свободные байты не доказывают возможность создать файл. Я бы связал сообщение об ошибке с лимитами ресурсов до выбора исправления.",
+      "logic": "The answer offers several hypotheses and observations rather than reducing every error to one resource. Hypothetical “would” does not claim production experience.",
+      "follow": [
+        [
+          "Can memory look full because of cache?",
+          "Может ли память казаться заполненной из-за кэша?"
+        ],
+        [
+          "Why can a container fail when the host still has memory?",
+          "Почему контейнер может отказать, когда у хоста ещё есть память?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "available",
+        "ru": "доступный",
+        "example": "Check the available memory."
+      },
+      {
+        "en": "capacity",
+        "ru": "ёмкость",
+        "example": "The filesystem has limited capacity."
+      },
+      {
+        "en": "usage",
+        "ru": "использование",
+        "example": "CPU usage is high."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The container has a memory constraint."
+      },
+      {
+        "en": "exhausted",
+        "ru": "исчерпанный",
+        "example": "The available inodes are exhausted."
+      },
+      {
+        "en": "symptom",
+        "ru": "симптом",
+        "example": "Connect the metric to the symptom."
+      }
+    ],
+    "phrase": "Based on this snapshot, my hypothesis is… Then name an observation that would confirm or reject it.",
+    "sources": [
+      "https://docs.kernel.org/filesystems/proc.html",
+      "https://www.gnu.org/software/coreutils/manual/coreutils.html"
+    ]
+  },
+  {
+    "day": 9,
+    "title": "Packages, dependencies and environment",
+    "lead": "A program file can exist while running it by name still fails. Explore command lookup and passing settings.",
+    "goal": "Explain PATH, shell variables, environment variables and dependencies; distinguish installing a package from fixing a process environment.",
+    "prerequisite": "Days 2, 5 and 6: paths, execution permission and child processes.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "How the shell finds a command",
+        "body": [
+          "PATH is a variable containing a colon-separated list of directories. For an external command without /, the shell searches these directories for an executable; builtins and functions also exist. This is not a whole-disk search. A file in /work/bin does not become an available command simply by existing.",
+          "command -v helps show which name the current shell will find. An explicit path such as ./bin/quest-greet does not need PATH lookup for that name. Execution permissions and the interpreter still matter. Command not found, permission denied and a missing library describe different failure stages: do not try to fix all of them with one random package installation."
+        ]
+      },
+      {
+        "title": "Local variables and the child's environment",
+        "body": [
+          "A shell variable belongs to the current shell. An environment variable is passed to a child process when it starts. export marks a variable for this inheritance. APP_MODE=training before a normal external command sets the value for that run. Changing a variable in a child does not update the already running parent shell.",
+          "The training bin/quest-greet expects APP_MODE=training. Finding it by name is insufficient: you must pass the value. We use a setting for one run and do not print the entire environment, which could contain secrets at work. No permanent PATH change in profile files is required. Adding directories to PATH also affects which program is trusted: avoid unnecessary random writable directories."
+        ]
+      },
+      {
+        "title": "A package is not an environment",
+        "body": [
+          "A package is an installable software unit. A dependency is another component a program needs: a library, runtime or utility. A package manager installs packages and resolves declared dependencies from configured sources. It does not guarantee that the current service has the right PATH, variables or compatible configuration.",
+          "In Ubuntu, the APT index is a local list of available packages. apt update updates this list, not all installed programs. Installing a package and upgrading existing packages are separate operations. Automation uses apt-get. Course container packages are prepared during the build; networking is disabled and sudo is unnecessary. We do not run installation commands on your Mac."
+        ]
+      },
+      {
+        "title": "Versions and reproducibility",
+        "body": [
+          "“I have it installed” is insufficient to reproduce a result. You need the runtime version, dependencies and build method. An image tag helps choose a release, but is not an immutable digest. A lockfile records resolved versions in its format; it does not fix every environment setting.",
+          "A DevOps example: an interactive shell finds a tool, but a CI runner does not. First compare the process environment and executable path, then installation and versions. Do not copy all your environment variables into a pipeline: pass only necessary nonsecret settings and use supported secret handling methods."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "External command name",
+        "PATH directories",
+        "Executable file",
+        "Process + APP_MODE"
+      ],
+      "labels": [
+        "lookup",
+        "found with x allowed",
+        "startup environment"
+      ],
+      "caption": "Looking up an external command without / and starting a process. Builtins and functions are omitted. Finding the name and delivering the required variable to the application are separate checks."
+    },
+    "example": "quest-greet is in /work/bin. Initially, command -v quest-greet cannot find it in the normal PATH. Running it directly without APP_MODE prints an error. PATH=\"$PWD/bin:$PATH\" APP_MODE=training quest-greet starts one child process with the required settings; save its stdout to greeting.txt.",
+    "commands": [
+      {
+        "code": "printf \"%s\\n\" \"$PATH\"\ncommand -v bash\nls -l bin/quest-greet",
+        "purpose": "Check the search path, resolved Bash and training executable. From /work.",
+        "flags": "printf prints only PATH; command -v looks up a name; ls -l shows the mode.",
+        "expect": "Search directories, the Bash path and a file with owner x permission.",
+        "verify": "The file exists independently of whether its short name can be found."
+      },
+      {
+        "code": "./bin/quest-greet",
+        "purpose": "Try running without the required setting. From /work, with APP_MODE not yet set.",
+        "flags": "./ gives an explicit path, so PATH is not used for the script name.",
+        "expect": "ERROR APP_MODE must be training, status 4. If the variable was set earlier, the result may differ.",
+        "verify": "Save $? immediately after running and compare the message with the expected variable."
+      },
+      {
+        "code": "PATH=\"$PWD/bin:$PATH\" APP_MODE=training quest-greet > greeting.txt\ncat greeting.txt",
+        "purpose": "Pass settings to one run. From /work.",
+        "flags": "Two assignments before the command set its environment; > saves stdout.",
+        "expect": "hello from training. This syntax does not change the shell's global PATH for an external command.",
+        "verify": "cat greeting.txt; bash /opt/quest/check.sh 9."
+      }
+    ],
+    "task": "Without installing software or changing the shell profile, run quest-greet by its short name with APP_MODE=training. Save stdout to greeting.txt. Separate file presence, x permission, PATH lookup and environment passing in your notes.",
+    "variant": "A variable exists locally, but a new process cannot see it. What should you check? Why might export help here but not fix a missing executable?",
+    "solution": "From /work: PATH=\"$PWD/bin:$PATH\" APP_MODE=training quest-greet > greeting.txt. For the variant, check whether the variable is exported and inspect that process's environment. Use export APP_MODE=training or an assignment for one run. This does not create a file or install a package.",
+    "errors": [
+      "Treating apt update as upgrading all programs. Fix: separate the index, installation and upgrade.",
+      "Printing the whole env in a public CI log. Fix: check only the necessary nonsecret setting."
+    ],
+    "questions": [
+      {
+        "prompt": "What is PATH for?",
+        "options": [
+          "Listing directories used to search for external commands",
+          "Storing all AWS passwords",
+          "Changing file permissions"
+        ],
+        "answer": 0,
+        "why": "PATH defines name lookup locations, not access or installation."
+      },
+      {
+        "prompt": "A local shell variable is invisible to a child process. What might be needed?",
+        "options": [
+          "chmod 777",
+          "export or an assignment before the command",
+          "Restarting the Mac"
+        ],
+        "answer": 1,
+        "why": "A child process inherits the exported environment."
+      },
+      {
+        "prompt": "What does apt update do?",
+        "options": [
+          "Always upgrades all packages",
+          "Changes a service's PATH",
+          "Updates the local package index"
+        ],
+        "answer": 2,
+        "why": "Installation and upgrade are separate operations."
+      },
+      {
+        "prompt": "A file was found through PATH. Does this prove APP_MODE is correct?",
+        "options": [
+          "No: lookup and environment settings are separate checks",
+          "Yes, always",
+          "Only for root"
+        ],
+        "answer": 0,
+        "why": "A found program can fail because of a missing setting."
+      },
+      {
+        "prompt": "Which check does ./bin/quest-greet bypass?",
+        "options": [
+          "Execution permissions",
+          "Looking up quest-greet in PATH",
+          "Interpreter presence"
+        ],
+        "answer": 1,
+        "why": "An explicit path avoids PATH name lookup, but other startup requirements remain."
+      }
+    ],
+    "english": {
+      "en": "Why might a command work in your terminal but fail in CI?",
+      "ru": "Почему команда может работать в твоём терминале, но не в CI?",
+      "answer": "The runner may have a different PATH, environment, or installed dependencies. I would check which executable is found and which settings the process receives. Then I would make the required setup explicit and verify the command again.",
+      "translation": "У runner могут отличаться PATH, окружение или установленные зависимости. Я бы проверил, какой executable находится и какие настройки получает процесс. Затем явно задал бы нужную подготовку и проверил команду снова.",
+      "logic": "The answer forms testable hypotheses instead of a general “CI is broken.” There is no need to list settings containing real secrets.",
+      "follow": [
+        [
+          "What does export do?",
+          "Что делает export?"
+        ],
+        [
+          "Does apt update install every new version?",
+          "Устанавливает ли apt update все новые версии?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "dependency",
+        "ru": "зависимость",
+        "example": "The app needs this dependency."
+      },
+      {
+        "en": "inherit",
+        "ru": "наследовать",
+        "example": "The child process inherits the environment."
+      },
+      {
+        "en": "lookup",
+        "ru": "поиск",
+        "example": "The command lookup uses PATH."
+      },
+      {
+        "en": "explicit",
+        "ru": "явный",
+        "example": "Make the setup explicit."
+      },
+      {
+        "en": "compatible",
+        "ru": "совместимый",
+        "example": "We need compatible versions."
+      },
+      {
+        "en": "executable",
+        "ru": "исполняемый файл",
+        "example": "I checked which executable was found."
+      }
+    ],
+    "phrase": "It works in one environment, so I would compare… Name PATH, required settings and versions instead of “everything.”",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/bash.html",
+      "https://documentation.ubuntu.com/server/how-to/software/package-management/"
+    ]
+  },
+  {
+    "day": 10,
+    "title": "Linux practicum and first interview",
+    "lead": "A new case connects permissions, configuration, a process and logs. Collect evidence before changing the system.",
+    "goal": "Independently recover a training worker with two consecutive failures, verify the result and describe it honestly in an interview.",
+    "prerequisite": "Days 1–9. Make the main attempt without opening the answer; record any hints you use.",
+    "minutes": "60–90 minutes + independent practice",
+    "sections": [
+      {
+        "title": "Investigation scenario",
+        "body": [
+          "/work/incident contains a separate worker.conf. The application does not start. Restore the heartbeat without changing other training files or granting 777. This is the same worker in a different environment: initially, its owner cannot read the file; after restoring access, another problem appears in the contents.",
+          "This text defines the training case's boundaries. During the main independent attempt, do not open the ready-made sequence below. Form a hypothesis from the message, check the relevant file and user, make a minimal change and rerun. A changed message is a new observation; do not treat the first fix as full recovery."
+        ]
+      },
+      {
+        "title": "Five links in the evidence",
+        "body": [
+          "Problem: an observed startup failure. Task: get the expected heartbeat with correct configuration and narrow permissions. Actions: check identity/path/permissions/logs, fix input conditions and start your own process. Verification: observe the heartbeat, RUNNING, correct TERM termination and checker result. Conclusion: which conditions were violated and what remains untested.",
+          "Do not change all settings at once for a green status. After each change, keep the original observation and reason for acting. This explains the causal link: “After restoring read access, invalid interval appeared; after fixing the interval, the worker created a heartbeat.” Clearing the log before diagnosis makes the sequence harder to reconstruct."
+        ]
+      },
+      {
+        "title": "One project, three audiences",
+        "body": [
+          "For a DevOps engineer, focus on process user, directory, mode, configuration validation, PID and evidence. For an application developer, explain input conditions, failure messages and reproduction. For a manager, briefly give the goal, recovered function, controlled change and remaining risks. Do not invent production losses or SLAs for anyone.",
+          "An honest opening: “In my local training lab, I investigated a worker that failed to start.” Then describe actions you actually completed. If proposing a solution, use “I would…”. Opening a textbook does not become work experience. The goal is a clear, testable idea, not complex jargon."
+        ]
+      },
+      {
+        "title": "Three interview rounds",
+        "body": [
+          "First question: what was broken and what did you observe? Second: why did you choose these changes rather than sudo or 777? Third: how did you prove recovery and what checks remain? Record answers without the sample, then compare with the criteria: mechanism, narrow fix, observable function and limits of experience.",
+          "This checkpoint does not award a Middle level. It confirms completion of a specific foundation block. Later stages add networking, cloud identity, IaC, delivery and unfamiliar tasks. A gap after the first block is a review topic, not a reason to give yourself a high score. Free answers remain self-review: the application does not automatically assess their technical correctness."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Startup failure",
+        "Check identity / log",
+        "One change per step",
+        "Heartbeat + termination"
+      ],
+      "labels": [
+        "collect evidence",
+        "check hypothesis",
+        "confirm function"
+      ],
+      "caption": "The investigation sequence for a new training case. Two failures can appear in order. No single green step proves production readiness."
+    },
+    "example": "First attempt: ERROR config unreadable, status 3. The mode check confirms missing read access. After a narrow permission fix: ERROR invalid interval, status 2. Only after correcting the contents and rerunning does a heartbeat appear. These are two different failures, not one universal reason to restart.",
+    "commands": [
+      {
+        "code": "id\nls -ld incident\nls -l incident/worker.conf\nQUEST_WORK=\"$PWD/incident\" bash /opt/quest/worker.sh\nincident_status=$?\nprintf \"exit=%s\\n\" \"$incident_status\"\ncat incident/worker.log",
+        "purpose": "Collect initial observations. From /work in the prepared Linux environment.",
+        "flags": "QUEST_WORK gives the worker a separate directory for this run only. Do not use arbitrary work paths.",
+        "expect": "ERROR config unreadable, exit=3. The result depends on actual permissions and can differ under root.",
+        "verify": "Compare the identity, directory and mode with the message."
+      },
+      {
+        "code": "cat incident/worker.log\ncat incident/heartbeat.txt\nbash /opt/quest/check.sh 10",
+        "purpose": "Verify recovery after your independent edit and run.",
+        "flags": "The checker reads only training artifacts. If no heartbeat exists yet, cat returns an error.",
+        "expect": "After solving: the two original ERROR messages, RUNNING, STOPPED, heartbeat and PASS.",
+        "verify": "Explain which entry confirms each link; the checker does not prove the entire workflow."
+      }
+    ],
+    "task": "Recover the worker in incident: configuration readable/writable only by its owner, INTERVAL=1, and heartbeat obtained. Keep both original failure messages, start your process, stop it with TERM and wait for termination. Check: bash /opt/quest/check.sh 10. Write a five-part account and three interview answers.",
+    "variant": "A heartbeat remains from a previous run, but the new process did not start. Why is one nonempty file insufficient? What should you compare using time, PID and new activity? This simple lab checker compares files but does not certify that every event is fresh.",
+    "solution": "From /work, first run QUEST_WORK=\"$PWD/incident\" bash /opt/quest/worker.sh (expect 3). Then chmod 600 incident/worker.conf; rerun (expect 2). printf \"INTERVAL=1\\n\" > incident/worker.conf. On a separate line, start QUEST_WORK=\"$PWD/incident\" bash /opt/quest/worker.sh &. On the next line, save $! as incident_pid, wait for the heartbeat, send kill -TERM \"$incident_pid\" and run wait \"$incident_pid\". & ends the startup command; enter the next command on a new line. An old nonempty file does not prove freshness: check a new event and the current process.",
+    "errors": [
+      "Stopping the investigation after fixing permissions. Fix: check startup and the next message.",
+      "Presenting an old heartbeat as a new check. Fix: connect the event to a specific attempt and time."
+    ],
+    "questions": [
+      {
+        "prompt": "A new invalid interval error appeared after chmod. What does it mean?",
+        "options": [
+          "The first fix could not have helped",
+          "The next failure condition was revealed",
+          "You must immediately set 777"
+        ],
+        "answer": 1,
+        "why": "Removing conditions in sequence can reveal the next failure."
+      },
+      {
+        "prompt": "Which mode meets “rw for owner only”?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 restricts normal mode bits to owner rw."
+      },
+      {
+        "prompt": "What checks the worker's function?",
+        "options": [
+          "Only the saved configuration",
+          "Only a successful chmod",
+          "A new expected action linked to the run"
+        ],
+        "answer": 2,
+        "why": "Changing a setting is not the same as performing a function."
+      },
+      {
+        "prompt": "How can you honestly describe this experience?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not provide someone else's work experience or production metrics."
+      },
+      {
+        "prompt": "A nonempty heartbeat from yesterday exists. Was the new attempt successful?",
+        "options": [
+          "This is unproven: a fresh check is needed",
+          "Yes, always",
+          "Yes, if the file is green"
+        ],
+        "answer": 0,
+        "why": "An artifact's existence differs from observing the current attempt."
+      }
+    ],
+    "english": {
+      "en": "Tell me about a technical issue you investigated in a training project.",
+      "ru": "Расскажи о технической проблеме, которую исследовал в учебном проекте.",
+      "answer": "In my local training lab, a worker could not read its configuration. After I fixed the permissions, I found an invalid setting. I corrected it and verified a new heartbeat from the worker. I have not tested this under production load.",
+      "translation": "В локальном учебном lab worker не мог прочитать конфигурацию. После исправления прав я обнаружил некорректную настройку. Я исправил её и проверил новый heartbeat от worker. Под production-нагрузкой я это не тестировал.",
+      "logic": "Use this sample only after completing the task. It names two conditions, the result and a limit; it claims no other employers, timelines or metrics. The three rounds are the main question and the two follow-ups below.",
+      "follow": [
+        [
+          "Why did you choose those changes instead of using broad permissions?",
+          "Почему ты выбрал эти изменения вместо широких прав?"
+        ],
+        [
+          "How did you verify recovery, and what have you not tested yet?",
+          "Как ты проверил восстановление и что ещё не проверял?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "investigate",
+        "ru": "исследовать",
+        "example": "I investigated the startup failure."
+      },
+      {
+        "en": "observation",
+        "ru": "наблюдение",
+        "example": "The next observation changed my hypothesis."
+      },
+      {
+        "en": "narrow",
+        "ru": "узкий; ограниченный",
+        "example": "I made a narrow permission change."
+      },
+      {
+        "en": "reproduce",
+        "ru": "воспроизвести",
+        "example": "I could reproduce the failure."
+      },
+      {
+        "en": "outcome",
+        "ru": "результат",
+        "example": "I verified the expected outcome."
+      },
+      {
+        "en": "limitation",
+        "ru": "ограничение",
+        "example": "I explained the limitation of the test."
+      }
+    ],
+    "phrase": "After that change, I observed… This connects an action with a new fact without presenting a guess as evidence.",
+    "sources": [
+      "https://www.gnu.org/software/coreutils/manual/html_node/Setting-Permissions.html",
+      "https://www.gnu.org/software/bash/manual/bash.html"
     ]
   }
 ]

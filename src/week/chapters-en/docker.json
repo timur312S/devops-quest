@@ -1,0 +1,1438 @@
+[
+  {
+    "day": 47,
+    "title": "Image, container, and virtual machine",
+    "lead": "Distinguish an image, a running process, and isolation. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Distinguish an image, a running process, and isolation",
+    "prerequisite": "Previous days of the course, especially day 46. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "image and container",
+        "body": [
+          "An image is a template of files/metadata; a container is an isolated process started from it.",
+          "A container uses the Linux host’s kernel; an image is not a live machine. Changes in the writable layer do not change the original image and can disappear when the container is recreated. A VM has its own guest kernel; container isolation solves a different task. Running does not mean ready."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Multiple FROM instructions create stages; COPY --from transfers the required result. A compiler and build cache may be needed to build but not to run. However, the minimal runtime must contain the required libraries, certificates, and files.",
+          "The supply chain is the chain of origin and delivery of a software product. A vulnerable dependency, a leaked build secret, and an artifact replaced by someone else are different risks. A minimal image and a successful scan are useful, but neither proves complete security."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "An existing artifact does not prove that a process started or that the application works.",
+          "Separate observations of the image ID, runtime, and endpoint. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "image and container",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 47 diagram: diagnostic logic, not a physical topology. An existing artifact does not prove that a process started or that the application works. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"imageExists\": true, \"containerRunning\": false, \"claim\": \"app_serving\"}. An existing artifact does not prove that a process started or that the application works. Verify in a real system: Separate observations of the image ID, runtime, and endpoint.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 47",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 47 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 47 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Separate observations of the image ID, runtime, and endpoint. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 47 scenario in the editor below or create it with the CLI command. Goal: Distinguish an image, a running process, and isolation. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "A file was written to the writable layer, then the container was recreated. Is preservation guaranteed?",
+    "solution": "Required changes in the local model: {\"claim\": \"only_artifact_exists\"}. An existing artifact does not prove that a process started or that the application works. New condition: No: durable data needs a separate lifecycle, for example in a suitable volume/service.",
+    "errors": [
+      "Removing all libraries for a smaller image without checking dynamic dependencies.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without another check.",
+          "Immediately expand all permissions and retry without investigation.",
+          "An existing artifact does not prove that a process started or that the application works."
+        ],
+        "answer": 2,
+        "why": "A container uses the Linux host’s kernel; an image is not a live machine. Changes in the writable layer do not change the original image and can disappear when the container is recreated. A VM has its own guest kernel; container isolation solves a different task. Running does not mean ready."
+      },
+      {
+        "prompt": "Which value of the claim field matches the conditions of this scenario?",
+        "options": [
+          "\"only_artifact_exists\"",
+          "\"app_serving\"",
+          "\"leave unchecked\""
+        ],
+        "answer": 0,
+        "why": "An existing artifact does not prove that a process started or that the application works."
+      },
+      {
+        "prompt": "A file was written to the writable layer, then the container was recreated. Is preservation guaranteed?",
+        "options": [
+          "Always repeat the previous fix without checking the changed conditions.",
+          "No: durable data needs a separate lifecycle, for example in a suitable volume/service.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "No: durable data needs a separate lifecycle, for example in a suitable volume/service."
+      },
+      {
+        "prompt": "Foundation review. Does UDP itself guarantee delivery and order?",
+        "options": [
+          "No",
+          "Yes",
+          "Only for port 53"
+        ],
+        "answer": 0,
+        "why": "Higher-level protocols can add these guarantees."
+      },
+      {
+        "prompt": "Foundation review. What distinguishes TCP endpoints on the same IP?",
+        "options": [
+          "Port",
+          "Git branch name",
+          "File size"
+        ],
+        "answer": 0,
+        "why": "A port is part of the transport endpoint."
+      }
+    ],
+    "english": {
+      "en": "Why would you use a multi-stage Docker build?",
+      "ru": "Зачем использовать multi-stage Docker build?",
+      "answer": "A multi-stage build separates build tools from the final runtime image. I can compile or package the application in one stage and copy only the required output into another. This can reduce image size and unnecessary tools. I would still verify runtime libraries, certificates, permissions, and startup behavior, because a smaller image is not automatically a working or secure one.",
+      "translation": "Multi-stage build отделяет инструменты сборки от финального runtime image. Можно собрать приложение в одной стадии и перенести только нужный результат в другую. Это уменьшает размер и лишние инструменты. Всё равно нужно проверить библиотеки, сертификаты, права и запуск: меньший image не становится автоматически рабочим или безопасным.",
+      "logic": "Size is considered together with contents and behavior. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What would COPY --from copy?",
+          "Что копирует COPY --from?"
+        ],
+        [
+          "Could debug become harder?",
+          "Может диагностика усложниться?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "build",
+        "ru": "сборка; собирать",
+        "example": "The build creates a deployable artifact."
+      },
+      {
+        "en": "image",
+        "ru": "образ контейнера",
+        "example": "Use the same image digest in each environment."
+      },
+      {
+        "en": "container",
+        "ru": "контейнер",
+        "example": "The container starts a process from the image."
+      },
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "registry",
+        "ru": "реестр образов",
+        "example": "The runtime pulls an image from the registry."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "The image is the packaged artifact; the container is a running instance of it. — Follow the definition with one specific example.",
+    "sources": [
+      "https://docs.docker.com/learn/content/what-is-a-container/",
+      "https://docs.docker.com/build/building/multi-stage/",
+      "https://docs.docker.com/build/building/best-practices/",
+      "https://docs.docker.com/reference/cli/docker/container/stop/",
+      "https://docs.docker.com/build/building/multi-platform/",
+      "https://docs.docker.com/learn/"
+    ]
+  },
+  {
+    "day": 48,
+    "title": "Dockerfile and reproducible builds",
+    "lead": "Explain build context, dependencies, and layers. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Explain build context, dependencies, and layers",
+    "prerequisite": "Previous days of the course, especially day 47. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "build context",
+        "body": [
+          "Build context is the set of files available to the builder, rather than the computer’s entire filesystem.",
+          "COPY takes files from the allowed context; .dockerignore excludes unnecessary and sensitive files. Dependencies need reproducible inputs; a lockfile and a verifiable base image help. ARG/ENV are not safe ways to hide secrets in layers. Do not put AWS credentials in an image."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Architecture, such as arm64 or amd64, affects executable files. A Linux container on macOS normally runs through a Linux VM. A multi-platform build requires the right target and dependencies; changing a label alone is insufficient.",
+          "An image packages filesystem layers and startup metadata. A container is a running instance with processes, isolation, and runtime settings. An image does not contain a separate Linux kernel. Its immutability does not make external data or the container’s writable layer immutable."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "Limit build inputs and versions; deleting a secret in a later RUN does not erase it from earlier layers.",
+          "A check of the context, layers, and absence of known secret patterns without publishing values. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "build context",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 48 diagram: diagnostic logic, not a physical topology. Limit build inputs and versions; deleting a secret in a later RUN does not erase it from earlier layers. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"contextContainsCredentials\": true, \"dependencyLock\": false, \"copyScope\": \"everything\"}. Limit build inputs and versions; deleting a secret in a later RUN does not erase it from earlier layers. Verify in a real system: A check of the context, layers, and absence of known secret patterns without publishing values.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 48",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 48 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 48 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A check of the context, layers, and absence of known secret patterns without publishing values. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 48 scenario in the editor below or create it with the CLI command. Goal: Explain build context, dependencies, and layers. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "A secret was removed from the final filesystem but existed in an earlier layer. Is the leak resolved?",
+    "solution": "Required changes in the local model: {\"contextContainsCredentials\": false, \"dependencyLock\": true, \"copyScope\": \"required_files_only\"}. Limit build inputs and versions; deleting a secret in a later RUN does not erase it from earlier layers. New condition: No: revoke exposed credentials and fix the build inputs/history; another DELETE alone is insufficient.",
+    "errors": [
+      "Calling every exec format error a registry network issue. First separate downloading from execution.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Limit build inputs and versions; deleting a secret in a later RUN does not erase it from earlier layers.",
+          "A successful status from the previous stage is enough without another check.",
+          "Immediately expand all permissions and retry without investigation."
+        ],
+        "answer": 0,
+        "why": "COPY takes files from the allowed context; .dockerignore excludes unnecessary and sensitive files. Dependencies need reproducible inputs; a lockfile and a verifiable base image help. ARG/ENV are not safe ways to hide secrets in layers. Do not put AWS credentials in an image."
+      },
+      {
+        "prompt": "Which value of the contextContainsCredentials field matches the conditions of this scenario?",
+        "options": [
+          "\"leave unchecked\"",
+          "false",
+          "true"
+        ],
+        "answer": 1,
+        "why": "Limit build inputs and versions; deleting a secret in a later RUN does not erase it from earlier layers."
+      },
+      {
+        "prompt": "A secret was removed from the final filesystem but existed in an earlier layer. Is the leak resolved?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous fix without checking the changed conditions.",
+          "No: revoke exposed credentials and fix the build inputs/history; another DELETE alone is insufficient."
+        ],
+        "answer": 2,
+        "why": "No: revoke exposed credentials and fix the build inputs/history; another DELETE alone is insufficient."
+      },
+      {
+        "prompt": "Foundation review. Does a timeout definitely prove a firewall issue?",
+        "options": [
+          "Yes",
+          "No: check the stage and path",
+          "It proves the password is wrong"
+        ],
+        "answer": 1,
+        "why": "A timeout is an observation, not a single cause."
+      },
+      {
+        "prompt": "Foundation review. Does a successful TCP connect prove HTTP 200?",
+        "options": [
+          "Always",
+          "No, they are different layers",
+          "Only over Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "A connection does not determine the application response."
+      }
+    ],
+    "english": {
+      "en": "An image builds on a laptop but fails on a node. What could differ?",
+      "ru": "Image собирается на ноутбуке, но не запускается на node. Что может отличаться?",
+      "answer": "I would compare the image platform with the node architecture, then inspect the startup error and runtime dependencies. An ARM laptop and an AMD64 node may require different image variants. I would use an explicit target platform or a tested multi-platform image. I would also compare configuration and permissions, because architecture is one possible cause, not the only one.",
+      "translation": "Я сравнил бы platform image с architecture node, затем ошибку запуска и runtime dependencies. ARM-ноутбуку и AMD64-node могут требоваться разные варианты image. Использовал бы явный target platform или проверенный multi-platform image. Также сравнил бы configuration и permissions: architecture — одна возможная причина, а не единственная.",
+      "logic": "The hypothesis is linked to a specific error and check. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What does exec format error suggest?",
+          "На что указывает exec format error?"
+        ],
+        [
+          "Does successful pull prove compatibility?",
+          "Успешный pull доказывает совместимость?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "build",
+        "ru": "сборка; собирать",
+        "example": "The build creates a deployable artifact."
+      },
+      {
+        "en": "image",
+        "ru": "образ контейнера",
+        "example": "Use the same image digest in each environment."
+      },
+      {
+        "en": "container",
+        "ru": "контейнер",
+        "example": "The container starts a process from the image."
+      },
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "registry",
+        "ru": "реестр образов",
+        "example": "The runtime pulls an image from the registry."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Which inputs can change the result of this build? — Clarify the dependencies and build context.",
+    "sources": [
+      "https://docs.docker.com/learn/content/what-is-a-container/",
+      "https://docs.docker.com/build/building/multi-stage/",
+      "https://docs.docker.com/build/building/best-practices/",
+      "https://docs.docker.com/reference/cli/docker/container/stop/",
+      "https://docs.docker.com/build/building/multi-platform/",
+      "https://docs.docker.com/learn/"
+    ]
+  },
+  {
+    "day": 49,
+    "title": "Build cache, multi-stage builds, and registry",
+    "lead": "Distinguish build acceleration, image size, tag, and digest. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Distinguish build acceleration, image size, tag, and digest",
+    "prerequisite": "Previous days of the course, especially day 48. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "digest",
+        "body": [
+          "A digest identifies image content; a tag is a changeable reference name.",
+          "Build cache speeds up reuse of suitable steps. Multi-stage builds separate build tools from the required runtime. Neither a small image nor a cache hit confirms security. Promotion must refer to the artifact that passed checks; a moving tag does not guarantee this."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Provenance is an artifact’s origin. Connect the build commit, build record, immutable digest, and actually running image ID. The current HEAD of a local repository does not establish the version of an already published image.",
+          "An exit code is a process completion code: usually 0 means success according to the program’s contract. A successful last command does not prove that previous commands succeeded. Automation must explicitly link a step’s result to the conditions for starting the next step."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "Preserve the identity of the tested artifact; these are training digest labels, not real registry IDs.",
+          "Commit/build/test/publish/runtime are linked by one verifiable artifact identity. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "digest",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 49 diagram: diagnostic logic, not a physical topology. Preserve the identity of the tested artifact; these are training digest labels, not real registry IDs. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"testedDigest\": \"sha256:training-a\", \"deployReference\": \"latest\", \"deployedDigest\": \"sha256:training-b\"}. Preserve the identity of the tested artifact; these are training digest labels, not real registry IDs. Verify in a real system: Commit/build/test/publish/runtime are linked by one verifiable artifact identity.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 49",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 49 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 49 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Commit/build/test/publish/runtime are linked by one verifiable artifact identity. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 49 scenario in the editor below or create it with the CLI command. Goal: Distinguish build acceleration, image size, tag, and digest. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "An image was rebuilt under the same tag with a different dependency. Is it the same tested artifact?",
+    "solution": "Required changes in the local model: {\"deployReference\": \"sha256:training-a\", \"deployedDigest\": \"sha256:training-a\"}. Preserve the identity of the tested artifact; these are training digest labels, not real registry IDs. New condition: No: compare the immutable digest and provenance; a new build needs its own checks.",
+    "errors": [
+      "Treating git log from local main as proof of the production version. Check the specific artifact and runtime.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without investigation.",
+          "Preserve the identity of the tested artifact; these are training digest labels, not real registry IDs.",
+          "A successful status from the previous stage is enough without another check."
+        ],
+        "answer": 1,
+        "why": "Build cache speeds up reuse of suitable steps. Multi-stage builds separate build tools from the required runtime. Neither a small image nor a cache hit confirms security. Promotion must refer to the artifact that passed checks; a moving tag does not guarantee this."
+      },
+      {
+        "prompt": "Which value of the deployReference field matches the conditions of this scenario?",
+        "options": [
+          "\"latest\"",
+          "\"leave unchecked\"",
+          "\"sha256:training-a\""
+        ],
+        "answer": 2,
+        "why": "Preserve the identity of the tested artifact; these are training digest labels, not real registry IDs."
+      },
+      {
+        "prompt": "An image was rebuilt under the same tag with a different dependency. Is it the same tested artifact?",
+        "options": [
+          "No: compare the immutable digest and provenance; a new build needs its own checks.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous fix without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "No: compare the immutable digest and provenance; a new build needs its own checks."
+      },
+      {
+        "prompt": "Foundation review. What distinguishes TCP endpoints on the same IP?",
+        "options": [
+          "Port",
+          "Git branch name",
+          "File size"
+        ],
+        "answer": 0,
+        "why": "A port is part of the transport endpoint."
+      },
+      {
+        "prompt": "Foundation review. What does binding to 127.0.0.1 mean?",
+        "options": [
+          "Every computer in the world",
+          "All AWS accounts",
+          "Loopback in this network environment"
+        ],
+        "answer": 2,
+        "why": "Loopback is local to the current network namespace/host."
+      }
+    ],
+    "english": {
+      "en": "How would you identify the exact code running in an environment?",
+      "ru": "Как определить точный код, работающий в окружении?",
+      "answer": "I would trace the running artifact back to its build record and source commit. For a container, I would compare the configured image reference with the image actually running. I would prefer an immutable digest or a protected version tag. A version endpoint or build metadata can help, but I would check that it matches the artifact and not just a branch name.",
+      "translation": "Я проследил бы запущенный артефакт до записи сборки и исходного commit. Для контейнера сравнил бы настроенный image reference с реально запущенным образом. Предпочёл бы неизменяемый digest или защищённый version tag. Version endpoint и метаданные сборки полезны, но должны соответствовать артефакту, а не только имени ветки.",
+      "logic": "The answer shows a continuous chain of evidence. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Can a tag move?",
+          "Может ли tag измениться?"
+        ],
+        [
+          "What would the build record contain?",
+          "Что хранить в записи сборки?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "build",
+        "ru": "сборка; собирать",
+        "example": "The build creates a deployable artifact."
+      },
+      {
+        "en": "image",
+        "ru": "образ контейнера",
+        "example": "Use the same image digest in each environment."
+      },
+      {
+        "en": "container",
+        "ru": "контейнер",
+        "example": "The container starts a process from the image."
+      },
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "registry",
+        "ru": "реестр образов",
+        "example": "The runtime pulls an image from the registry."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I would compare the image digest, not only the tag. — Specify exactly which artifact needs checking.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/docs/git-rebase",
+      "https://docs.python.org/3/library/subprocess.html",
+      "https://git-scm.com/docs/git-bisect",
+      "https://docs.docker.com/learn/"
+    ]
+  },
+  {
+    "day": 50,
+    "title": "Container networking and port publishing",
+    "lead": "Distinguish the process, container, and host ports. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Distinguish the process, container, and host ports",
+    "prerequisite": "Previous days of the course, especially day 49. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "port publishing",
+        "body": [
+          "Publishing a port maps a host port to a container port.",
+          "The application listens on a specific bind address and port inside the container. The Compose host:container mapping must lead there; container loopback differs from host loopback. Inside a Compose network, services use their DNS/service name and container port, not necessarily the published host port."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "The entrypoint starts the main process. Shell form and wrappers can change signal delivery. The application must stop accepting new work and finish current work correctly; child processes require management and reaping.",
+          "The supply chain is the chain of origin and delivery of a software product. A vulnerable dependency, a leaked build secret, and an artifact replaced by someone else are different risks. A minimal image and a successful scan are useful, but neither proves complete security."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "A matching target port and a reachable container interface are separate necessary conditions in the model.",
+          "A fresh request from the correct network context and the expected response. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "port publishing",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 50 diagram: diagnostic logic, not a physical topology. A matching target port and a reachable container interface are separate necessary conditions in the model. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"appPort\": 5000, \"publishedTarget\": 8000, \"appBind\": \"127.0.0.1\"}. A matching target port and a reachable container interface are separate necessary conditions in the model. Verify in a real system: A fresh request from the correct network context and the expected response.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 50",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 50 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 50 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A fresh request from the correct network context and the expected response. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 50 scenario in the editor below or create it with the CLI command. Goal: Distinguish the process, container, and host ports. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "One container tries to reach the database through localhost. Where should you look for the error?",
+    "solution": "Required changes in the local model: {\"publishedTarget\": 5000, \"appBind\": \"0.0.0.0\"}. A matching target port and a reachable container interface are separate necessary conditions in the model. New condition: Localhost refers to that container itself; check service DNS, the container port, and the Compose network.",
+    "errors": [
+      "Treating a long sleep in a wrapper as complete graceful shutdown. Signal handling and completion of actual work are needed.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without another check.",
+          "Immediately expand all permissions and retry without investigation.",
+          "A matching target port and a reachable container interface are separate necessary conditions in the model."
+        ],
+        "answer": 2,
+        "why": "The application listens on a specific bind address and port inside the container. The Compose host:container mapping must lead there; container loopback differs from host loopback. Inside a Compose network, services use their DNS/service name and container port, not necessarily the published host port."
+      },
+      {
+        "prompt": "Which value of the publishedTarget field matches the conditions of this scenario?",
+        "options": [
+          "5000",
+          "8000",
+          "\"leave unchecked\""
+        ],
+        "answer": 0,
+        "why": "A matching target port and a reachable container interface are separate necessary conditions in the model."
+      },
+      {
+        "prompt": "One container tries to reach the database through localhost. Where should you look for the error?",
+        "options": [
+          "Always repeat the previous fix without checking the changed conditions.",
+          "Localhost refers to that container itself; check service DNS, the container port, and the Compose network.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "Localhost refers to that container itself; check service DNS, the container port, and the Compose network."
+      },
+      {
+        "prompt": "Foundation review. Does a successful TCP connect prove HTTP 200?",
+        "options": [
+          "Always",
+          "No, they are different layers",
+          "Only over Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "A connection does not determine the application response."
+      },
+      {
+        "prompt": "Foundation review. Does UDP itself guarantee delivery and order?",
+        "options": [
+          "No",
+          "Yes",
+          "Only for port 53"
+        ],
+        "answer": 0,
+        "why": "Higher-level protocols can add these guarantees."
+      }
+    ],
+    "english": {
+      "en": "Why should the container entrypoint handle termination correctly?",
+      "ru": "Почему entrypoint контейнера должен правильно обрабатывать завершение?",
+      "answer": "The runtime sends termination to the container’s main process. If a wrapper does not forward signals, the application may not shut down cleanly. I would use an appropriate exec-form entrypoint or a wrapper that manages signals and child processes correctly. I would test shutdown under active requests and make sure the application finishes within the allowed grace period.",
+      "translation": "Runtime отправляет сигнал основному процессу контейнера. Если wrapper не передаёт signals, приложение может завершаться некорректно. Я использовал бы подходящий exec-form entrypoint или wrapper с правильным управлением signals и дочерними процессами. Проверил бы shutdown при активных запросах и завершение в пределах grace period.",
+      "logic": "Process behavior is checked, rather than the appearance of the Dockerfile. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What if the grace period expires?",
+          "Что при истечении grace period?"
+        ],
+        [
+          "Should the app accept new requests while stopping?",
+          "Нужно ли принимать новые запросы при остановке?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "environment",
+        "ru": "среда, окружение",
+        "example": "Use a separate test environment."
+      },
+      {
+        "en": "container",
+        "ru": "контейнер",
+        "example": "The container starts a process from the image."
+      },
+      {
+        "en": "storage",
+        "ru": "хранилище",
+        "example": "Application data needs persistent storage."
+      },
+      {
+        "en": "configuration",
+        "ru": "конфигурация, настройки",
+        "example": "The configuration selects the image version."
+      },
+      {
+        "en": "recover",
+        "ru": "восстановить работоспособность",
+        "example": "First, recover the user-facing service safely."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Which port is published on the host, and which port does the process listen on? — Name both sides of the mapping and the process environment.",
+    "sources": [
+      "https://docs.docker.com/learn/content/what-is-a-container/",
+      "https://docs.docker.com/build/building/multi-stage/",
+      "https://docs.docker.com/build/building/best-practices/",
+      "https://docs.docker.com/reference/cli/docker/container/stop/",
+      "https://docs.docker.com/build/building/multi-platform/",
+      "https://docs.docker.com/learn/"
+    ]
+  },
+  {
+    "day": 51,
+    "title": "Volumes and the data lifecycle",
+    "lead": "Verify data persistence separately from the process. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Verify data persistence separately from the process",
+    "prerequisite": "Previous days of the course, especially day 50. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "volume",
+        "body": [
+          "A volume stores data with a lifecycle separate from a particular container.",
+          "A container can be replaced without losing selected external storage, but a volume alone is not a backup. Permissions, mount paths, and a clear deletion policy are needed. docker compose down -v can delete named volumes according to the configuration: do not use it on the only copy of data."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "The writable layer belongs to a container instance. A persistent volume or external data service has a separate lifecycle. However, preserving a volume does not prove a backup, data consistency, or the ability to move to another node.",
+          "An image packages filesystem layers and startup metadata. A container is a running instance with processes, isolation, and runtime settings. An image does not contain a separate Linux kernel. Its immutability does not make external data or the container’s writable layer immutable."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "Separate durable data from the replaceable runtime and verify an independent copy.",
+          "Reference data after recreation and a separate restore. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "volume",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 51 diagram: diagnostic logic, not a physical topology. Separate durable data from the replaceable runtime and verify an independent copy. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"dataLocation\": \"writable_layer\", \"recreatePlanned\": true, \"backupExists\": false}. Separate durable data from the replaceable runtime and verify an independent copy. Verify in a real system: Reference data after recreation and a separate restore.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 51",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 51 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 51 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Reference data after recreation and a separate restore. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 51 scenario in the editor below or create it with the CLI command. Goal: Verify data persistence separately from the process. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "A named volume survived recreation. Does that protect against logical deletion?",
+    "solution": "Required changes in the local model: {\"dataLocation\": \"named_volume\", \"backupExists\": true}. Separate durable data from the replaceable runtime and verify an independent copy. New condition: No: an independent recoverable copy and a restore test are needed.",
+    "errors": [
+      "“There is a volume, so the data cannot be lost.” Failure scenarios and independent recovery are needed.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Separate durable data from the replaceable runtime and verify an independent copy.",
+          "A successful status from the previous stage is enough without another check.",
+          "Immediately expand all permissions and retry without investigation."
+        ],
+        "answer": 0,
+        "why": "A container can be replaced without losing selected external storage, but a volume alone is not a backup. Permissions, mount paths, and a clear deletion policy are needed. docker compose down -v can delete named volumes according to the configuration: do not use it on the only copy of data."
+      },
+      {
+        "prompt": "Which value of the dataLocation field matches the conditions of this scenario?",
+        "options": [
+          "\"leave unchecked\"",
+          "\"named_volume\"",
+          "\"writable_layer\""
+        ],
+        "answer": 1,
+        "why": "Separate durable data from the replaceable runtime and verify an independent copy."
+      },
+      {
+        "prompt": "A named volume survived recreation. Does that protect against logical deletion?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous fix without checking the changed conditions.",
+          "No: an independent recoverable copy and a restore test are needed."
+        ],
+        "answer": 2,
+        "why": "No: an independent recoverable copy and a restore test are needed."
+      },
+      {
+        "prompt": "Foundation review. What does binding to 127.0.0.1 mean?",
+        "options": [
+          "Every computer in the world",
+          "All AWS accounts",
+          "Loopback in this network environment"
+        ],
+        "answer": 2,
+        "why": "Loopback is local to the current network namespace/host."
+      },
+      {
+        "prompt": "Foundation review. Does a timeout definitely prove a firewall issue?",
+        "options": [
+          "Yes",
+          "No: check the stage and path",
+          "It proves the password is wrong"
+        ],
+        "answer": 1,
+        "why": "A timeout is an observation, not a single cause."
+      }
+    ],
+    "english": {
+      "en": "Where should persistent application data live?",
+      "ru": "Где хранить данные, которые должны пережить контейнер?",
+      "answer": "Persistent data should live in storage whose lifecycle is separate from the container, such as a suitable volume or a managed data service. I would define ownership, access, backup, and recovery requirements. I would also test recreation and node failure. Keeping data outside the writable layer prevents one class of loss, but it does not replace a tested backup.",
+      "translation": "Постоянные данные должны находиться в storage с отдельным lifecycle, например подходящем volume или управляемом сервисе данных. Я определил бы ownership, доступ, backup и recovery. Проверил бы пересоздание контейнера и отказ node. Вынос из writable layer устраняет один класс потери, но не заменяет проверенный backup.",
+      "logic": "Persistent storage and recovery are kept separate. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Can deletion remove the volume too?",
+          "Может удаление затронуть volume?"
+        ],
+        [
+          "What about database consistency?",
+          "Что с согласованностью БД?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "environment",
+        "ru": "среда, окружение",
+        "example": "Use a separate test environment."
+      },
+      {
+        "en": "container",
+        "ru": "контейнер",
+        "example": "The container starts a process from the image."
+      },
+      {
+        "en": "storage",
+        "ru": "хранилище",
+        "example": "Application data needs persistent storage."
+      },
+      {
+        "en": "configuration",
+        "ru": "конфигурация, настройки",
+        "example": "The configuration selects the image version."
+      },
+      {
+        "en": "recover",
+        "ru": "восстановить работоспособность",
+        "example": "First, recover the user-facing service safely."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Will these files survive if we replace the container? — Clarify the storage location before deleting or recreating anything.",
+    "sources": [
+      "https://docs.docker.com/learn/content/what-is-a-container/",
+      "https://docs.docker.com/build/building/multi-stage/",
+      "https://docs.docker.com/build/building/best-practices/",
+      "https://docs.docker.com/reference/cli/docker/container/stop/",
+      "https://docs.docker.com/build/building/multi-platform/",
+      "https://docs.docker.com/learn/"
+    ]
+  },
+  {
+    "day": 52,
+    "title": "Docker Compose and dependencies",
+    "lead": "Explain startup of multiple services and dependency readiness. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Explain startup of multiple services and dependency readiness",
+    "prerequisite": "Previous days of the course, especially day 51. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "dependency readiness",
+        "body": [
+          "Dependency readiness means the ability to perform the required operation, rather than simply starting a process.",
+          "Compose describes multiple services, networks, volumes, and dependency conditions. Startup order does not equal database readiness; the application must handle temporary unavailability with a bounded retry policy. A DB health check and an end-to-end operation serve different purposes."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "The writable layer belongs to a container instance. A persistent volume or external data service has a separate lifecycle. However, preserving a volume does not prove a backup, data consistency, or the ability to move to another node.",
+          "A registry stores images, a tag is a named reference, and a digest identifies content. Promote one tested artifact between environments; supply environment configuration separately. If the image is rebuilt for every environment with floating dependencies, the tested version can differ from the delivered version."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "The API must not treat startup order as proof of DB readiness; actual readiness must remain observable.",
+          "A Flask/PostgreSQL operation after the schema is ready, rather than just two Running processes. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "dependency readiness",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 52 diagram: diagnostic logic, not a physical topology. The API must not treat startup order as proof of DB readiness; actual readiness must remain observable. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"databaseStarted\": true, \"databaseReady\": false, \"apiAssumesReady\": true}. The API must not treat startup order as proof of DB readiness; actual readiness must remain observable. Verify in a real system: A Flask/PostgreSQL operation after the schema is ready, rather than just two Running processes.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 52",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 52 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 52 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A Flask/PostgreSQL operation after the schema is ready, rather than just two Running processes. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 52 scenario in the editor below or create it with the CLI command. Goal: Explain startup of multiple services and dependency readiness. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The DB passed a health check, but a migration has not been applied. Is application readiness established?",
+    "solution": "Required changes in the local model: {\"apiAssumesReady\": false}. The API must not treat startup order as proof of DB readiness; actual readiness must remain observable. New condition: No: check the required schema/contract and user operation.",
+    "errors": [
+      "“There is a volume, so the data cannot be lost.” Failure scenarios and independent recovery are needed.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without investigation.",
+          "The API must not treat startup order as proof of DB readiness; actual readiness must remain observable.",
+          "A successful status from the previous stage is enough without another check."
+        ],
+        "answer": 1,
+        "why": "Compose describes multiple services, networks, volumes, and dependency conditions. Startup order does not equal database readiness; the application must handle temporary unavailability with a bounded retry policy. A DB health check and an end-to-end operation serve different purposes."
+      },
+      {
+        "prompt": "Which value of the apiAssumesReady field matches the conditions of this scenario?",
+        "options": [
+          "true",
+          "\"leave unchecked\"",
+          "false"
+        ],
+        "answer": 2,
+        "why": "The API must not treat startup order as proof of DB readiness; actual readiness must remain observable."
+      },
+      {
+        "prompt": "The DB passed a health check, but a migration has not been applied. Is application readiness established?",
+        "options": [
+          "No: check the required schema/contract and user operation.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous fix without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "No: check the required schema/contract and user operation."
+      },
+      {
+        "prompt": "Foundation review. Does UDP itself guarantee delivery and order?",
+        "options": [
+          "No",
+          "Yes",
+          "Only for port 53"
+        ],
+        "answer": 0,
+        "why": "Higher-level protocols can add these guarantees."
+      },
+      {
+        "prompt": "Foundation review. What distinguishes TCP endpoints on the same IP?",
+        "options": [
+          "Port",
+          "Git branch name",
+          "File size"
+        ],
+        "answer": 0,
+        "why": "A port is part of the transport endpoint."
+      }
+    ],
+    "english": {
+      "en": "Where should persistent application data live?",
+      "ru": "Где хранить данные, которые должны пережить контейнер?",
+      "answer": "Persistent data should live in storage whose lifecycle is separate from the container, such as a suitable volume or a managed data service. I would define ownership, access, backup, and recovery requirements. I would also test recreation and node failure. Keeping data outside the writable layer prevents one class of loss, but it does not replace a tested backup.",
+      "translation": "Постоянные данные должны находиться в storage с отдельным lifecycle, например подходящем volume или управляемом сервисе данных. Я определил бы ownership, доступ, backup и recovery. Проверил бы пересоздание контейнера и отказ node. Вынос из writable layer устраняет один класс потери, но не заменяет проверенный backup.",
+      "logic": "Persistent storage and recovery are kept separate. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Can deletion remove the volume too?",
+          "Может удаление затронуть volume?"
+        ],
+        [
+          "What about database consistency?",
+          "Что с согласованностью БД?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "environment",
+        "ru": "среда, окружение",
+        "example": "Use a separate test environment."
+      },
+      {
+        "en": "container",
+        "ru": "контейнер",
+        "example": "The container starts a process from the image."
+      },
+      {
+        "en": "storage",
+        "ru": "хранилище",
+        "example": "Application data needs persistent storage."
+      },
+      {
+        "en": "configuration",
+        "ru": "конфигурация, настройки",
+        "example": "The configuration selects the image version."
+      },
+      {
+        "en": "recover",
+        "ru": "восстановить работоспособность",
+        "example": "First, recover the user-facing service safely."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Starting first does not prove readiness; I would check the dependency itself. — Explain the difference between startup order and a working function.",
+    "sources": [
+      "https://docs.docker.com/learn/content/what-is-a-container/",
+      "https://docs.docker.com/build/building/multi-stage/",
+      "https://docs.docker.com/build/building/best-practices/",
+      "https://docs.docker.com/reference/cli/docker/container/stop/",
+      "https://docs.docker.com/build/building/multi-platform/",
+      "https://docs.docker.com/learn/"
+    ]
+  },
+  {
+    "day": 53,
+    "title": "Container security and resources",
+    "lead": "Explain unprivileged execution, limits, and image verification. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Explain unprivileged execution, limits, and image verification",
+    "prerequisite": "Previous days of the course, especially day 52. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "least privilege runtime",
+        "body": [
+          "An unprivileged runtime receives only the capabilities and resources it needs.",
+          "A non-root USER, a read-only root filesystem, separate writable paths, and dropped capabilities reduce the impact scope. A memory limit is a separate cgroup boundary. OOM is possible even when the node has free memory. Locate a write problem by mount/path/UID rather than disabling every restriction."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Out Of Memory (OOM) means a shortage of memory within the relevant limit boundary. A container’s memory limit restricts its cgroup; a local shortage can happen before the node runs out. Exit code 137 alone indicates SIGKILL; confirm the cause using state and events.",
+          "Namespaces isolate the view of resources for processes; control groups, or cgroups, organize processes and resource limits. A container uses the host kernel, so its limit can be reached while the node has free memory. Commands in this chapter target Linux; macOS has different tools and options."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "Allow the specific required write instead of using privileged execution.",
+          "A test of the required function under restrictions and a separate resource check. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "least privilege runtime",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 53 diagram: diagnostic logic, not a physical topology. Allow the specific required write instead of using privileged execution. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"readOnlyRoot\": true, \"needsWrite\": \"/tmp/cache\", \"writableMounts\": [], \"fix\": \"privileged\"}. Allow the specific required write instead of using privileged execution. Verify in a real system: A test of the required function under restrictions and a separate resource check.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 53",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 53 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 53 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A test of the required function under restrictions and a separate resource check. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 53 scenario in the editor below or create it with the CLI command. Goal: Explain unprivileged execution, limits, and image verification. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "Exit 137. Does the number alone prove OOM?",
+    "solution": "Required changes in the local model: {\"writableMounts\": [\"/tmp/cache\"], \"fix\": \"dedicated_writable_mount\"}. Allow the specific required write instead of using privileged execution. New condition: No: correlate SIGKILL with cgroup/events and state; other causes are possible.",
+    "errors": [
+      "Treating every 137 as proof of a leak. First confirm OOM and the consumption pattern.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without another check.",
+          "Immediately expand all permissions and retry without investigation.",
+          "Allow the specific required write instead of using privileged execution."
+        ],
+        "answer": 2,
+        "why": "A non-root USER, a read-only root filesystem, separate writable paths, and dropped capabilities reduce the impact scope. A memory limit is a separate cgroup boundary. OOM is possible even when the node has free memory. Locate a write problem by mount/path/UID rather than disabling every restriction."
+      },
+      {
+        "prompt": "Which value of the writableMounts field matches the conditions of this scenario?",
+        "options": [
+          "[\"/tmp/cache\"]",
+          "[]",
+          "\"leave unchecked\""
+        ],
+        "answer": 0,
+        "why": "Allow the specific required write instead of using privileged execution."
+      },
+      {
+        "prompt": "Exit 137. Does the number alone prove OOM?",
+        "options": [
+          "Always repeat the previous fix without checking the changed conditions.",
+          "No: correlate SIGKILL with cgroup/events and state; other causes are possible.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "No: correlate SIGKILL with cgroup/events and state; other causes are possible."
+      },
+      {
+        "prompt": "Foundation review. Does a timeout definitely prove a firewall issue?",
+        "options": [
+          "Yes",
+          "No: check the stage and path",
+          "It proves the password is wrong"
+        ],
+        "answer": 1,
+        "why": "A timeout is an observation, not a single cause."
+      },
+      {
+        "prompt": "Foundation review. Does a successful TCP connect prove HTTP 200?",
+        "options": [
+          "Always",
+          "No, they are different layers",
+          "Only over Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "A connection does not determine the application response."
+      }
+    ],
+    "english": {
+      "en": "Why can a container be OOMKilled when the node has free memory?",
+      "ru": "Почему контейнер может быть OOMKilled при свободной памяти на node?",
+      "answer": "A container can hit its own memory limit before the node runs out of memory. I would check the termination reason, memory usage over time, and the configured limit. I would also look for a leak, large batches, or a workload change. Increasing the limit may reduce failures, but I would verify node capacity and the application behavior first.",
+      "translation": "Контейнер может достичь собственного лимита памяти раньше, чем память закончится на node. Я проверил бы причину завершения, расход памяти во времени и настроенный limit. Также искал бы утечку, крупные batches или изменение нагрузки. Повышение лимита может уменьшить отказы, но сначала нужно проверить capacity узла и поведение приложения.",
+      "logic": "The limit boundary, evidence of the cause, and consequences of the fix are linked. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Is 137 enough to prove OOM?",
+          "Достаточно ли кода 137?"
+        ],
+        [
+          "Would more replicas help?",
+          "Поможет ли больше replicas?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "build",
+        "ru": "сборка; собирать",
+        "example": "The build creates a deployable artifact."
+      },
+      {
+        "en": "image",
+        "ru": "образ контейнера",
+        "example": "Use the same image digest in each environment."
+      },
+      {
+        "en": "container",
+        "ru": "контейнер",
+        "example": "The container starts a process from the image."
+      },
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "registry",
+        "ru": "реестр образов",
+        "example": "The runtime pulls an image from the registry."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Which privileges does this process actually need? — Propose the minimum justified access.",
+    "sources": [
+      "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html",
+      "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html",
+      "https://man7.org/linux/man-pages/man1/df.1.html",
+      "https://man7.org/linux/man-pages/man8/ss.8.html",
+      "https://man7.org/linux/man-pages/man5/proc_pid_status.5.html",
+      "https://man7.org/linux/man-pages/man2/kill.2.html",
+      "https://man7.org/linux/man-pages/man5/proc_loadavg.5.html",
+      "https://man7.org/linux/man-pages/man5/proc_pid_limits.5.html",
+      "https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html",
+      "https://docs.docker.com/learn/"
+    ]
+  },
+  {
+    "day": 54,
+    "title": "Docker workshop",
+    "lead": "Find the cause of an error from configuration and observations. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Find the cause of an error from configuration and observations",
+    "prerequisite": "Previous days of the course, especially day 53. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "diagnostic boundary",
+        "body": [
+          "A diagnostic boundary separates possible causes using independent observations.",
+          "The final Docker practice combines image identity, runtime config, networking, and data. First reproduce the symptom and collect logs/config/state, then change one condition. If the port is fixed but data is missing after recreation, that is a new area to investigate, rather than a reason to rebuild the image without evidence."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "The entrypoint starts the main process. Shell form and wrappers can change signal delivery. The application must stop accepting new work and finish current work correctly; child processes require management and reaping.",
+          "An image packages filesystem layers and startup metadata. A container is a running instance with processes, isolation, and runtime settings. An image does not contain a separate Linux kernel. Its immutability does not make external data or the container’s writable layer immutable."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "Distinguish networking from the data lifecycle; a new build does not automatically fix both conditions.",
+          "A new variant with preserved data and a reachable endpoint under the given restrictions. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "diagnostic boundary",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 54 diagram: diagnostic logic, not a physical topology. Distinguish networking from the data lifecycle; a new build does not automatically fix both conditions. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"processRunning\": true, \"portCorrect\": false, \"persistentData\": false, \"solution\": \"rebuild_only\"}. Distinguish networking from the data lifecycle; a new build does not automatically fix both conditions. Verify in a real system: A new variant with preserved data and a reachable endpoint under the given restrictions.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 54",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 54 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 54 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A new variant with preserved data and a reachable endpoint under the given restrictions. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 54 scenario in the editor below or create it with the CLI command. Goal: Find the cause of an error from configuration and observations. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "Everything works only with broad privileges. Is the task complete?",
+    "solution": "Required changes in the local model: {\"portCorrect\": true, \"persistentData\": true, \"solution\": \"fix_network_and_data_lifecycle\"}. Distinguish networking from the data lifecycle; a new build does not automatically fix both conditions. New condition: No, under the restricted contract: determine the necessary access and verify without excessive permissions.",
+    "errors": [
+      "Treating a long sleep in a wrapper as complete graceful shutdown. Signal handling and completion of actual work are needed.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Distinguish networking from the data lifecycle; a new build does not automatically fix both conditions.",
+          "A successful status from the previous stage is enough without another check.",
+          "Immediately expand all permissions and retry without investigation."
+        ],
+        "answer": 0,
+        "why": "The final Docker practice combines image identity, runtime config, networking, and data. First reproduce the symptom and collect logs/config/state, then change one condition. If the port is fixed but data is missing after recreation, that is a new area to investigate, rather than a reason to rebuild the image without evidence."
+      },
+      {
+        "prompt": "Which value of the portCorrect field matches the conditions of this scenario?",
+        "options": [
+          "\"leave unchecked\"",
+          "true",
+          "false"
+        ],
+        "answer": 1,
+        "why": "Distinguish networking from the data lifecycle; a new build does not automatically fix both conditions."
+      },
+      {
+        "prompt": "Everything works only with broad privileges. Is the task complete?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous fix without checking the changed conditions.",
+          "No, under the restricted contract: determine the necessary access and verify without excessive permissions."
+        ],
+        "answer": 2,
+        "why": "No, under the restricted contract: determine the necessary access and verify without excessive permissions."
+      },
+      {
+        "prompt": "Foundation review. What distinguishes TCP endpoints on the same IP?",
+        "options": [
+          "Port",
+          "Git branch name",
+          "File size"
+        ],
+        "answer": 0,
+        "why": "A port is part of the transport endpoint."
+      },
+      {
+        "prompt": "Foundation review. What does binding to 127.0.0.1 mean?",
+        "options": [
+          "Every computer in the world",
+          "All AWS accounts",
+          "Loopback in this network environment"
+        ],
+        "answer": 2,
+        "why": "Loopback is local to the current network namespace/host."
+      }
+    ],
+    "english": {
+      "en": "Why should the container entrypoint handle termination correctly?",
+      "ru": "Почему entrypoint контейнера должен правильно обрабатывать завершение?",
+      "answer": "The runtime sends termination to the container’s main process. If a wrapper does not forward signals, the application may not shut down cleanly. I would use an appropriate exec-form entrypoint or a wrapper that manages signals and child processes correctly. I would test shutdown under active requests and make sure the application finishes within the allowed grace period.",
+      "translation": "Runtime отправляет сигнал основному процессу контейнера. Если wrapper не передаёт signals, приложение может завершаться некорректно. Я использовал бы подходящий exec-form entrypoint или wrapper с правильным управлением signals и дочерними процессами. Проверил бы shutdown при активных запросах и завершение в пределах grace period.",
+      "logic": "Process behavior is checked, rather than the appearance of the Dockerfile. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What if the grace period expires?",
+          "Что при истечении grace period?"
+        ],
+        [
+          "Should the app accept new requests while stopping?",
+          "Нужно ли принимать новые запросы при остановке?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "environment",
+        "ru": "среда, окружение",
+        "example": "Use a separate test environment."
+      },
+      {
+        "en": "container",
+        "ru": "контейнер",
+        "example": "The container starts a process from the image."
+      },
+      {
+        "en": "storage",
+        "ru": "хранилище",
+        "example": "Application data needs persistent storage."
+      },
+      {
+        "en": "configuration",
+        "ru": "конфигурация, настройки",
+        "example": "The configuration selects the image version."
+      },
+      {
+        "en": "recover",
+        "ru": "восстановить работоспособность",
+        "example": "First, recover the user-facing service safely."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I would reproduce the issue in a fresh session before calling the fix repeatable. — Separate one successful attempt from a repeatable procedure.",
+    "sources": [
+      "https://docs.docker.com/learn/content/what-is-a-container/",
+      "https://docs.docker.com/build/building/multi-stage/",
+      "https://docs.docker.com/build/building/best-practices/",
+      "https://docs.docker.com/reference/cli/docker/container/stop/",
+      "https://docs.docker.com/build/building/multi-platform/",
+      "https://docs.docker.com/learn/"
+    ]
+  }
+]

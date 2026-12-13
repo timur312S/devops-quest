@@ -1,3 +1,4 @@
+import { useLearningText } from './learning/screen-locale';
 import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { Icon } from './Icons';
 import { useLocale } from './i18n';
@@ -39,6 +40,7 @@ function readAtlas(): { data: AtlasState; warning: string } {
   }
 }
 export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void }) {
+  const tr = useLearningText();
   const { t } = useLocale();
   const navigation: { id: AtlasView; label: string; icon: string }[] = [
     { id: 'today', label: t('shell.learn'), icon: 'home' },
@@ -74,7 +76,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
     } catch {
       setSaveOk(false);
       setNotice(
-        'Не удалось сохранить практикум в браузере. Скачай результат через меню «Мои данные».',
+        tr('Не удалось сохранить практикум в браузере. Скачай результат через меню «Мои данные».'),
       );
     }
   }, [state]);
@@ -92,10 +94,10 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
   }, [pendingRestore]);
   async function readResult(file: File) {
     try {
-      if (file.size > 500000) throw new Error('Размер файла превышает лимит практикума.');
+      if (file.size > 2_000_000) throw new Error(tr('Размер файла превышает лимит практикума.'));
       setPendingRestore(parseAtlas(await file.text()));
     } catch (e) {
-      setNotice(`Не удалось прочитать результат: ${(e as Error).message}`);
+      setNotice(tr('Не удалось прочитать результат: {0}', (e as Error).message));
     }
   }
   function applyRestore() {
@@ -104,7 +106,9 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
       localStorage.setItem(ATLAS_KEY + '.before-import', JSON.stringify(state));
     } catch {
       setNotice(
-        'Восстановление отменено: браузер не позволил сохранить резервную копию текущей попытки.',
+        tr(
+          'Восстановление отменено: браузер не позволил сохранить резервную копию текущей попытки.',
+        ),
       );
       setPendingRestore(null);
       return;
@@ -113,16 +117,18 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
     setPendingRestore(null);
     setCanUndoRestore(true);
     setNotice(
-      'Результат восстановлен из файла. Прежнюю попытку можно вернуть кнопкой «Отменить восстановление».',
+      tr(
+        'Результат восстановлен из файла. Прежнюю попытку можно вернуть кнопкой «Отменить восстановление».',
+      ),
     );
   }
   function undoRestore() {
     try {
       const raw = localStorage.getItem(ATLAS_KEY + '.before-import');
-      if (!raw) throw new Error('Резервная запись не найдена.');
+      if (!raw) throw new Error(tr('Резервная запись не найдена.'));
       setState(parseAtlas(raw));
       setCanUndoRestore(false);
-      setNotice('Прежняя попытка восстановлена.');
+      setNotice(tr('Прежняя попытка восстановлена.'));
     } catch (e) {
       setNotice((e as Error).message);
     }
@@ -149,7 +155,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
         type="file"
         accept="application/json,.json"
         hidden
-        aria-label="Файл результата практикума"
+        aria-label={tr('Файл результата практикума')}
         onChange={(e) => {
           const file = e.currentTarget.files?.[0];
           e.currentTarget.value = '';
@@ -236,12 +242,12 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
             <i />
           </div>
           <p>
-            Большие системы.
+            {tr('Большие системы.')}
             <br />
-            <strong>Понятные шаги.</strong>
+            <strong>{tr('Понятные шаги.')}</strong>
           </p>
           {weekOpen ? (
-            <small>Экспорт и восстановление курса — внизу занятия.</small>
+            <small>{tr('Экспорт и восстановление курса — внизу занятия.')}</small>
           ) : (
             <>
               <button
@@ -255,15 +261,15 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
                 }
               >
                 <Icon name="download" size={16} />
-                Скачать мой результат
+                {tr('Скачать мой результат')}
               </button>
               <button className="atlas-restore" onClick={() => importInput.current?.click()}>
                 <Icon name="upload" size={15} />
-                Восстановить из файла
+                {tr('Восстановить из файла')}
               </button>
             </>
           )}
-          <small>Данные хранятся на этом устройстве. Для переноса скачай JSON.</small>
+          <small>{tr('Данные хранятся на этом устройстве. Для переноса скачай JSON.')}</small>
         </details>
       </aside>
       <main className="atlas-main" id="atlas-content">
@@ -272,7 +278,7 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
             <span className="atlas-breadcrumb">
               {weekOpen
                 ? t('shell.fullCourse')
-                : state.view === 'today'
+                : state.view === 'today' || state.view === 'interview'
                   ? 'DEVOPS PRACTICE'
                   : t('shell.networkPracticum')}
             </span>
@@ -309,10 +315,10 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
         </header>
         {notice && (
           <div className="atlas-notice" role="status">
-            <span>{notice}</span>
+            <span>{tr(notice)}</span>
             {canUndoRestore && (
               <button className="atlas-inline-link" onClick={undoRestore}>
-                Отменить восстановление
+                {tr('Отменить восстановление')}
               </button>
             )}
             <button aria-label={t('shell.dismiss')} onClick={() => setNotice('')}>
@@ -350,8 +356,13 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
             <>
               <h1 ref={heading} tabIndex={-1} className="atlas-sr-only">
                 {state.view === 'today'
-                  ? 'Главная: курс, практика и интервью'
-                  : `${navigation.find((n) => n.id === state.view)?.label}: почему приложение не открывается`}
+                  ? tr('Главная: курс, практика и интервью')
+                  : state.view === 'interview'
+                    ? tr('Практика интервью')
+                    : tr(
+                        '{0}: почему приложение не открывается',
+                        navigation.find((n) => n.id === state.view)?.label,
+                      )}
               </h1>
               {state.view === 'today' && (
                 <Today
@@ -376,8 +387,8 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
         </div>
         <footer className="atlas-footer">
           <div className="atlas-mobile-tools">
-            <button onClick={() => openCourse()}>Курс ↗</button>
-            <button onClick={() => setPlanOpen(true)}>Программа 90 дней ↗</button>
+            <button onClick={() => openCourse()}>{tr('Курс ↗')}</button>
+            <button onClick={() => setPlanOpen(true)}>{tr('Программа 90 дней ↗')}</button>
             {!weekOpen && (
               <>
                 <button
@@ -389,9 +400,9 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
                     )
                   }
                 >
-                  Скачать результат ↓
+                  {tr('Скачать результат ↓')}
                 </button>
-                <button onClick={() => importInput.current?.click()}>Восстановить ↑</button>
+                <button onClick={() => importInput.current?.click()}>{tr('Восстановить ↑')}</button>
               </>
             )}
           </div>
@@ -408,21 +419,21 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
       >
         <div className="atlas-dialog-heading">
           <div>
-            <span className="atlas-eyebrow">КАРТА ПОДГОТОВКИ</span>
-            <h2 id="atlas-plan-title">От основ к самостоятельности</h2>
+            <span className="atlas-eyebrow">{tr('КАРТА ПОДГОТОВКИ')}</span>
+            <h2 id="atlas-plan-title">{tr('От основ к самостоятельности')}</h2>
           </div>
           <button
             className="atlas-round-button"
-            aria-label="Закрыть программу"
+            aria-label={tr('Закрыть программу')}
             onClick={() => setPlanOpen(false)}
           >
             <Icon name="close" />
           </button>
         </div>
         <p>
-          Все 90 занятий доступны в разделе «Курс». Сетевой практикум открыт в атласе. В курсе
-          различаются конфигурационные модели и исполняемая практика; дополнительная библиотека
-          доступна через «Библиотека».
+          {tr(
+            'Все 90 занятий доступны в разделе «Курс». Сетевой практикум открыт в атласе. В курсе различаются конфигурационные модели и исполняемая практика; дополнительная библиотека доступна через «Библиотека».',
+          )}
         </p>
         <ol className="atlas-plan-list">
           {curriculum.phases.map((p) => (
@@ -438,16 +449,17 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
                     openCourse({ day: p.startDay });
                   }}
                 >
-                  {p.title} ↗
+                  {tr(p.title)} ↗
                 </button>
-                <small>Этап программы · подробные темы сохранены в проекте</small>
+                <small>{tr('Этап программы · подробные темы сохранены в проекте')}</small>
               </div>
             </li>
           ))}
         </ol>
         <p className="atlas-caption">
-          Сложность растёт постепенно. Самостоятельность подтверждается задачами; календарь не
-          присваивает профессиональный стаж.
+          {tr(
+            'Сложность растёт постепенно. Самостоятельность подтверждается задачами; календарь не присваивает профессиональный стаж.',
+          )}
         </p>
       </dialog>
       <dialog
@@ -457,18 +469,19 @@ export function Atlas({ onOpenLibrary }: { onOpenLibrary: (id?: string) => void 
         onCancel={() => setPendingRestore(null)}
         onClose={() => setPendingRestore(null)}
       >
-        <span className="atlas-eyebrow">ВОССТАНОВЛЕНИЕ ПРАКТИКУМА</span>
-        <h2 id="atlas-restore-title">Продолжить из сохранённого файла?</h2>
+        <span className="atlas-eyebrow">{tr('ВОССТАНОВЛЕНИЕ ПРАКТИКУМА')}</span>
+        <h2 id="atlas-restore-title">{tr('Продолжить из сохранённого файла?')}</h2>
         <p>
-          Будут восстановлены ответы, лабораторные, история интервью и место остановки. Текущая
-          попытка сохранится в браузере как резервная. Прогресс учебной библиотеки не изменится.
+          {tr(
+            'Будут восстановлены ответы, лабораторные, история интервью и место остановки. Текущая попытка сохранится в браузере как резервная. Прогресс учебной библиотеки не изменится.',
+          )}
         </p>
         <div className="atlas-interview-end-actions">
           <Action onClick={applyRestore} icon="upload">
-            Восстановить практикум
+            {tr('Восстановить практикум')}
           </Action>
           <button className="atlas-small-button" onClick={() => setPendingRestore(null)}>
-            Отмена
+            {tr('Отмена')}
           </button>
         </div>
       </dialog>

@@ -1,3 +1,4 @@
+import { useLibraryCopy } from './locales/library-copy';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Icon } from './Icons';
@@ -13,6 +14,8 @@ export function Modal({
   onClose: () => void;
   wide?: boolean;
 }) {
+  const { tr, locale } = useLibraryCopy();
+
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -24,11 +27,11 @@ export function Modal({
       ref={ref}
       className={wide ? 'modal wide' : 'modal'}
       onCancel={onClose}
-      aria-label={title}
+      aria-label={tr(title)}
     >
       <div className="modal-top">
-        <span>{title}</span>
-        <button className="icon-button" aria-label="Закрыть" onClick={onClose}>
+        <span>{tr(title)}</span>
+        <button className="icon-button" aria-label={tr('Закрыть')} onClick={onClose}>
           <Icon name="close" />
         </button>
       </div>
@@ -37,6 +40,8 @@ export function Modal({
   );
 }
 export function Speak({ text, label = 'Послушать' }: { text: string; label?: string }) {
+  const { tr, locale } = useLibraryCopy();
+
   const active = useLearningActive();
   const [speaking, setSpeaking] = useState(false);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -87,14 +92,18 @@ export function Speak({ text, label = 'Послушать' }: { text: string; la
       className="text-button"
       onClick={speak}
       disabled={!available || !active}
-      title={available ? 'Голос браузера, English US' : 'Браузер не поддерживает озвучивание'}
+      title={
+        available ? tr('Голос браузера, English US') : tr('Браузер не поддерживает озвучивание')
+      }
     >
       <Icon name={speaking ? 'stop' : 'sound'} size={19} />
-      {speaking ? 'Остановить' : label}
+      {speaking ? tr('Остановить') : tr(label)}
     </button>
   );
 }
 export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
+  const { tr, locale } = useLibraryCopy();
+
   const active = useLearningActive();
   const activeRef = useRef(active);
   const audio = useRef<HTMLAudioElement>(null);
@@ -135,7 +144,9 @@ export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
     }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       setError(
-        'Запись недоступна в этом браузере. Можно ответить вслух без записи или написать ответ ниже.',
+        tr(
+          'Запись недоступна в этом браузере. Можно ответить вслух без записи или написать ответ ниже.',
+        ),
       );
       return;
     }
@@ -169,7 +180,7 @@ export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
         media.getTracks().forEach((t) => t.stop());
         if (mounted.current) {
           setRecording(false);
-          setError('Не удалось завершить запись. Можно ответить текстом.');
+          setError(tr('Не удалось завершить запись. Можно ответить текстом.'));
         }
       };
       rec.start();
@@ -180,7 +191,7 @@ export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
     } catch {
       stream.current?.getTracks().forEach((track) => track.stop());
       setRecording(false);
-      setError('Микрофон недоступен или доступ не разрешён. Ответ текстом тоже подходит.');
+      setError(tr('Микрофон недоступен или доступ не разрешён. Ответ текстом тоже подходит.'));
     } finally {
       if (mounted.current) setBusy(false);
     }
@@ -193,27 +204,34 @@ export function Recorder({ onRecorded }: { onRecorded?: () => void }) {
         disabled={busy || !active}
       >
         <Icon name={recording ? 'stop' : 'mic'} />
-        {busy ? 'Подключаем микрофон…' : recording ? 'Завершить запись' : 'Записать ответ'}
+        {busy
+          ? tr('Подключаем микрофон…')
+          : recording
+            ? tr('Завершить запись')
+            : tr('Записать ответ')}
       </button>
       {recording && (
         <span className="record-label" role="status">
-          Запись · максимум 2 минуты
+          {tr(' Запись · максимум 2 минуты ')}
         </span>
       )}
-      {url && <audio ref={audio} src={url} controls aria-label="Мой ответ" />}
+      {url && <audio ref={audio} src={url} controls aria-label={tr('Мой ответ')} />}
       {error && (
         <p className="notice" role="status">
           {error}
         </p>
       )}
       <small>
-        Запись остаётся в этой вкладке и удаляется при закрытии упражнения. На сервер не
-        отправляется.
+        {tr(
+          ' Запись остаётся в этой вкладке и удаляется при закрытии упражнения. На сервер не отправляется. ',
+        )}
       </small>
     </div>
   );
 }
 export function Pill({ children, tone = 'neutral' }: { children: ReactNode; tone?: string }) {
+  const { tr, locale } = useLibraryCopy();
+
   return <span className={'pill ' + tone}>{children}</span>;
 }
 export function Empty({
@@ -225,11 +243,13 @@ export function Empty({
   text: string;
   children?: ReactNode;
 }) {
+  const { tr, locale } = useLibraryCopy();
+
   return (
     <div className="empty">
       <Icon name="spark" size={36} />
-      <h3>{title}</h3>
-      <p>{text}</p>
+      <h3>{tr(title)}</h3>
+      <p>{tr(text)}</p>
       {children}
     </div>
   );

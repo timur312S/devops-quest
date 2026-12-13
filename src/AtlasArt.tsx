@@ -1,3 +1,4 @@
+import { useLearningText } from './learning/screen-locale';
 import { useId } from 'react';
 
 export function AtlasArt({
@@ -9,6 +10,7 @@ export function AtlasArt({
   sent?: boolean;
   compact?: boolean;
 }) {
+  const tr = useLearningText();
   const id = useId().replace(/:/g, '');
   const signal = healthy ? '#277d70' : '#be5c43';
   return (
@@ -19,13 +21,14 @@ export function AtlasArt({
       aria-labelledby={`${id}-title ${id}-desc`}
     >
       <title id={`${id}-title`}>
-        Путь запроса: браузер, опубликованный порт Docker и приложение
+        {tr('Путь запроса: браузер, опубликованный порт Docker и приложение')}
       </title>
       <desc id={`${id}-desc`}>
-        Условная векторная модель. Браузер обращается к порту хоста 8080. Docker передаёт запрос на
-        порт контейнера. Приложение слушает порт 5000.{' '}
-        {healthy ? 'Настройки согласованы.' : 'В пути есть несогласованная настройка.'} Это схема
-        связей, а не физическая схема пакетов.
+        {tr(
+          'Условная векторная модель. Браузер обращается к порту хоста 8080. Docker передаёт запрос на порт контейнера. Приложение слушает порт 5000.',
+        )}{' '}
+        {healthy ? tr('Настройки согласованы.') : tr('В пути есть несогласованная настройка.')}
+        {' ' + tr('Это схема связей, а не физическая схема пакетов.')}
       </desc>
       <defs>
         <linearGradient id={`${id}-glass`} x1="0" y1="0" x2="1" y2="1">

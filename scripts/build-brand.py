@@ -72,7 +72,7 @@ body+='<path d="M80 936H1360" stroke="#e4e4e7"/>'
 body+=label('PT Sans · кириллица + Latin · SIL Open Font License 1.1',80,976,16,'#626268')
 body+=label('Чёрный. Белый. Практика.',1050,976,16,'#626268')
 board=DOC/'identity-board.svg';board.write_text(svg(body,1440,1020,'DevOps Practice — знак, надпись RU / EN, инверсия и малые размеры'))
-manifest={"name":"DevOps Practice","symbol":"turtle — steady progress; personal choice of project creator","tagline_en":"Learn. Build. Interview.","tagline_ru":"Обучение, практика и подготовка к интервью.","mark_viewbox":[88,72],"minimum_symbol_pixels":16,"minimum_wordmark_width":{"en":320,"ru":400},"clear_space":"at least 12/88 of symbol width","font":"PT Sans","font_license":"SIL OFL 1.1","colors":{"ink":INK,"white":"#ffffff","neutral":"#71717a"},"production":"hand-authored vector paths and outlined licensed font glyphs; no embedded raster","localization_status":"full RU/EN application localization remains pending"}
+manifest={"name":"DevOps Practice","symbol":"turtle — steady progress; personal choice of project creator","tagline_en":"Learn. Build. Interview.","tagline_ru":"Обучение, практика и подготовка к интервью.","mark_viewbox":[88,72],"minimum_symbol_pixels":16,"minimum_wordmark_width":{"en":320,"ru":400},"clear_space":"at least 12/88 of symbol width","font":"PT Sans","font_license":"SIL OFL 1.1","colors":{"ink":INK,"white":"#ffffff","neutral":"#71717a"},"production":"hand-authored vector paths and outlined licensed font glyphs; no embedded raster","localization_status":"RU/EN course and library content implemented in 1.6.0; editorial review remains independent"}
 (OUT/'identity.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
 try:
     import fitz

@@ -1,3 +1,4 @@
+import { useLearningText } from './screen-locale';
 import { useState } from 'react';
 import Editor, { loader } from '@monaco-editor/react';
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
@@ -20,20 +21,22 @@ export function ConfigEditor({
   onChange: (s: string) => void;
   label: string;
 }) {
+  const tr = useLearningText();
   const [simple, setSimple] = useState(false);
   return (
     <div>
       <div className="week-switch">
         <button type="button" aria-pressed={!simple} onClick={() => setSimple(false)}>
-          Редактор кода
+          {tr('Редактор кода')}
         </button>
         <button type="button" aria-pressed={simple} onClick={() => setSimple(true)}>
-          Простой текст
+          {tr('Простой текст')}
         </button>
       </div>
       <p>
-        JSON-конфигурация учебной модели. Редактор не выполняет код. Escape, затем Tab — выйти из
-        редактора.
+        {tr(
+          'JSON-конфигурация учебной модели. Редактор не выполняет код. Escape, затем Tab — выйти из редактора.',
+        )}
       </p>
       {simple ? (
         <label className="week-field">
@@ -51,7 +54,7 @@ export function ConfigEditor({
           language="json"
           value={value}
           theme="vs"
-          loading={<p role="status">Загружаем локальный редактор…</p>}
+          loading={<p role="status">{tr('Загружаем локальный редактор…')}</p>}
           onChange={(v) => {
             if ((v ?? '').length <= 12000) onChange(v ?? '');
           }}

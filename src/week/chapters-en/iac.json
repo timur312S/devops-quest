@@ -1,0 +1,1840 @@
+[
+  {
+    "day": 55,
+    "title": "IaC and Terraform’s declarative model",
+    "lead": "Distinguish configuration, plan, state, and real resources. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Distinguish configuration, plan, state, and real resources",
+    "prerequisite": "Previous days of the course, especially day 54. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "declarative configuration",
+        "body": [
+          "A declarative description defines desired resources, rather than simply a sequence of shell commands.",
+          "Terraform configuration, plan, state, and remote resources are four different things. A provider connects the description to an API. State maps a resource address to a remote ID, a plan proposes operations, and apply attempts to perform them. State does not replace a backup of database or S3 contents."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "An address such as aws_instance.api identifies a managed object in configuration; state links it to the provider object’s ID. Deleting state usually does not delete the real resource, but loses the management link. State does not store RDS contents as a backup.",
+          "State contains important attributes and may contain secrets. It is not a backup of user data. A remote backend stores state outside the workstation; locking, when supported and enabled by the backend, limits conflicting writers. Git review, backend access, and the working identity are separate control layers."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "An existing remote object without a mapping requires ownership investigation rather than blind duplicate creation.",
+          "A comparison of the configuration address, proposed action, state ID, and remote object. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "declarative configuration",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 55 diagram: diagnostic logic, not a physical topology. An existing remote object without a mapping requires ownership investigation rather than blind duplicate creation. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"configurationCount\": 1, \"stateTrackedIds\": [], \"remoteIds\": [\"training-1\"], \"decision\": \"create_duplicate\"}. An existing remote object without a mapping requires ownership investigation rather than blind duplicate creation. Verify in a real system: A comparison of the configuration address, proposed action, state ID, and remote object.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 55",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 55 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 55 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A comparison of the configuration address, proposed action, state ID, and remote object. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 55 scenario in the editor below or create it with the CLI command. Goal: Distinguish configuration, plan, state, and real resources. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The state file was deleted. Does that mean the remote resource was deleted?",
+    "solution": "Required changes in the local model: {\"decision\": \"investigate_and_reconcile_ownership\"}. An existing remote object without a mapping requires ownership investigation rather than blind duplicate creation. New condition: Usually not: the management record is lost; the resource may keep running and costing money.",
+    "errors": [
+      "“State is a backup of all infrastructure and the database.” It does not contain all data or guarantee recreation of an identical service.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without investigation.",
+          "An existing remote object without a mapping requires ownership investigation rather than blind duplicate creation.",
+          "A successful status from the previous stage is enough without another check."
+        ],
+        "answer": 1,
+        "why": "Terraform configuration, plan, state, and remote resources are four different things. A provider connects the description to an API. State maps a resource address to a remote ID, a plan proposes operations, and apply attempts to perform them. State does not replace a backup of database or S3 contents."
+      },
+      {
+        "prompt": "Which value of the decision field matches the conditions of this scenario?",
+        "options": [
+          "\"create_duplicate\"",
+          "\"leave unchecked\"",
+          "\"investigate_and_reconcile_ownership\""
+        ],
+        "answer": 2,
+        "why": "An existing remote object without a mapping requires ownership investigation rather than blind duplicate creation."
+      },
+      {
+        "prompt": "The state file was deleted. Does that mean the remote resource was deleted?",
+        "options": [
+          "Usually not: the management record is lost; the resource may keep running and costing money.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous fix without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "Usually not: the management record is lost; the resource may keep running and costing money."
+      },
+      {
+        "prompt": "Foundation review. Which permission matches “owner read/write only”?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 limits ordinary mode bits to read/write for the owner."
+      },
+      {
+        "prompt": "Foundation review. How can you describe this experience honestly?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not give you someone else’s years of experience or production metrics."
+      }
+    ],
+    "english": {
+      "en": "What is Terraform state, and why is it needed?",
+      "ru": "Что такое Terraform state и зачем он нужен?",
+      "answer": "State maps Terraform resource addresses to real infrastructure objects and records attributes needed for planning. Terraform uses it together with configuration and provider data. I would protect state as sensitive operational data and keep a reliable recovery process. Losing it does not normally delete the real resources, but it can make future changes unsafe until the mapping is restored.",
+      "translation": "State связывает адреса ресурсов Terraform с реальными объектами и хранит атрибуты для планирования. Terraform использует его вместе с configuration и данными provider. Я защищал бы state как чувствительные эксплуатационные данные и имел процедуру восстановления. Потеря обычно не удаляет сами ресурсы, но делает следующие изменения опасными, пока mapping не восстановлен.",
+      "logic": "The answer shows plan inputs and the consequences of losing the link. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Can state contain secrets?",
+          "Может state содержать секреты?"
+        ],
+        [
+          "What if a resource is deleted outside Terraform?",
+          "Что если ресурс удалён вне Terraform?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "infrastructure",
+        "ru": "инфраструктура",
+        "example": "Terraform manages the infrastructure configuration."
+      },
+      {
+        "en": "resource",
+        "ru": "ресурс",
+        "example": "Each resource needs a clear owner."
+      },
+      {
+        "en": "scope",
+        "ru": "границы задачи",
+        "example": "Are database changes in scope?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Let me separate the desired configuration from the current state. — Say the phrase and add a specific condition from your example. I would describes a hypothetical action; use I did only for work actually completed.",
+    "sources": [
+      "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/backend/s3",
+      "https://developer.hashicorp.com/terraform/cli/commands/plan",
+      "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+      "https://developer.hashicorp.com/terraform/language/modules",
+      "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 56,
+    "title": "HCL: resources, inputs, and outputs",
+    "lead": "Read configuration dependencies and parameters. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Read configuration dependencies and parameters",
+    "prerequisite": "Previous days of the course, especially day 55. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "HCL input",
+        "body": [
+          "An input variable is an explicitly supplied Terraform configuration parameter.",
+          "HCL contains resource blocks, expressions, variables, and outputs. A reference to another resource’s attribute helps build the dependency graph; textual block order is not a universal order for API calls. Types and validation define the module contract. Outputs should not expose sensitive data unnecessarily."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Import links an existing real object to a management address. A moved block describes moving an already managed object to a new configuration address. Both require a consistent description; import does not mean all resource parameters are automatically correct.",
+          "Syntax and feature support depend on Terraform and provider versions. The current S3 backend supports use_lockfile; documentation marks DynamoDB-based locking as deprecated. For an existing project, first identify the versions and migration procedure rather than copying someone else’s backend fragment without checking."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "Respect the input type and limit output; marking a value sensitive hides some display but does not guarantee that the secret is absent from state.",
+          "A parameterized input and clear outputs without a secret dump. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "HCL input",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 56 diagram: diagnostic logic, not a physical topology. Respect the input type and limit output; marking a value sensitive hides some display but does not guarantee that the secret is absent from state. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"replicasInput\": \"three\", \"expectedType\": \"number\", \"outputContainsSecret\": true}. Respect the input type and limit output; marking a value sensitive hides some display but does not guarantee that the secret is absent from state. Verify in a real system: A parameterized input and clear outputs without a secret dump.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 56",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 56 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 56 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A parameterized input and clear outputs without a secret dump. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 56 scenario in the editor below or create it with the CLI command. Goal: Read configuration dependencies and parameters. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "Resource B uses resource A’s ID. Is a separate depends_on always needed?",
+    "solution": "Required changes in the local model: {\"replicasInput\": 3, \"outputContainsSecret\": false}. Respect the input type and limit output; marking a value sensitive hides some display but does not guarantee that the secret is absent from state. New condition: An ordinary expression reference already establishes a dependency; use explicit dependencies deliberately for hidden behavioral dependencies.",
+    "errors": [
+      "Renaming a resource and ignoring a plan with destroy/create. Check whether a moved mapping is needed.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without another check.",
+          "Immediately expand all permissions and retry without investigation.",
+          "Respect the input type and limit output; marking a value sensitive hides some display but does not guarantee that the secret is absent from state."
+        ],
+        "answer": 2,
+        "why": "HCL contains resource blocks, expressions, variables, and outputs. A reference to another resource’s attribute helps build the dependency graph; textual block order is not a universal order for API calls. Types and validation define the module contract. Outputs should not expose sensitive data unnecessarily."
+      },
+      {
+        "prompt": "Which value of the replicasInput field matches the conditions of this scenario?",
+        "options": [
+          "3",
+          "\"three\"",
+          "\"leave unchecked\""
+        ],
+        "answer": 0,
+        "why": "Respect the input type and limit output; marking a value sensitive hides some display but does not guarantee that the secret is absent from state."
+      },
+      {
+        "prompt": "Resource B uses resource A’s ID. Is a separate depends_on always needed?",
+        "options": [
+          "Always repeat the previous fix without checking the changed conditions.",
+          "An ordinary expression reference already establishes a dependency; use explicit dependencies deliberately for hidden behavioral dependencies.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "An ordinary expression reference already establishes a dependency; use explicit dependencies deliberately for hidden behavioral dependencies."
+      },
+      {
+        "prompt": "Foundation review. What verifies the worker’s function?",
+        "options": [
+          "Only a saved config",
+          "Only a successful chmod",
+          "A new expected action linked to the run"
+        ],
+        "answer": 2,
+        "why": "Changing a setting does not yet mean the function ran."
+      },
+      {
+        "prompt": "Foundation review. A nonempty heartbeat from yesterday already exists. Did the new attempt succeed?",
+        "options": [
+          "Not yet proven: a fresh check is needed",
+          "Yes, always",
+          "Yes, if the file is green"
+        ],
+        "answer": 0,
+        "why": "An existing artifact differs from an observation of the current attempt."
+      }
+    ],
+    "english": {
+      "en": "How do import and moved blocks solve different problems?",
+      "ru": "Чем отличаются задачи import и moved blocks?",
+      "answer": "Import brings an existing object under a Terraform address, while a moved block records a change of address for an object already managed. I would first confirm that no other state owns it. Then I would review configuration and the resulting plan. For a refactor, I would expect an address change without an unintended destroy-and-create cycle.",
+      "translation": "Import связывает существующий объект с адресом Terraform, а moved block описывает смену адреса уже управляемого объекта. Я сначала подтвердил бы, что другой state им не управляет. Затем проверил configuration и plan. При refactoring ожидал бы перенос адреса без нежелательного destroy-and-create.",
+      "logic": "The mechanisms differ according to the initial management state. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Does import write every desired setting?",
+          "Записывает ли import все нужные настройки?"
+        ],
+        [
+          "Can a module move need several mappings?",
+          "Нужны ли несколько mappings при переносе module?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "infrastructure",
+        "ru": "инфраструктура",
+        "example": "Terraform manages the infrastructure configuration."
+      },
+      {
+        "en": "resource",
+        "ru": "ресурс",
+        "example": "Each resource needs a clear owner."
+      },
+      {
+        "en": "scope",
+        "ru": "границы задачи",
+        "example": "Are database changes in scope?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "This input is required because the module needs… — Say the phrase and add a specific condition from your example. I would describes a hypothetical action; use I did only for work actually completed.",
+    "sources": [
+      "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/backend/s3",
+      "https://developer.hashicorp.com/terraform/cli/commands/plan",
+      "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+      "https://developer.hashicorp.com/terraform/language/modules",
+      "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 57,
+    "title": "Plan, apply, and change review",
+    "lead": "Predict change risk before applying it. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Predict change risk before applying it",
+    "prerequisite": "Previous days of the course, especially day 56. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "saved plan",
+        "body": [
+          "A saved plan links review to a specific set of proposed actions.",
+          "Read create/update/replace/destroy, unknown values, and affected resources in a plan. Apply can complete partially because of API failure, a quota, or changed state. “The plan is green, so it is definitely safe” is incorrect. Review must include data, dependencies, and the ability to recover."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "A plan describes expected actions based on available information. Resources, permissions, quotas, and API availability may change between steps. Some values are unknown until apply. A saved plan links approval to a specific plan, but does not remove external failures.",
+          "Terraform compares configuration, the desired description; state, the saved mapping of Terraform addresses to real objects; and information obtained from providers. A provider integrates with an API. Plan shows proposed actions; apply attempts them rather than creating a transaction with automatic full rollback."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "Replacing a stateful resource requires meaningful review and data verification; a verified copy does not provide automatic approval.",
+          "A review of addresses/actions and confirmation that the applied plan matches the approved artifact. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "saved plan",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 57 diagram: diagnostic logic, not a physical topology. Replacing a stateful resource requires meaningful review and data verification; a verified copy does not provide automatic approval. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"planAction\": \"replace_database\", \"reviewDecision\": \"approve_automatically\", \"backupVerified\": false}. Replacing a stateful resource requires meaningful review and data verification; a verified copy does not provide automatic approval. Verify in a real system: A review of addresses/actions and confirmation that the applied plan matches the approved artifact.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 57",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 57 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 57 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A review of addresses/actions and confirmation that the applied plan matches the approved artifact. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 57 scenario in the editor below or create it with the CLI command. Goal: Predict change risk before applying it. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "After review, the configuration changed and the plan was recreated. Is it the same approved plan?",
+    "solution": "Required changes in the local model: {\"reviewDecision\": \"block_until_recovery_review\", \"backupVerified\": true}. Replacing a stateful resource requires meaningful review and data verification; a verified copy does not provide automatic approval. New condition: No: changes need the appropriate review; record the artifact and execution context.",
+    "errors": [
+      "Generating a new plan after approval and treating it as the same approved change. Check the artifact and inputs match.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Replacing a stateful resource requires meaningful review and data verification; a verified copy does not provide automatic approval.",
+          "A successful status from the previous stage is enough without another check.",
+          "Immediately expand all permissions and retry without investigation."
+        ],
+        "answer": 0,
+        "why": "Read create/update/replace/destroy, unknown values, and affected resources in a plan. Apply can complete partially because of API failure, a quota, or changed state. “The plan is green, so it is definitely safe” is incorrect. Review must include data, dependencies, and the ability to recover."
+      },
+      {
+        "prompt": "Which value of the reviewDecision field matches the conditions of this scenario?",
+        "options": [
+          "\"leave unchecked\"",
+          "\"block_until_recovery_review\"",
+          "\"approve_automatically\""
+        ],
+        "answer": 1,
+        "why": "Replacing a stateful resource requires meaningful review and data verification; a verified copy does not provide automatic approval."
+      },
+      {
+        "prompt": "After review, the configuration changed and the plan was recreated. Is it the same approved plan?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous fix without checking the changed conditions.",
+          "No: changes need the appropriate review; record the artifact and execution context."
+        ],
+        "answer": 2,
+        "why": "No: changes need the appropriate review; record the artifact and execution context."
+      },
+      {
+        "prompt": "Foundation review. How can you describe this experience honestly?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not give you someone else’s years of experience or production metrics."
+      },
+      {
+        "prompt": "Foundation review. After chmod, a new invalid interval error appeared. What does this mean?",
+        "options": [
+          "The first fix could not have made sense",
+          "The next failure condition has been revealed",
+          "Set 777 immediately"
+        ],
+        "answer": 1,
+        "why": "Removing one failure condition can reveal the next failure."
+      }
+    ],
+    "english": {
+      "en": "Does an approved plan guarantee a successful apply?",
+      "ru": "Гарантирует ли одобренный plan успешный apply?",
+      "answer": "No. A plan shows intended actions, but apply can still fail because of permissions, quotas, changed resources, or API errors. I would review replacements and destructive actions, use the approved saved plan when appropriate, and control its inputs. After apply, I would inspect the result and verify the service, because infrastructure completion is not the same as application correctness.",
+      "translation": "Нет. Plan показывает намерения, но apply может завершиться ошибкой из-за прав, квот, изменившихся ресурсов или API. Я проверил бы replacement и удаление, использовал одобренный saved plan при подходящей процедуре и контролировал входы. После apply проверил бы результат и сервис: создание инфраструктуры не равно правильной работе приложения.",
+      "logic": "Intent, execution, and user-level verification are separated. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What does replacement mean?",
+          "Что означает replacement?"
+        ],
+        [
+          "Can apply partially succeed?",
+          "Возможен частичный успех apply?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "infrastructure",
+        "ru": "инфраструктура",
+        "example": "Terraform manages the infrastructure configuration."
+      },
+      {
+        "en": "resource",
+        "ru": "ресурс",
+        "example": "Each resource needs a clear owner."
+      },
+      {
+        "en": "scope",
+        "ru": "границы задачи",
+        "example": "Are database changes in scope?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Before applying this plan, I would review… — Say the phrase and add a specific condition from your example. I would describes a hypothetical action; use I did only for work actually completed.",
+    "sources": [
+      "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/backend/s3",
+      "https://developer.hashicorp.com/terraform/cli/commands/plan",
+      "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+      "https://developer.hashicorp.com/terraform/language/modules",
+      "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 58,
+    "title": "State, backend, and locking",
+    "lead": "Separate state, backend, and lock; use observations to decide when to wait for another operation and when to investigate a leftover lock.",
+    "goal": "Explain the boundaries of state locking and build a safe diagnostic plan for competing Terraform operations",
+    "prerequisite": "Days 55–57: configuration, plan, and apply. Model: a browser or Node.js 24–26. This lesson does not require a cloud account or running Terraform.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "State links an address in code to a real object",
+        "body": [
+          "Configuration describes the desired resources. State is Terraform’s operational data: it links a resource address in configuration to a provider object and saves the required metadata. A bucket existing in AWS and a record of it existing in state are therefore different facts. Losing state does not automatically delete the bucket, but it removes Terraform’s previous link to it.",
+          "A backend is a way to store state and perform related operations. It answers “where and how is state stored,” rather than “which resources does the application create.” Changing a backend, changing infrastructure, and recovering a user database are three separate tasks. Do not publish state: it may contain sensitive attributes."
+        ]
+      },
+      {
+        "title": "What a lock actually protects",
+        "body": [
+          "A lock prevents conflicting operations on one state, when the backend supports and enables the mechanism. An operation first acquires the lock, then works with state and releases the lock. A second writer must wait or fail to acquire the lock. Otherwise, both could make decisions based on different versions of the same operational data.",
+          "The S3 backend stores state by bucket/key; a workspace can also change the path. In the current documentation, use_lockfile = true enables an S3 lockfile; this option defaults to false. Appropriate permissions are needed for both state and the .tflock file. DynamoDB-based locking is marked deprecated. These are version-specific backend details: check your team’s documentation and terraform version rather than blindly copying an old example.",
+          "A lock on one state does not prevent someone from manually changing a resource in the AWS Console. Two different states can each obtain their own lock while mistakenly managing the same bucket. Preventing concurrent state writes and ensuring a single owner of the real object therefore solve different problems."
+        ]
+      },
+      {
+        "title": "Diagnostic example: a second plan cannot acquire a lock",
+        "body": [
+          "Training observation: pipeline A is still running apply. Pipeline B reports Error acquiring the state lock. The diagnostic data shows the same backend bucket, actual state key, and workspace. Hypothesis: B encountered the normal lock of an active operation, rather than an infrastructure fault. Look for confirmation in A’s status and log, rather than only the lock’s age.",
+          "Action: do not bypass the lock or expand IAM permissions at random. Wait for A to finish normally, check its result, and generate a new plan for the current state. If B still cannot acquire the lock, investigate the owner and original operation again. In a real system, force-unlock is considered for your own leftover lock after automatic release failed, once no active writer is confirmed. Knowing the lock ID alone does not prove safety.",
+          "Now consider another observation: root configurations A and B use different keys, but both contain a binding to the same remote bucket. This is an ownership conflict. Do not simply delete the bucket or edit state blindly. First stop competing changes, choose a single source of management, and separately prepare a verifiable transfer of the binding. The training JSON below records a decision but does not perform that transfer."
+        ]
+      },
+      {
+        "title": "What to check in a real system",
+        "body": [
+          "Record five facts: the Terraform version used; the backend and actual state path; the workspace; the operation’s owner and status; and the root configuration managing the disputed resource. Do not copy secret state values into the report. The expected evidence is an agreed owner, a normally completed operation, and a new plan, rather than the disappearance of one error.",
+          "Understanding check: explain why two independent locks do not guarantee a single bucket owner, and why a state backup does not restore application records. If you checked only the model, say so: “The model decision was checked; the real backend and AWS were not checked.”"
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Terraform operation",
+        "Backend and state path",
+        "Lock on this state",
+        "State write"
+      ],
+      "labels": [
+        "selects the scope",
+        "acquires if supported",
+        "allows one writer"
+      ],
+      "caption": "A responsibility diagram, not physical traffic: an operation selects the backend and actual state path, acquires the supported lock, and can then write state. Another operation on the same state waits. A separate state has its own coordination scope: this does not prevent double management of one remote object."
+    },
+    "example": "Training analysis: A is actively running apply; B gets a lock error for the same state. The correct first step is to confirm A through its log, wait for completion, and generate a fresh plan. Then another state is found to manage the same bucket: waiting for the first lock does not remove this second conflict. The model represents this with lockOwnerActive, decision, and sameRemoteInTwoStates; changing them is not a real Terraform run.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 58",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 58 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 58 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The backend/key, active run owner, and ownership boundary are confirmed. This checker does not verify the external environment."
+      }
+    ],
+    "task": "First, without a sample answer, write a hypothesis and at least two observations to test it. Solve the day 58 model through the editor or CLI without changing the initial lockOwnerActive observation. Separately write a diagnostic note: version/backend/key/workspace → who holds the lock → what to do before another plan → what a lock does not prove. For the two-state conflict, state the organizational and technical decision required without deleting the resource. No external runtime is started here.",
+    "variant": "New case: pipeline A is marked failed, but the child process status is unknown. The lock is an hour old. What data would you request before any unlock? Then clarify: two states are stored in the same S3 bucket but manage completely different resources. Does sharing the backend bucket alone prove an ownership conflict?",
+    "solution": "Model: decision = wait_and_investigate, sameRemoteInTwoStates = false; lockOwnerActive remains true. This is the target model decision, not a completed state migration. In the new case, the lock’s age and the pipeline’s failed status do not rule out a live process: you need the actual operation’s status, owner, backend/key/workspace, and confirmation of completion. Investigate your own leftover lock after a release failure separately. Sharing a storage bucket between different states is allowed; the error is double management of one remote object, rather than shared storage itself.",
+    "errors": [
+      "Treating the lock’s age as proof that the writer is dead. Identify the owner and actual operation.",
+      "Confusing the S3 bucket storing state with a bucket managed by the configuration. State each object’s purpose.",
+      "Treating force-unlock as a fix for a cloud resource: it removes a lock rather than verifying the desired infrastructure.",
+      "Calling a JSON model PASS a successful AWS apply. List completed and uncompleted checks separately."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without investigation.",
+          "Do not remove a live lock, and ensure a single owner for the remote object.",
+          "A successful status from the previous stage is enough without another check."
+        ],
+        "answer": 1,
+        "why": "The backend defines storage and coordination according to its configuration. The S3 backend’s native lock must be enabled and checked; it does not prevent console drift. Different state keys must not simultaneously own one remote object. Force-unlock without investigating the live run can damage coordination."
+      },
+      {
+        "prompt": "Which value of the decision field matches the conditions of this scenario?",
+        "options": [
+          "\"force_unlock\"",
+          "\"leave unchecked\"",
+          "\"wait_and_investigate\""
+        ],
+        "answer": 2,
+        "why": "Do not remove a live lock, and ensure a single owner for the remote object."
+      },
+      {
+        "prompt": "Two states use different keys but the same bucket. Does locking each one solve this conflict?",
+        "options": [
+          "No: separate locks do not coordinate management of a shared object between states.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous fix without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "No: separate locks do not coordinate management of a shared object between states."
+      },
+      {
+        "prompt": "Foundation review. A nonempty heartbeat from yesterday already exists. Did the new attempt succeed?",
+        "options": [
+          "Not yet proven: a fresh check is needed",
+          "Yes, always",
+          "Yes, if the file is green"
+        ],
+        "answer": 0,
+        "why": "An existing artifact differs from an observation of the current attempt."
+      },
+      {
+        "prompt": "Foundation review. Which permission matches “owner read/write only”?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 limits ordinary mode bits to read/write for the owner."
+      }
+    ],
+    "english": {
+      "en": "What problem does state locking solve?",
+      "ru": "Какую проблему решает state locking?",
+      "answer": "Locking helps prevent conflicting Terraform operations from writing the same state at the same time. I would check that the backend supports it and that it is enabled. It does not stop out-of-band cloud changes or coordinate separate states. I would only force-unlock after confirming the original operation is no longer active and understanding the risk.",
+      "translation": "Locking помогает не допустить конфликтующих Terraform-операций, записывающих один state одновременно. Я проверил бы поддержку и включение механизма в backend. Он не запрещает внешние изменения облака и не координирует разные states. Force-unlock применил бы после подтверждения, что исходная операция не работает, с пониманием риска.",
+      "logic": "The lock is described as a specific mechanism, rather than a general safety guarantee. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Is every S3 backend locked by default?",
+          "В каждом S3 backend locking включён по умолчанию?"
+        ],
+        [
+          "Can console changes bypass the lock?",
+          "Могут console-изменения обойти lock?"
+        ],
+        [
+          "What would you check before considering force-unlock?",
+          "Что ты проверил бы, прежде чем рассматривать force-unlock?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "state",
+        "ru": "состояние; state Terraform",
+        "example": "Protect the state from unauthorized changes."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Who owns this operation, and is it still running? — Say the phrase and add a specific condition from your example. I would describes a hypothetical action; use I did only for work actually completed.",
+    "sources": [
+      "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/state/locking",
+      "https://developer.hashicorp.com/terraform/language/backend/s3",
+      "https://developer.hashicorp.com/terraform/cli/commands/force-unlock"
+    ]
+  },
+  {
+    "day": 59,
+    "title": "Modules and environment isolation",
+    "lead": "Distinguish reuse from shared resources. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Distinguish reuse from shared resources",
+    "prerequisite": "Previous days of the course, especially day 58. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "module boundary",
+        "body": [
+          "A module has an inputs/outputs contract and a defined area of responsibility.",
+          "Reusing configuration does not require shared state for all environments. Dev and Production can have separate roots/backends and approvals. A workspace name alone is not an IAM boundary. Shared resources need an explicit owner and interface, rather than two competing modules."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Sensitive hides some output but does not necessarily exclude a value from state and saved plans. Backend versions, encryption, access, logs, and local files are all part of the protection model. Recovery needs a coordinated process, rather than random manual JSON editing.",
+          "Syntax and feature support depend on Terraform and provider versions. The current S3 backend supports use_lockfile; documentation marks DynamoDB-based locking as deprecated. For an existing project, first identify the versions and migration procedure rather than copying someone else’s backend fragment without checking."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "Separate independent environments and explicitly assign an owner to the shared part.",
+          "A diagram of roots/backends/roles and the shared infrastructure contract. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "module boundary",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 59 diagram: diagnostic logic, not a physical topology. Separate independent environments and explicitly assign an owner to the shared part. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"devStateKey\": \"shared.tfstate\", \"prodStateKey\": \"shared.tfstate\", \"sharedResourceOwners\": 2}. Separate independent environments and explicitly assign an owner to the shared part. Verify in a real system: A diagram of roots/backends/roles and the shared infrastructure contract.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 59",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 59 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 59 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A diagram of roots/backends/roles and the shared infrastructure contract. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 59 scenario in the editor below or create it with the CLI command. Goal: Distinguish reuse from shared resources. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "Workspace names differ, but one broad role is used for all. Is access fully isolated?",
+    "solution": "Required changes in the local model: {\"devStateKey\": \"dev.tfstate\", \"prodStateKey\": \"prod.tfstate\", \"sharedResourceOwners\": 1}. Separate independent environments and explicitly assign an owner to the shared part. New condition: No: authorization and backend access are defined by IAM/policies, rather than a workspace name alone.",
+    "errors": [
+      "Treating state as safe for public Git because outputs are sensitive. Data can remain in saved state.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without another check.",
+          "Immediately expand all permissions and retry without investigation.",
+          "Separate independent environments and explicitly assign an owner to the shared part."
+        ],
+        "answer": 2,
+        "why": "Reusing configuration does not require shared state for all environments. Dev and Production can have separate roots/backends and approvals. A workspace name alone is not an IAM boundary. Shared resources need an explicit owner and interface, rather than two competing modules."
+      },
+      {
+        "prompt": "Which value of the devStateKey field matches the conditions of this scenario?",
+        "options": [
+          "\"dev.tfstate\"",
+          "\"shared.tfstate\"",
+          "\"leave unchecked\""
+        ],
+        "answer": 0,
+        "why": "Separate independent environments and explicitly assign an owner to the shared part."
+      },
+      {
+        "prompt": "Workspace names differ, but one broad role is used for all. Is access fully isolated?",
+        "options": [
+          "Always repeat the previous fix without checking the changed conditions.",
+          "No: authorization and backend access are defined by IAM/policies, rather than a workspace name alone.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "No: authorization and backend access are defined by IAM/policies, rather than a workspace name alone."
+      },
+      {
+        "prompt": "Foundation review. After chmod, a new invalid interval error appeared. What does this mean?",
+        "options": [
+          "The first fix could not have made sense",
+          "The next failure condition has been revealed",
+          "Set 777 immediately"
+        ],
+        "answer": 1,
+        "why": "Removing one failure condition can reveal the next failure."
+      },
+      {
+        "prompt": "Foundation review. What verifies the worker’s function?",
+        "options": [
+          "Only a saved config",
+          "Only a successful chmod",
+          "A new expected action linked to the run"
+        ],
+        "answer": 2,
+        "why": "Changing a setting does not yet mean the function ran."
+      }
+    ],
+    "english": {
+      "en": "What would you protect besides the Terraform source code?",
+      "ru": "Что защищать кроме исходного кода Terraform?",
+      "answer": "I would protect state, saved plans, credentials, logs, and any local files containing sensitive values. Marking an output sensitive mainly changes display behavior; it does not make all stored copies safe. I would use restricted access, encryption, and a recovery procedure. After restoring state, I would compare it with real resources and review a plan before making further changes.",
+      "translation": "Я защищал бы state, saved plans, credentials, logs и локальные файлы с чувствительными значениями. Пометка sensitive в основном меняет отображение и не делает все сохранённые копии безопасными. Нужны ограниченный доступ, encryption и recovery-процедура. После восстановления state я сравнил бы его с реальными ресурсами и проверил plan до дальнейших изменений.",
+      "logic": "Access and the validity of restored management are checked separately. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Can a plan artifact contain secrets?",
+          "Может plan artifact содержать секреты?"
+        ],
+        [
+          "Would you edit state manually first?",
+          "Начнёте с ручной правки state?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "state",
+        "ru": "состояние; state Terraform",
+        "example": "Protect the state from unauthorized changes."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I would keep these environments separate to reduce… — Say the phrase and add a specific condition from your example. I would describes a hypothetical action; use I did only for work actually completed.",
+    "sources": [
+      "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/backend/s3",
+      "https://developer.hashicorp.com/terraform/cli/commands/plan",
+      "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+      "https://developer.hashicorp.com/terraform/language/modules",
+      "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 60,
+    "title": "Drift, import, and address changes",
+    "lead": "Distinguish configuration changes from resource tracking changes. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Distinguish configuration changes from resource tracking changes",
+    "prerequisite": "Previous days of the course, especially day 59. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "drift and import",
+        "body": [
+          "Drift is a difference between the managed expectation and reality; import links an existing object to management.",
+          "Import does not recreate an object or automatically make any configuration correct. A Terraform address change can be described with moved where supported; deleting/recreating a state entry without review is risky. Reconciliation must be followed by a plan and a clear understanding of the source of truth."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Drift is a difference between reality and the managed description/last state. It may be an emergency fix, another controller’s action, or a mistake. First establish intent and authorship, then decide whether to restore the state defined in code or accept the change in configuration.",
+          "Terraform compares configuration, the desired description; state, the saved mapping of Terraform addresses to real objects; and information obtained from providers. A provider integrates with an API. Plan shows proposed actions; apply attempts them rather than creating a transaction with automatic full rollback."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "First establish the intent and owner of the console change, then reconcile the description/tracking.",
+          "The plan after import/moved matches the expected lifecycle. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "drift and import",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 60 diagram: diagnostic logic, not a physical topology. First establish the intent and owner of the console change, then reconcile the description/tracking. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"remoteChangedInConsole\": true, \"configurationAgrees\": false, \"decision\": \"apply_blindly\"}. First establish the intent and owner of the console change, then reconcile the description/tracking. Verify in a real system: The plan after import/moved matches the expected lifecycle.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 60",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 60 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 60 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The plan after import/moved matches the expected lifecycle. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 60 scenario in the editor below or create it with the CLI command. Goal: Distinguish configuration changes from resource tracking changes. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "A resource address was renamed, but the object must be preserved. What should you check?",
+    "solution": "Required changes in the local model: {\"decision\": \"investigate_reconcile_then_plan\"}. First establish the intent and owner of the console change, then reconcile the description/tracking. New condition: Supported refactoring/moved mapping and a plan without unwanted recreation; do not judge by the block name.",
+    "errors": [
+      "“Apply immediately fixes every drift.” First confirm which state is actually required.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "First establish the intent and owner of the console change, then reconcile the description/tracking.",
+          "A successful status from the previous stage is enough without another check.",
+          "Immediately expand all permissions and retry without investigation."
+        ],
+        "answer": 0,
+        "why": "Import does not recreate an object or automatically make any configuration correct. A Terraform address change can be described with moved where supported; deleting/recreating a state entry without review is risky. Reconciliation must be followed by a plan and a clear understanding of the source of truth."
+      },
+      {
+        "prompt": "Which value of the decision field matches the conditions of this scenario?",
+        "options": [
+          "\"leave unchecked\"",
+          "\"investigate_reconcile_then_plan\"",
+          "\"apply_blindly\""
+        ],
+        "answer": 1,
+        "why": "First establish the intent and owner of the console change, then reconcile the description/tracking."
+      },
+      {
+        "prompt": "A resource address was renamed, but the object must be preserved. What should you check?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous fix without checking the changed conditions.",
+          "Supported refactoring/moved mapping and a plan without unwanted recreation; do not judge by the block name."
+        ],
+        "answer": 2,
+        "why": "Supported refactoring/moved mapping and a plan without unwanted recreation; do not judge by the block name."
+      },
+      {
+        "prompt": "Foundation review. Which permission matches “owner read/write only”?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 limits ordinary mode bits to read/write for the owner."
+      },
+      {
+        "prompt": "Foundation review. How can you describe this experience honestly?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not give you someone else’s years of experience or production metrics."
+      }
+    ],
+    "english": {
+      "en": "What would you do when Terraform detects drift?",
+      "ru": "Что делать, если Terraform обнаружил drift?",
+      "answer": "I would inspect the exact difference and find out who changed the resource and why. I would not automatically overwrite an emergency fix or accept an unexplained change. We need to decide the desired state, update the configuration if appropriate, and review the next plan. I would also address the process that allowed conflicting ownership or untracked changes.",
+      "translation": "Я изучил бы точную разницу и выяснил, кто и зачем изменил ресурс. Не стал бы автоматически перезаписывать аварийное исправление или принимать непонятное изменение. Нужно определить желаемое состояние, при необходимости обновить configuration и проверить следующий plan. Также исправить процесс конфликтующего управления или неучтённых изменений.",
+      "logic": "The answer considers the meaning and origin of the change. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Could another controller be responsible?",
+          "Может ли менять другой controller?"
+        ],
+        [
+          "Would refresh-only change configuration?",
+          "Меняет ли refresh-only configuration?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "state",
+        "ru": "состояние; state Terraform",
+        "example": "Protect the state from unauthorized changes."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "The resource exists, but we still need to confirm its owner. — Say the phrase and add a specific condition from your example. I would describes a hypothetical action; use I did only for work actually completed.",
+    "sources": [
+      "https://developer.hashicorp.com/terraform/language/state/purpose",
+      "https://developer.hashicorp.com/terraform/language/backend/s3",
+      "https://developer.hashicorp.com/terraform/cli/commands/plan",
+      "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring",
+      "https://developer.hashicorp.com/terraform/language/modules",
+      "https://developer.hashicorp.com/terraform/language/files/dependency-lock",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 61,
+    "title": "Terraform checks and recovery",
+    "lead": "Explain the limits of fmt, validate, tests, and a real plan. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Explain the limits of fmt, validate, tests, and a real plan",
+    "prerequisite": "Previous days of the course, especially day 60. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "validation boundary",
+        "body": [
+          "Each type of check confirms only its own contract.",
+          "fmt checks formatting, validate checks consistency with loaded schemas/configuration, tests check specified assertions, and plan shows proposed operations in a specific context. No single step proves data restore. If provider IPC is blocked, do not record validate/test as successfully completed."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Restore a copy in a suitable separate environment; check credentials/keys, schema, reference data, and application operations. The test must not damage the source service or expose production data. Account for cost and cleanup.",
+          "A backup makes it possible to return to a saved state. Replication transfers changes and can transfer an accidental deletion. Failover switches the serving role. None of these mechanisms alone confirms that the recovered application is correct."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "Honestly name the completed and blocked layers; environment restrictions do not become PASS.",
+          "A separate fmt/validate/test/plan/recovery report with actual results. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "validation boundary",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 61 diagram: diagnostic logic, not a physical topology. Honestly name the completed and blocked layers; environment restrictions do not become PASS. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"fmtPassed\": true, \"providerStarted\": false, \"claim\": \"all_infrastructure_verified\"}. Honestly name the completed and blocked layers; environment restrictions do not become PASS. Verify in a real system: A separate fmt/validate/test/plan/recovery report with actual results.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 61",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 61 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 61 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A separate fmt/validate/test/plan/recovery report with actual results. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 61 scenario in the editor below or create it with the CLI command. Goal: Explain the limits of fmt, validate, tests, and a real plan. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "Infrastructure was recreated from code, but the database is empty. Has service recovery been completed?",
+    "solution": "Required changes in the local model: {\"claim\": \"format_only_provider_checks_blocked\"}. Honestly name the completed and blocked layers; environment restrictions do not become PASS. New condition: No: data, secrets, access, routing, and a verified application operation are needed.",
+    "errors": [
+      "“The backup job is green.” This is not yet a restore or a contents check.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without investigation.",
+          "Honestly name the completed and blocked layers; environment restrictions do not become PASS.",
+          "A successful status from the previous stage is enough without another check."
+        ],
+        "answer": 1,
+        "why": "fmt checks formatting, validate checks consistency with loaded schemas/configuration, tests check specified assertions, and plan shows proposed operations in a specific context. No single step proves data restore. If provider IPC is blocked, do not record validate/test as successfully completed."
+      },
+      {
+        "prompt": "Which value of the claim field matches the conditions of this scenario?",
+        "options": [
+          "\"all_infrastructure_verified\"",
+          "\"leave unchecked\"",
+          "\"format_only_provider_checks_blocked\""
+        ],
+        "answer": 2,
+        "why": "Honestly name the completed and blocked layers; environment restrictions do not become PASS."
+      },
+      {
+        "prompt": "Infrastructure was recreated from code, but the database is empty. Has service recovery been completed?",
+        "options": [
+          "No: data, secrets, access, routing, and a verified application operation are needed.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous fix without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "No: data, secrets, access, routing, and a verified application operation are needed."
+      },
+      {
+        "prompt": "Foundation review. What verifies the worker’s function?",
+        "options": [
+          "Only a saved config",
+          "Only a successful chmod",
+          "A new expected action linked to the run"
+        ],
+        "answer": 2,
+        "why": "Changing a setting does not yet mean the function ran."
+      },
+      {
+        "prompt": "Foundation review. A nonempty heartbeat from yesterday already exists. Did the new attempt succeed?",
+        "options": [
+          "Not yet proven: a fresh check is needed",
+          "Yes, always",
+          "Yes, if the file is green"
+        ],
+        "answer": 0,
+        "why": "An existing artifact differs from an observation of the current attempt."
+      }
+    ],
+    "english": {
+      "en": "How would you prove a backup is usable?",
+      "ru": "Как доказать, что backup пригоден?",
+      "answer": "I would restore the backup into an isolated environment and verify that the intended recovery identity can decrypt and read it. I would check the schema, important records, and a representative application operation. I would measure the recovery time and identify the recovered data point. The result should be documented, and temporary resources and sensitive test data should be handled according to the procedure.",
+      "translation": "Я восстановил бы backup в изолированной среде и проверил, что recovery identity может его расшифровать и прочитать. Проверил бы схему, важные записи и типичную операцию приложения. Измерил бы время и определил фактическую точку данных. Результат нужно записать, а временные resources и чувствительные данные обработать по процедуре.",
+      "logic": "A backup’s existence is tested through its practical usability. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What if the key is unavailable?",
+          "Что если ключ недоступен?"
+        ],
+        [
+          "How do you avoid altering production?",
+          "Как не изменить production?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "state",
+        "ru": "состояние; state Terraform",
+        "example": "Protect the state from unauthorized changes."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "What evidence would confirm that recovery worked? — Say the phrase and add a specific condition from your example. I would describes a hypothetical action; use I did only for work actually completed.",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 62,
+    "title": "Ansible: inventory and playbook",
+    "lead": "Explain machine configuration and idempotent actions. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Explain machine configuration and idempotent actions",
+    "prerequisite": "Previous days of the course, especially day 61. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "Ansible playbook",
+        "body": [
+          "A playbook describes configuration tasks for target hosts from an inventory.",
+          "The control node runs Ansible, the inventory defines targets, and modules perform actions. An idempotent module describes a state instead of unconditionally appending with shell. Check mode is useful, but modules differ in how they model changes. Infrastructure provisioning and OS configuration are separate stages."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "The inventory defines known hosts and groups. A play selects the target group, a task describes an action, and a module performs a specific operation on the target. For repeatable configuration, choose a module with a desired state rather than appending a line through an uncontrolled shell command. Before execution, clarify the inventory and restrict the training targets. Check mode helps estimate a change, but support varies between modules.",
+          "An idempotent operation does not create additional unwanted effects when repeated with the same target state. This differs from “the script did not crash.” Test automation for repeated execution, partial failure, invalid input, and concurrent execution."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "Restrict the inventory target and make the action repeatable without duplicates.",
+          "An initial run and repeat run on a prepared target, plus a function check. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "Ansible playbook",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 62 diagram: diagnostic logic, not a physical topology. Restrict the inventory target and make the action repeatable without duplicates. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"targetGroup\": \"all\", \"requestedGroup\": \"training\", \"action\": \"append_every_run\"}. Restrict the inventory target and make the action repeatable without duplicates. Verify in a real system: An initial run and repeat run on a prepared target, plus a function check.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 62",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 62 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 62 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "An initial run and repeat run on a prepared target, plus a function check. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 62 scenario in the editor below or create it with the CLI command. Goal: Explain machine configuration and idempotent actions. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The second run changes nothing. Does that prove the service’s useful function?",
+    "solution": "Required changes in the local model: {\"targetGroup\": \"training\", \"action\": \"ensure_desired_line\"}. Restrict the inventory target and make the action repeatable without duplicates. New condition: No: an idempotent configuration result must be supplemented with application and dependency checks.",
+    "errors": [
+      "“I will check whether it exists, then create it.” Another actor can do the same between the check and creation.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without another check.",
+          "Immediately expand all permissions and retry without investigation.",
+          "Restrict the inventory target and make the action repeatable without duplicates."
+        ],
+        "answer": 2,
+        "why": "The control node runs Ansible, the inventory defines targets, and modules perform actions. An idempotent module describes a state instead of unconditionally appending with shell. Check mode is useful, but modules differ in how they model changes. Infrastructure provisioning and OS configuration are separate stages."
+      },
+      {
+        "prompt": "Which value of the targetGroup field matches the conditions of this scenario?",
+        "options": [
+          "\"training\"",
+          "\"all\"",
+          "\"leave unchecked\""
+        ],
+        "answer": 0,
+        "why": "Restrict the inventory target and make the action repeatable without duplicates."
+      },
+      {
+        "prompt": "The second run changes nothing. Does that prove the service’s useful function?",
+        "options": [
+          "Always repeat the previous fix without checking the changed conditions.",
+          "No: an idempotent configuration result must be supplemented with application and dependency checks.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "No: an idempotent configuration result must be supplemented with application and dependency checks."
+      },
+      {
+        "prompt": "Foundation review. How can you describe this experience honestly?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not give you someone else’s years of experience or production metrics."
+      },
+      {
+        "prompt": "Foundation review. After chmod, a new invalid interval error appeared. What does this mean?",
+        "options": [
+          "The first fix could not have made sense",
+          "The next failure condition has been revealed",
+          "Set 777 immediately"
+        ],
+        "answer": 1,
+        "why": "Removing one failure condition can reveal the next failure."
+      }
+    ],
+    "english": {
+      "en": "What does idempotence mean in an Ansible task?",
+      "ru": "Что означает идемпотентность задачи Ansible?",
+      "answer": "The task should bring the system to the desired state without adding duplicate changes on each run. I would prefer a suitable module over an unconditional shell command. I would also verify the service after configuration.",
+      "translation": "Задача должна приводить систему к желаемому состоянию без повторного добавления изменений при каждом запуске. Я предпочёл бы подходящий module безусловной shell-команде. После настройки проверил бы сервис.",
+      "logic": "There is a direct definition, an observable action, and a check. The example does not assign someone else’s experience to the reader. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What does the inventory select?",
+          "Что выбирает inventory?"
+        ],
+        [
+          "Does an unchanged second run prove the app works?",
+          "Доказывает ли отсутствие изменений при втором запуске работу приложения?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "infrastructure",
+        "ru": "инфраструктура",
+        "example": "Terraform manages the infrastructure configuration."
+      },
+      {
+        "en": "resource",
+        "ru": "ресурс",
+        "example": "Each resource needs a clear owner."
+      },
+      {
+        "en": "scope",
+        "ru": "границы задачи",
+        "example": "Are database changes in scope?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Could you clarify which hosts this playbook should target? — Say the phrase and add a specific condition from your example. I would describes a hypothetical action; use I did only for work actually completed.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/docs/git-rebase",
+      "https://docs.python.org/3/library/subprocess.html",
+      "https://git-scm.com/docs/git-bisect",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 63,
+    "title": "Ansible: roles, templates, and secrets",
+    "lead": "Separate repeatable configuration from secret values. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Separate repeatable configuration from secret values",
+    "prerequisite": "Previous days of the course, especially day 62. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "template and secret",
+        "body": [
+          "A template generates configuration from parameters; a secret needs separate access control.",
+          "An Ansible role groups reusable tasks, handlers, defaults, and templates. A file change can notify a handler of a required restart; restarts should not happen without a reason on every run. no_log reduces task output, but does not replace safe storage/permissions/leak control."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "A template creates configuration from parameters; a handler runs after notification of a task change. This avoids restarting the service on every unchanged run. Restrict the mode and owner of a secret file. A secret must not be stored in plain text in an ordinary Git repository. Protecting task output and encrypting saved variables solve different parts of the problem; the runtime must still obtain the secret with the required permissions.",
+          "Identity identifies the participant making a request. Authentication confirms who it is; authorization determines allowed actions. AWS Identity and Access Management (IAM) manages access to AWS. Role-Based Access Control (RBAC) manages Kubernetes API permissions. None of these mechanisms creates a network route."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "Keep the secret outside ordinary source code, restrict the file, and trigger the handler on change.",
+          "A review of the template/permissions/handler and a repeat run without unnecessary changes. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "template and secret",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 63 diagram: diagnostic logic, not a physical topology. Keep the secret outside ordinary source code, restrict the file, and trigger the handler on change. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"secretInRepository\": true, \"restartEveryRun\": true, \"fileMode\": \"0644\"}. Keep the secret outside ordinary source code, restrict the file, and trigger the handler on change. Verify in a real system: A review of the template/permissions/handler and a repeat run without unnecessary changes.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 63",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 63 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 63 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A review of the template/permissions/handler and a repeat run without unnecessary changes. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 63 scenario in the editor below or create it with the CLI command. Goal: Separate repeatable configuration from secret values. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "no_log is enabled, but the secret was written to a world-readable file. Is the problem resolved?",
+    "solution": "Required changes in the local model: {\"secretInRepository\": false, \"restartEveryRun\": false, \"fileMode\": \"0600\"}. Keep the secret outside ordinary source code, restrict the file, and trigger the handler on change. New condition: No: output and storage are different access channels.",
+    "errors": [
+      "Publishing a base64 value in Git, believing it is hidden. It can be decoded without a key.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Keep the secret outside ordinary source code, restrict the file, and trigger the handler on change.",
+          "A successful status from the previous stage is enough without another check.",
+          "Immediately expand all permissions and retry without investigation."
+        ],
+        "answer": 0,
+        "why": "An Ansible role groups reusable tasks, handlers, defaults, and templates. A file change can notify a handler of a required restart; restarts should not happen without a reason on every run. no_log reduces task output, but does not replace safe storage/permissions/leak control."
+      },
+      {
+        "prompt": "Which value of the secretInRepository field matches the conditions of this scenario?",
+        "options": [
+          "\"leave unchecked\"",
+          "false",
+          "true"
+        ],
+        "answer": 1,
+        "why": "Keep the secret outside ordinary source code, restrict the file, and trigger the handler on change."
+      },
+      {
+        "prompt": "no_log is enabled, but the secret was written to a world-readable file. Is the problem resolved?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous fix without checking the changed conditions.",
+          "No: output and storage are different access channels."
+        ],
+        "answer": 2,
+        "why": "No: output and storage are different access channels."
+      },
+      {
+        "prompt": "Foundation review. A nonempty heartbeat from yesterday already exists. Did the new attempt succeed?",
+        "options": [
+          "Not yet proven: a fresh check is needed",
+          "Yes, always",
+          "Yes, if the file is green"
+        ],
+        "answer": 0,
+        "why": "An existing artifact differs from an observation of the current attempt."
+      },
+      {
+        "prompt": "Foundation review. Which permission matches “owner read/write only”?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 limits ordinary mode bits to read/write for the owner."
+      }
+    ],
+    "english": {
+      "en": "When should an Ansible handler restart a service?",
+      "ru": "Когда Ansible handler должен перезапускать сервис?",
+      "answer": "A handler can react to a relevant configuration change. I would avoid restarting the service on every run without a reason. I would protect secret files and verify that the new configuration is actually in use.",
+      "translation": "Handler может реагировать на относящееся к сервису изменение конфигурации. Я избегал бы рестарта при каждом запуске без причины. Защитил бы secret-файлы и проверил, что новая конфигурация применяется.",
+      "logic": "There is a direct definition, an observable action, and a check. The example does not assign someone else’s experience to the reader. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Does no_log secure the file on disk?",
+          "Защищает ли no_log файл на диске?"
+        ],
+        [
+          "What belongs in a reusable role?",
+          "Что входит в повторно используемую роль?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "identity",
+        "ru": "кто выполняет действие",
+        "example": "First, identify the caller identity."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "secret",
+        "ru": "секрет",
+        "example": "Do not print the secret in the log."
+      },
+      {
+        "en": "token",
+        "ru": "токен",
+        "example": "The token has a limited lifetime."
+      },
+      {
+        "en": "prevent",
+        "ru": "предотвратить",
+        "example": "A check can prevent this specific mistake."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I would avoid storing this secret in the repository. — Say the phrase and add a specific condition from your example. I would describes a hypothetical action; use I did only for work actually completed.",
+    "sources": [
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+      "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html",
+      "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html",
+      "https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html",
+      "https://kubernetes.io/docs/concepts/configuration/secret/",
+      "https://docs.aws.amazon.com/eks/latest/userguide/access-policy-permissions.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/create-node-role.html",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  },
+  {
+    "day": 64,
+    "title": "Infrastructure workshop",
+    "lead": "Distinguish resource creation, OS configuration, and application publication. We will examine the mechanism, a specific condition, and how to verify it.",
+    "goal": "Distinguish resource creation, OS configuration, and application publication",
+    "prerequisite": "Previous days of the course, especially day 63. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "three delivery boundaries",
+        "body": [
+          "Resource creation, OS configuration, and application release have different inputs and permissions.",
+          "Terraform can create a machine/network; Ansible can configure packages/files; a pipeline can select and deploy an artifact. Each stage needs its own checks. Cleaning up a training environment must consider data and ownership: do not destroy a shared state backend or the only backup just to make cleanup green."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Terraform can create the required endpoints, networks, and storage resources, but it does not automatically restore database contents, secrets, expected object versions, and consistent queue state. A useful service requires connecting and verifying all parts.",
+          "A backup makes it possible to return to a saved state. Replication transfers changes and can transfer an accidental deletion. Failover switches the serving role. None of these mechanisms alone confirms that the recovered application is correct."
+        ]
+      },
+      {
+        "title": "Reviewing observations and evidence",
+        "body": [
+          "Connecting the stages does not end with resources and an artifact existing; verify the final function separately.",
+          "A matrix of stage → identity → input → output → observation, and a safe cleanup order. This is the external evidence to aim for in a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not completed”, not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "three delivery boundaries",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 64 diagram: diagnostic logic, not a physical topology. Connecting the stages does not end with resources and an artifact existing; verify the final function separately. The local model and a real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"infraExists\": true, \"osConfigured\": false, \"artifactPublished\": true, \"claim\": \"service_ready\"}. Connecting the stages does not end with resources and an artifact existing; verify the final function separately. Verify in a real system: A matrix of stage → identity → input → output → observation, and a safe cleanup order.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 64",
+        "purpose": "Create a separate training JSON file. Use Terminal on Mac from the project root; Node.js 24–26.",
+        "flags": "create 64 selects the scenario; the file is created in a new temporary folder, and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare its fields with the task conditions, and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 64 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and confirms that the other observations are unchanged. It does not execute anything from JSON or call a provider API.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A matrix of stage → identity → input → output → observation, and a safe cleanup order. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 64 scenario in the editor below or create it with the CLI command. Goal: Distinguish resource creation, OS configuration, and application publication. The initial values are shown as observations. Change only the necessary fields, check the result, and explain why the change is justified. Record: hypothesis → change → confirmation → verification limits. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "After destroying compute, volumes and the state bucket remain. Should you always delete all of them?",
+    "solution": "Required changes in the local model: {\"osConfigured\": true, \"claim\": \"verify_application_function_next\"}. Connecting the stages does not end with resources and an artifact existing; verify the final function separately. New condition: No: establish purpose/owner/retention and recovery needs; only then perform agreed cleanup.",
+    "errors": [
+      "Declaring recovery complete when all resources are created. Check contents and the service contract.",
+      "Confusing a configuration exercise result with a real runtime: name the source of each observation and the checks still required."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without investigation.",
+          "Connecting the stages does not end with resources and an artifact existing; verify the final function separately.",
+          "A successful status from the previous stage is enough without another check."
+        ],
+        "answer": 1,
+        "why": "Terraform can create a machine/network; Ansible can configure packages/files; a pipeline can select and deploy an artifact. Each stage needs its own checks. Cleaning up a training environment must consider data and ownership: do not destroy a shared state backend or the only backup just to make cleanup green."
+      },
+      {
+        "prompt": "Which value of the osConfigured field matches the conditions of this scenario?",
+        "options": [
+          "false",
+          "\"leave unchecked\"",
+          "true"
+        ],
+        "answer": 2,
+        "why": "Connecting the stages does not end with resources and an artifact existing; verify the final function separately."
+      },
+      {
+        "prompt": "After destroying compute, volumes and the state bucket remain. Should you always delete all of them?",
+        "options": [
+          "No: establish purpose/owner/retention and recovery needs; only then perform agreed cleanup.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous fix without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "No: establish purpose/owner/retention and recovery needs; only then perform agreed cleanup."
+      },
+      {
+        "prompt": "Foundation review. After chmod, a new invalid interval error appeared. What does this mean?",
+        "options": [
+          "The first fix could not have made sense",
+          "The next failure condition has been revealed",
+          "Set 777 immediately"
+        ],
+        "answer": 1,
+        "why": "Removing one failure condition can reveal the next failure."
+      },
+      {
+        "prompt": "Foundation review. What verifies the worker’s function?",
+        "options": [
+          "Only a saved config",
+          "Only a successful chmod",
+          "A new expected action linked to the run"
+        ],
+        "answer": 2,
+        "why": "Changing a setting does not yet mean the function ran."
+      }
+    ],
+    "english": {
+      "en": "Why is recreating infrastructure not enough for recovery?",
+      "ru": "Почему повторного создания infrastructure недостаточно для recovery?",
+      "answer": "Infrastructure code can recreate resources, but the service also needs the correct data, configuration, credentials, and application version. I would restore these through their own supported procedures and reconnect the application deliberately. Then I would test a representative user operation and check the recovered data point and timing. A completed infrastructure apply is only one recovery milestone.",
+      "translation": "Infrastructure code может создать ресурсы, но сервису нужны правильные данные, configuration, credentials и application version. Я восстановил бы их поддерживаемыми отдельными процедурами и явно подключил приложение. Затем проверил бы типичную пользовательскую операцию, recovered data point и время. Успешный apply — лишь один этап recovery.",
+      "logic": "Each part of recovery has its own result. The sample answer is not the reader’s biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What could be stale?",
+          "Что может быть устаревшим?"
+        ],
+        [
+          "How do you prevent writing to the wrong database?",
+          "Как не писать в неправильную базу?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "infrastructure",
+        "ru": "инфраструктура",
+        "example": "Terraform manages the infrastructure configuration."
+      },
+      {
+        "en": "resource",
+        "ru": "ресурс",
+        "example": "Each resource needs a clear owner."
+      },
+      {
+        "en": "scope",
+        "ru": "границы задачи",
+        "example": "Are database changes in scope?"
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "The change passed these checks; this part remains unverified. — Say the phrase and add a specific condition from your example. I would describes a hypothetical action; use I did only for work actually completed.",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+      "https://developer.hashicorp.com/terraform/tutorials",
+      "https://developer.hashicorp.com/terraform/language/state",
+      "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html"
+    ]
+  }
+]

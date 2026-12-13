@@ -1,0 +1,1096 @@
+[
+  {
+    "day": 29,
+    "title": "How a web service works",
+    "lead": "Connect code, process, port, configuration and dependencies. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Connect code, process, port, configuration and dependencies",
+    "prerequisite": "Previous program days, especially day 28. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "web worker",
+        "body": [
+          "A web worker is an application process that accepts a request and runs a handler.",
+          "Flask routes method/path to a function; a WSGI server serves the application as a process. A development server is not the chosen production configuration. First identify bind/port, then settings and dependencies, then handler and response. A database can fail while the process is alive."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "A client contacts an HTTP server; the server passes the request to an application handler, which calls the required dependency. A simple health handler may not contact the database. Therefore, HTTP 200 on /healthz does not guarantee a successful order write. Identify the key user function and check it through the same path as a real request. Logs from each section help locate the failure.",
+          "During diagnosis, preserve hostname, path, method and client context. An IP request can bypass DNS but also change Host or Server Name Indication (SNI), the name in the TLS handshake. Testing with another name does not always check the same system."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "Check a user write that requires the database separately from a simple health endpoint.",
+          "The expected write operation followed by reading it, not just a PID. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "web worker",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 29 diagram: diagnostic logic, not physical topology. Check a user write that requires the database separately from a simple health endpoint. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"processRunning\": true, \"healthStatus\": 200, \"userWriteStatus\": 500, \"dbReady\": false}. Check a user write that requires the database separately from a simple health endpoint. Check in a real system: The expected write operation followed by reading it, not just a PID.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 29",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 29 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 29 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The expected write operation followed by reading it, not just a PID. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 29 in the editor below or create the scenario with the CLI command. Goal: Connect code, process, port, configuration and dependencies. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "Health does not contact the database. Can it establish that data writes work?",
+    "solution": "Required changes in the local model: {\"dbReady\": true, \"userWriteStatus\": 201}. Check a user write that requires the database separately from a simple health endpoint. New condition: No: you need a controlled operation, reading its result and checking the dependency.",
+    "errors": [
+      "Including the DNS server in the HTTP traffic path. It usually answers DNS queries rather than forwarding the page.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful previous stage is enough without a new check.",
+          "Immediately broaden all permissions and retry without investigation.",
+          "Check a user write that requires the database separately from a simple health endpoint."
+        ],
+        "answer": 2,
+        "why": "Flask routes method/path to a function; a WSGI server serves the application as a process. A development server is not the chosen production configuration. First identify bind/port, then settings and dependencies, then handler and response. A database can fail while the process is alive."
+      },
+      {
+        "prompt": "Which value of dbReady meets this scenario’s condition?",
+        "options": [
+          "true",
+          "false",
+          "\"leave unchecked\""
+        ],
+        "answer": 0,
+        "why": "Check a user write that requires the database separately from a simple health endpoint."
+      },
+      {
+        "prompt": "Health does not contact the database. Can it establish that data writes work?",
+        "options": [
+          "You must repeat the previous change without checking the changed conditions.",
+          "No: you need a controlled operation, reading its result and checking the dependency.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "No: you need a controlled operation, reading its result and checking the dependency."
+      },
+      {
+        "prompt": "Foundation review. What distinguishes TCP endpoints on one IP?",
+        "options": [
+          "A port",
+          "A Git branch name",
+          "File size"
+        ],
+        "answer": 0,
+        "why": "A port belongs to a transport endpoint."
+      },
+      {
+        "prompt": "Foundation review. What does binding to 127.0.0.1 mean?",
+        "options": [
+          "All computers in the world",
+          "All AWS accounts",
+          "Loopback in this network environment"
+        ],
+        "answer": 2,
+        "why": "Loopback is local to the current network namespace/host."
+      }
+    ],
+    "english": {
+      "en": "What happens when a user opens an HTTPS URL?",
+      "ru": "Что происходит, когда пользователь открывает HTTPS-адрес?",
+      "answer": "The client resolves the hostname, establishes a connection, and completes a TLS handshake. It then sends an HTTP request with the host and path. A load balancer may select a backend, and the application may call a database or another service. I would identify where TLS ends and verify each boundary instead of assuming DNS success means the application is healthy.",
+      "translation": "Клиент разрешает имя, устанавливает соединение и выполняет TLS handshake. Затем отправляет HTTP-запрос с host и path. Балансировщик может выбрать backend, а приложение — обратиться к базе или другому сервису. Я определил бы место завершения TLS и проверял каждый переход, не считая успешный DNS признаком исправности приложения.",
+      "logic": "The answer connects network stages with specific participants. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Where does TLS terminate?",
+          "Где завершается TLS?"
+        ],
+        [
+          "Can connections be reused?",
+          "Можно использовать соединение повторно?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "application",
+        "ru": "приложение",
+        "example": "The application returns a response."
+      },
+      {
+        "en": "service",
+        "ru": "сервис, служба",
+        "example": "The service is running, but it is not ready."
+      },
+      {
+        "en": "availability",
+        "ru": "доступность",
+        "example": "Availability depends on the whole request path."
+      },
+      {
+        "en": "scale",
+        "ru": "масштабировать",
+        "example": "Scale the application after checking the bottleneck."
+      },
+      {
+        "en": "capacity",
+        "ru": "доступная вычислительная ёмкость",
+        "example": "The nodes need enough capacity for the new Pods."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Let me follow one request from the client to the application. Describe the active participants, not only service names.",
+    "sources": [
+      "https://man7.org/linux/man-pages/man8/ss.8.html",
+      "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "https://www.rfc-editor.org/rfc/rfc8446.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+      "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "https://www.postgresql.org/docs/current/tutorial.html"
+    ]
+  },
+  {
+    "day": 30,
+    "title": "SQL and data models",
+    "lead": "Read SELECT, filtering, JOIN and table schemas. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Read SELECT, filtering, JOIN and table schemas",
+    "prerequisite": "Previous program days, especially day 29. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "SQL JOIN",
+        "body": [
+          "JOIN combines table rows according to a specified condition.",
+          "A table defines named fields; rows are records. SELECT chooses data; WHERE filters it; JOIN connects tables through keys. Without a suitable condition, extra row combinations can appear. NULL needs deliberate handling and differs from an empty string. This practice executes SQL locally on SQLite and does not present it as PostgreSQL."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "SELECT chooses columns, FROM specifies source tables, JOIN connects rows, ON defines the relationship condition, and WHERE filters results. For an order and user, compare orders.user_id with users.id. An incorrect condition can produce extra combinations. INNER JOIN keeps matching pairs; LEFT JOIN also retains unmatched left rows, filling the right side with NULL. Predict the row count before running the query.",
+          "Recovery Point Objective (RPO) defines the acceptable data-loss interval relative to failure time. Recovery Time Objective (RTO) is the target recovery duration. These are requirements, not automatically achieved properties. Tests and data state confirm actual recovery point/time."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "Connect an order with its owner through a key rather than a Cartesian product.",
+          "Owner values and row count are checked on a small dataset. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "SQL JOIN",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 30 diagram: diagnostic logic, not physical topology. Connect an order with its owner through a key rather than a Cartesian product. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"joinCondition\": \"none\", \"expectedRows\": 2, \"actualRows\": 6}. Connect an order with its owner through a key rather than a Cartesian product. Check in a real system: Owner values and row count are checked on a small dataset.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 30",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 30 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 30 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Owner values and row count are checked on a small dataset. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 30 in the editor below or create the scenario with the CLI command. Goal: Read SELECT, filtering, JOIN and table schemas. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "You need users without orders. Is INNER JOIN alone suitable?",
+    "solution": "Required changes in the local model: {\"joinCondition\": \"orders.user_id = users.id\", \"actualRows\": 2}. Connect an order with its owner through a key rather than a Cartesian product. New condition: No: consider LEFT JOIN and checking for a missing right-side record according to the schema.",
+    "errors": [
+      "One huge transaction without evaluating locks and duration. The choice depends on the engine and operation, not a universal rule.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Connect an order with its owner through a key rather than a Cartesian product.",
+          "A successful previous stage is enough without a new check.",
+          "Immediately broaden all permissions and retry without investigation."
+        ],
+        "answer": 0,
+        "why": "A table defines named fields; rows are records. SELECT chooses data; WHERE filters it; JOIN connects tables through keys. Without a suitable condition, extra row combinations can appear. NULL needs deliberate handling and differs from an empty string. This practice executes SQL locally on SQLite and does not present it as PostgreSQL."
+      },
+      {
+        "prompt": "Which value of joinCondition meets this scenario’s condition?",
+        "options": [
+          "\"leave unchecked\"",
+          "\"orders.user_id = users.id\"",
+          "\"none\""
+        ],
+        "answer": 1,
+        "why": "Connect an order with its owner through a key rather than a Cartesian product."
+      },
+      {
+        "prompt": "You need users without orders. Is INNER JOIN alone suitable?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "You must repeat the previous change without checking the changed conditions.",
+          "No: consider LEFT JOIN and checking for a missing right-side record according to the schema."
+        ],
+        "answer": 2,
+        "why": "No: consider LEFT JOIN and checking for a missing right-side record according to the schema."
+      },
+      {
+        "prompt": "Foundation review. Does a successful TCP connection prove HTTP 200?",
+        "options": [
+          "Always",
+          "No, these are different layers",
+          "Only over Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "A connection does not determine the application response."
+      },
+      {
+        "prompt": "Foundation review. Does UDP itself guarantee delivery and order?",
+        "options": [
+          "No",
+          "Yes",
+          "Only for port 53"
+        ],
+        "answer": 0,
+        "why": "Higher-level protocols can add these guarantees."
+      }
+    ],
+    "english": {
+      "en": "How would you join orders with their owners in SQL?",
+      "ru": "Как связать заказы с владельцами в SQL?",
+      "answer": "I would join orders to users using the user ID. Then I would select the required fields and check a small known data set. Without the correct join condition, the query may return unrelated row combinations.",
+      "translation": "Я связал бы orders и users по user ID. Затем выбрал бы нужные поля и проверил небольшой известный набор. Без правильного условия JOIN запрос может вернуть несвязанные комбинации строк.",
+      "logic": "The answer gives a direct definition, an observable action and verification. It does not assign someone else’s experience to the reader. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "When would you use a left join?",
+          "Когда использовать LEFT JOIN?"
+        ],
+        [
+          "Why check values as well as row counts?",
+          "Почему нужно проверять значения, а не только число строк?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "storage",
+        "ru": "хранилище",
+        "example": "Application data needs persistent storage."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "restore",
+        "ru": "восстановить из копии",
+        "example": "Restore the data in an isolated environment."
+      },
+      {
+        "en": "dependency",
+        "ru": "зависимость",
+        "example": "The database is a shared dependency."
+      },
+      {
+        "en": "consistent",
+        "ru": "согласованный, последовательный",
+        "example": "Keep the configuration consistent across environments."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Which records should this query return, and which should it leave out? Define the result’s meaning before writing SQL.",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "https://www.postgresql.org/docs/current/tutorial.html"
+    ]
+  },
+  {
+    "day": 31,
+    "title": "Transactions, indexes and connections",
+    "lead": "Explain data integrity and causes of latency. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Explain data integrity and causes of latency",
+    "prerequisite": "Previous program days, especially day 30. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "transaction",
+        "body": [
+          "A transaction groups related operations with the guarantees of the selected database system and isolation level.",
+          "COMMIT commits changes; ROLLBACK cancels unfinished transaction changes. An index speeds up some reads at a storage and update cost; it does not guarantee every query becomes faster. Connections are also limited: more Pods can exhaust the database pool. A query plan and measurement matter more than “index everything.”"
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "A transaction combines related changes into one consistent result. In a funds transfer, debit and credit must not commit independently. Commit saves changes; rollback cancels work not yet committed in that transaction. An index helps locate rows but does not make transfers atomic. Database connections are limited: consider process count and pool size together, separately from transaction logic.",
+          "The control path carries decisions and permissions; the data path carries useful data. During a file upload, an API can issue a presigned URL while the client sends bytes directly to object storage. Confusing these paths adds API load and creates an incorrect access model."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "Related changes need a consistent outcome; check the total-balance invariant separately.",
+          "Check the invariant after commit/rollback and measure using one dataset. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "transaction",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 31 diagram: diagnostic logic, not physical topology. Related changes need a consistent outcome; check the total-balance invariant separately. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"debitCommitted\": true, \"creditCommitted\": false, \"atomic\": false}. Related changes need a consistent outcome; check the total-balance invariant separately. Check in a real system: Check the invariant after commit/rollback and measure using one dataset.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 31",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 31 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 31 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Check the invariant after commit/rollback and measure using one dataset. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 31 in the editor below or create the scenario with the CLI command. Goal: Explain data integrity and causes of latency. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "An index was created, but write latency increased. Why?",
+    "solution": "Required changes in the local model: {\"creditCommitted\": true, \"atomic\": true}. Related changes need a consistent outcome; check the total-balance invariant separately. New condition: Indexes must be maintained when data changes; evaluate the workload and plan rather than treating indexes as free.",
+    "errors": [
+      "Doubling the API again when latency worsens. This can increase overload.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately broaden all permissions and retry without investigation.",
+          "Related changes need a consistent outcome; check the total-balance invariant separately.",
+          "A successful previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "COMMIT commits changes; ROLLBACK cancels unfinished transaction changes. An index speeds up some reads at a storage and update cost; it does not guarantee every query becomes faster. Connections are also limited: more Pods can exhaust the database pool. A query plan and measurement matter more than “index everything.”"
+      },
+      {
+        "prompt": "Which value of creditCommitted meets this scenario’s condition?",
+        "options": [
+          "false",
+          "\"leave unchecked\"",
+          "true"
+        ],
+        "answer": 2,
+        "why": "Related changes need a consistent outcome; check the total-balance invariant separately."
+      },
+      {
+        "prompt": "An index was created, but write latency increased. Why?",
+        "options": [
+          "Indexes must be maintained when data changes; evaluate the workload and plan rather than treating indexes as free.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "You must repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "Indexes must be maintained when data changes; evaluate the workload and plan rather than treating indexes as free."
+      },
+      {
+        "prompt": "Foundation review. What does binding to 127.0.0.1 mean?",
+        "options": [
+          "All computers in the world",
+          "All AWS accounts",
+          "Loopback in this network environment"
+        ],
+        "answer": 2,
+        "why": "Loopback is local to the current network namespace/host."
+      },
+      {
+        "prompt": "Foundation review. Does a timeout definitely prove a firewall problem?",
+        "options": [
+          "Yes",
+          "No: investigate the stage and path",
+          "It proves a wrong password"
+        ],
+        "answer": 1,
+        "why": "A timeout is an observation, not a single cause."
+      }
+    ],
+    "english": {
+      "en": "Why would you use a database transaction?",
+      "ru": "Зачем использовать транзакцию БД?",
+      "answer": "A transaction groups related changes under the database guarantees. I would commit when the operation succeeds and roll back an unfinished change when appropriate. I would check the business invariant, not only whether the query ran.",
+      "translation": "Транзакция объединяет связанные изменения согласно гарантиям БД. При успехе я фиксировал бы изменения, а при необходимости откатывал незавершённые. Проверял бы бизнес-инвариант, а не только запуск запроса.",
+      "logic": "The answer gives a direct definition, an observable action and verification. It does not assign someone else’s experience to the reader. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Does an index improve every query?",
+          "Ускоряет ли индекс любой запрос?"
+        ],
+        [
+          "What can limit database throughput?",
+          "Что может ограничить throughput БД?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "storage",
+        "ru": "хранилище",
+        "example": "Application data needs persistent storage."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "restore",
+        "ru": "восстановить из копии",
+        "example": "Restore the data in an isolated environment."
+      },
+      {
+        "en": "dependency",
+        "ru": "зависимость",
+        "example": "The database is a shared dependency."
+      },
+      {
+        "en": "consistent",
+        "ru": "согласованный, последовательный",
+        "example": "Keep the configuration consistent across environments."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I would check the query plan before assuming that another index will help. Name an observation that would support the decision.",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "https://www.postgresql.org/docs/current/tutorial.html"
+    ]
+  },
+  {
+    "day": 32,
+    "title": "PostgreSQL backup and restore",
+    "lead": "Confirm data recovery, not only backup presence. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Confirm data recovery, not only backup presence",
+    "prerequisite": "Previous program days, especially day 31. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "restore test",
+        "body": [
+          "A restore test checks whether a copy can be used for recovery, not only whether a file exists.",
+          "pg_dump creates a logical PostgreSQL backup with selected permissions and format. pg_restore works with supported archive formats; plain SQL uses another suitable restoration method. Check client/server version compatibility, owners, schema and data in a separate environment. The local lab’s SQLite backup illustrates the principle, not PostgreSQL restore."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "A backup is a saved copy; restore recovers it into an accessible environment; data verification confirms that environment is usable. Start with control records and a consistent backup point. After restore, compare values, relationships and a working application operation. If the original problem was accidental deletion, a replica may already contain that deletion. A replica and an independent usable backup solve different problems.",
+          "Asynchronous processing adds a separate lifecycle: a message is accepted, a worker performs the work, the result is saved, and the message is acknowledged. Failures can occur between these actions. Retries, idempotency, visibility timeout and a dead-letter queue must therefore align with data and load."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "A backup’s presence does not confirm it can be read or that its restored data is usable.",
+          "A separate restored database with verified control records. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "restore test",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 32 diagram: diagnostic logic, not physical topology. A backup’s presence does not confirm it can be read or that its restored data is usable. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"backupExists\": true, \"restorePerformed\": false, \"controlRowsVerified\": false}. A backup’s presence does not confirm it can be read or that its restored data is usable. Check in a real system: A separate restored database with verified control records.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 32",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 32 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 32 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A separate restored database with verified control records. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 32 in the editor below or create the scenario with the CLI command. Goal: Confirm data recovery, not only backup presence. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "The row count matches, but values are mixed up. Is the check sufficient?",
+    "solution": "Required changes in the local model: {\"restorePerformed\": true, \"controlRowsVerified\": true}. A backup’s presence does not confirm it can be read or that its restored data is usable. New condition: No: check control keys, values, relationships and an application operation.",
+    "errors": [
+      "“The backup job is green.” This is not yet restore or content verification.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful previous stage is enough without a new check.",
+          "Immediately broaden all permissions and retry without investigation.",
+          "A backup’s presence does not confirm it can be read or that its restored data is usable."
+        ],
+        "answer": 2,
+        "why": "pg_dump creates a logical PostgreSQL backup with selected permissions and format. pg_restore works with supported archive formats; plain SQL uses another suitable restoration method. Check client/server version compatibility, owners, schema and data in a separate environment. The local lab’s SQLite backup illustrates the principle, not PostgreSQL restore."
+      },
+      {
+        "prompt": "Which value of restorePerformed meets this scenario’s condition?",
+        "options": [
+          "true",
+          "false",
+          "\"leave unchecked\""
+        ],
+        "answer": 0,
+        "why": "A backup’s presence does not confirm it can be read or that its restored data is usable."
+      },
+      {
+        "prompt": "The row count matches, but values are mixed up. Is the check sufficient?",
+        "options": [
+          "You must repeat the previous change without checking the changed conditions.",
+          "No: check control keys, values, relationships and an application operation.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "No: check control keys, values, relationships and an application operation."
+      },
+      {
+        "prompt": "Foundation review. Does UDP itself guarantee delivery and order?",
+        "options": [
+          "No",
+          "Yes",
+          "Only for port 53"
+        ],
+        "answer": 0,
+        "why": "Higher-level protocols can add these guarantees."
+      },
+      {
+        "prompt": "Foundation review. What distinguishes TCP endpoints on one IP?",
+        "options": [
+          "A port",
+          "A Git branch name",
+          "File size"
+        ],
+        "answer": 0,
+        "why": "A port belongs to a transport endpoint."
+      }
+    ],
+    "english": {
+      "en": "How would you prove a backup is usable?",
+      "ru": "Как доказать, что backup пригоден?",
+      "answer": "I would restore the backup into an isolated environment and verify that the intended recovery identity can decrypt and read it. I would check the schema, important records, and a representative application operation. I would measure the recovery time and identify the recovered data point. The result should be documented, and temporary resources and sensitive test data should be handled according to the procedure.",
+      "translation": "Я восстановил бы backup в изолированной среде и проверил, что recovery identity может его расшифровать и прочитать. Проверил бы схему, важные записи и типичную операцию приложения. Измерил бы время и определил фактическую точку данных. Результат нужно записать, а временные resources и чувствительные данные обработать по процедуре.",
+      "logic": "A backup’s existence is tested through practical usability. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What if the key is unavailable?",
+          "Что если ключ недоступен?"
+        ],
+        [
+          "How do you avoid altering production?",
+          "Как не изменить production?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "storage",
+        "ru": "хранилище",
+        "example": "Application data needs persistent storage."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "restore",
+        "ru": "восстановить из копии",
+        "example": "Restore the data in an isolated environment."
+      },
+      {
+        "en": "dependency",
+        "ru": "зависимость",
+        "example": "The database is a shared dependency."
+      },
+      {
+        "en": "consistent",
+        "ru": "согласованный, последовательный",
+        "example": "Keep the configuration consistent across environments."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "How will we confirm that the restored data is complete enough for this task? Do not equate a success message with content verification.",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "https://www.postgresql.org/docs/current/tutorial.html"
+    ]
+  },
+  {
+    "day": 33,
+    "title": "Migrations and application dependencies",
+    "lead": "Explain schema compatibility, timeouts and retries. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Explain schema compatibility, timeouts and retries",
+    "prerequisite": "Previous program days, especially day 32. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "expand-and-contract",
+        "body": [
+          "Expand-and-contract means compatible expansion, moving usage and later removing the old contract.",
+          "Application versions and database schemas have different lifecycles. First add a compatible field, then move reads/writes and check old consumers. Deleting an old column immediately while an old version still runs is dangerous. Retries must consider uncertain write outcomes and idempotency."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "Expand adds a compatible schema; backfill moves existing data; contract removes the old part only after its consumers are disabled. Two application versions may run simultaneously during a gradual rollout. Both must understand the intermediate schema. Rolling back an image does not restore a deleted column and its data. Before an irreversible step, name a compatibility check and recovery method.",
+          "Continuous Integration (CI) checks change compatibility through automated builds and tests. Continuous Delivery means readiness to deliver a checked change with a planned release decision; Continuous Deployment means automatic promotion to production according to the process. Practice names do not replace an explanation of specific gates."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "Keep compatibility until old consumers are disabled and data migration is confirmed.",
+          "Old and new versions pass controlled operations against a compatible schema. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "expand-and-contract",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 33 diagram: diagnostic logic, not physical topology. Keep compatibility until old consumers are disabled and data migration is confirmed. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"oldAppUsesColumn\": true, \"dropOldColumn\": true, \"backfillVerified\": false}. Keep compatibility until old consumers are disabled and data migration is confirmed. Check in a real system: Old and new versions pass controlled operations against a compatible schema.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 33",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 33 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 33 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Old and new versions pass controlled operations against a compatible schema. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 33 in the editor below or create the scenario with the CLI command. Goal: Explain schema compatibility, timeouts and retries. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "The image was rolled back after DROP COLUMN. Will the old version recover?",
+    "solution": "Required changes in the local model: {\"dropOldColumn\": false, \"backfillVerified\": true}. Keep compatibility until old consumers are disabled and data migration is confirmed. New condition: Not necessarily: it still needs the previous data contract; an image does not restore a deleted column.",
+    "errors": [
+      "“The old image is always safe.” First check its contract with current data.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Keep compatibility until old consumers are disabled and data migration is confirmed.",
+          "A successful previous stage is enough without a new check.",
+          "Immediately broaden all permissions and retry without investigation."
+        ],
+        "answer": 0,
+        "why": "Application versions and database schemas have different lifecycles. First add a compatible field, then move reads/writes and check old consumers. Deleting an old column immediately while an old version still runs is dangerous. Retries must consider uncertain write outcomes and idempotency."
+      },
+      {
+        "prompt": "Which value of dropOldColumn meets this scenario’s condition?",
+        "options": [
+          "\"leave unchecked\"",
+          "false",
+          "true"
+        ],
+        "answer": 1,
+        "why": "Keep compatibility until old consumers are disabled and data migration is confirmed."
+      },
+      {
+        "prompt": "The image was rolled back after DROP COLUMN. Will the old version recover?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "You must repeat the previous change without checking the changed conditions.",
+          "Not necessarily: it still needs the previous data contract; an image does not restore a deleted column."
+        ],
+        "answer": 2,
+        "why": "Not necessarily: it still needs the previous data contract; an image does not restore a deleted column."
+      },
+      {
+        "prompt": "Foundation review. Does a timeout definitely prove a firewall problem?",
+        "options": [
+          "Yes",
+          "No: investigate the stage and path",
+          "It proves a wrong password"
+        ],
+        "answer": 1,
+        "why": "A timeout is an observation, not a single cause."
+      },
+      {
+        "prompt": "Foundation review. Does a successful TCP connection prove HTTP 200?",
+        "options": [
+          "Always",
+          "No, these are different layers",
+          "Only over Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "A connection does not determine the application response."
+      }
+    ],
+    "english": {
+      "en": "When is rolling back the application unsafe?",
+      "ru": "Когда rollback приложения может быть небезопасен?",
+      "answer": "Rollback can be unsafe when the old application is incompatible with the current schema or when the release already caused irreversible external effects. I would check data compatibility before selecting the previous image. For migrations, I would prefer staged, backward-compatible changes where possible. The recovery plan may require a forward fix or a separate data procedure instead of a simple image rollback.",
+      "translation": "Rollback небезопасен, когда прежнее приложение несовместимо с текущей схемой или релиз уже вызвал необратимые внешние эффекты. Перед выбором старого image я проверил бы совместимость данных. Для миграций предпочёл бы постепенные обратно совместимые изменения, где возможно. Восстановление может требовать forward fix или отдельной data-процедуры вместо простого возврата image.",
+      "logic": "Returning code is not presented as a transactional rollback of the entire system. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What would expand-and-contract change?",
+          "Что даёт expand-and-contract?"
+        ],
+        [
+          "Would restoring a database lose new writes?",
+          "Может restore базы потерять новые записи?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "storage",
+        "ru": "хранилище",
+        "example": "Application data needs persistent storage."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "restore",
+        "ru": "восстановить из копии",
+        "example": "Restore the data in an isolated environment."
+      },
+      {
+        "en": "dependency",
+        "ru": "зависимость",
+        "example": "The database is a shared dependency."
+      },
+      {
+        "en": "consistent",
+        "ru": "согласованный, последовательный",
+        "example": "Keep the configuration consistent across environments."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Can the old and new application versions use this schema during the release? Clarify migration compatibility and the action order.",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "https://www.postgresql.org/docs/current/tutorial.html"
+    ]
+  },
+  {
+    "day": 34,
+    "title": "Application and data practicum",
+    "lead": "Check a user operation across several components. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Check a user operation across several components",
+    "prerequisite": "Previous program days, especially day 33. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "user function",
+        "body": [
+          "A user function is the result for which system components are connected.",
+          "Application/data outcomes are checked through an end-to-end operation: write, confirmation and reading the required result. Infrastructure exists, process running and database accepts connection are different necessary observations, but none replaces the entire path. Keep diagnostic context and do not print credentials."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "Identify the user contract: for example, write an object, read it and get the expected values. Health and process metrics are supporting observations. Configuration connects an application with its database, but writing a connection string does not confirm networking or permissions. A secret must not enter a normal verification log. On failure, follow boundaries in order: request, handler, connection, authorization and data.",
+          "A backup enables return to a saved state. Replication transfers changes and can transfer accidental deletion. Failover switches the serving role. None of these mechanisms alone confirms that the recovered application is correct."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "Confirm a useful operation without leaking data or secrets, not only a technical heartbeat.",
+          "A control operation with a unique ID, reading the result and a safe retry. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "user function",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 34 diagram: diagnostic logic, not physical topology. Confirm a useful operation without leaking data or secrets, not only a technical heartbeat. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"apiHealth\": 200, \"dbConnection\": true, \"writeReadVerified\": false, \"secretPrinted\": true}. Confirm a useful operation without leaking data or secrets, not only a technical heartbeat. Check in a real system: A control operation with a unique ID, reading the result and a safe retry.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 34",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 34 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 34 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A control operation with a unique ID, reading the result and a safe retry. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 34 in the editor below or create the scenario with the CLI command. Goal: Check a user operation across several components. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "The write was sent, the response was lost, and the client retries. How can you prevent duplication?",
+    "solution": "Required changes in the local model: {\"writeReadVerified\": true, \"secretPrinted\": false}. Confirm a useful operation without leaking data or secrets, not only a technical heartbeat. New condition: Use a stable operation identity and atomic protection of the result; do not treat a timeout as proof that no write occurred.",
+    "errors": [
+      "Declaring recovery complete when all resources are created. Check contents and the service contract.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately broaden all permissions and retry without investigation.",
+          "Confirm a useful operation without leaking data or secrets, not only a technical heartbeat.",
+          "A successful previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "Application/data outcomes are checked through an end-to-end operation: write, confirmation and reading the required result. Infrastructure exists, process running and database accepts connection are different necessary observations, but none replaces the entire path. Keep diagnostic context and do not print credentials."
+      },
+      {
+        "prompt": "Which value of writeReadVerified meets this scenario’s condition?",
+        "options": [
+          "false",
+          "\"leave unchecked\"",
+          "true"
+        ],
+        "answer": 2,
+        "why": "Confirm a useful operation without leaking data or secrets, not only a technical heartbeat."
+      },
+      {
+        "prompt": "The write was sent, the response was lost, and the client retries. How can you prevent duplication?",
+        "options": [
+          "Use a stable operation identity and atomic protection of the result; do not treat a timeout as proof that no write occurred.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "You must repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "Use a stable operation identity and atomic protection of the result; do not treat a timeout as proof that no write occurred."
+      },
+      {
+        "prompt": "Foundation review. What distinguishes TCP endpoints on one IP?",
+        "options": [
+          "A port",
+          "A Git branch name",
+          "File size"
+        ],
+        "answer": 0,
+        "why": "A port belongs to a transport endpoint."
+      },
+      {
+        "prompt": "Foundation review. What does binding to 127.0.0.1 mean?",
+        "options": [
+          "All computers in the world",
+          "All AWS accounts",
+          "Loopback in this network environment"
+        ],
+        "answer": 2,
+        "why": "Loopback is local to the current network namespace/host."
+      }
+    ],
+    "english": {
+      "en": "Why is recreating infrastructure not enough for recovery?",
+      "ru": "Почему повторного создания infrastructure недостаточно для recovery?",
+      "answer": "Infrastructure code can recreate resources, but the service also needs the correct data, configuration, credentials, and application version. I would restore these through their own supported procedures and reconnect the application deliberately. Then I would test a representative user operation and check the recovered data point and timing. A completed infrastructure apply is only one recovery milestone.",
+      "translation": "Infrastructure code может создать ресурсы, но сервису нужны правильные данные, configuration, credentials и application version. Я восстановил бы их поддерживаемыми отдельными процедурами и явно подключил приложение. Затем проверил бы типичную пользовательскую операцию, recovered data point и время. Успешный apply — лишь один этап recovery.",
+      "logic": "Each part of recovery has its own result. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What could be stale?",
+          "Что может быть устаревшим?"
+        ],
+        [
+          "How do you prevent writing to the wrong database?",
+          "Как не писать в неправильную базу?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "storage",
+        "ru": "хранилище",
+        "example": "Application data needs persistent storage."
+      },
+      {
+        "en": "backup",
+        "ru": "резервная копия",
+        "example": "A backup needs a tested restore procedure."
+      },
+      {
+        "en": "restore",
+        "ru": "восстановить из копии",
+        "example": "Restore the data in an isolated environment."
+      },
+      {
+        "en": "dependency",
+        "ru": "зависимость",
+        "example": "The database is a shared dependency."
+      },
+      {
+        "en": "consistent",
+        "ru": "согласованный, последовательный",
+        "example": "Keep the configuration consistent across environments."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I would test a new write as well as reading the restored records. Separate checking saved data from checking the application’s continued operation.",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+      "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "https://www.postgresql.org/docs/current/tutorial.html"
+    ]
+  }
+]

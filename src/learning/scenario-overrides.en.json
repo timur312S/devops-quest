@@ -1,0 +1,14 @@
+{
+  "58": {
+    "sourceReason": "Не снимай живой lock и обеспечь единственного владельца remote object.",
+    "sourceEvidence": "Подтверждены backend/key, живой владелец run и граница ownership.",
+    "reason": "Do not remove a lock held by an active operation. Ensure that the remote object has only one owner.",
+    "evidence": "Confirm the backend/key, the active run that owns the lock, and the ownership boundary."
+  },
+  "90": {
+    "sourceReason": "Заверши задачу объяснением и точными границами; курс не присваивает производственный стаж.",
+    "sourceEvidence": "Самостоятельный новый case, понятное объяснение, фактические результаты и план закрытия пробелов.",
+    "reason": "Finish the task with an explanation and precise limits. The course does not grant production experience.",
+    "evidence": "An independent attempt at a new case, a clear explanation, actual results, and a plan to close remaining gaps."
+  }
+}

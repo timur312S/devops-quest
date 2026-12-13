@@ -36,3 +36,9 @@ repository Actions tab.
 See [release evidence and remaining checks](releases/1.5.0.ru.md).
 79 local tests and the application build passed; this does not claim a new
 GitHub CI run or a complete browser/accessibility audit.
+
+## Local iteration 1.6.0
+
+97 tests, TypeScript, build and formatting passed locally. See
+[full implementation and exact browser limits](releases/1.6.0.ru.md).
+No new GitHub CI result or full accessibility certification is claimed here.

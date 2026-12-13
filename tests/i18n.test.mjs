@@ -18,11 +18,11 @@ test('both interface locales contain the same nonempty messages and placeholders
   }
 });
 
-test('English UI copy clearly discloses partial interface translation and Russian course content', () => {
-  assert.match(en['language.contentNotice'], /Course content: Russian/);
-  assert.match(en['language.contentNotice'], /translation: partial/);
-  assert.match(en['meta.description'], /currently in Russian/);
-  assert.match(ru['language.contentNotice'], /частичный/);
+test('interface language copy describes shared bilingual learning without a qualification promise', () => {
+  assert.match(en['language.contentNotice'], /90 lessons/);
+  assert.match(en['language.contentNotice'], /Shared progress/);
+  assert.match(en['meta.description'], /RU.*EN/);
+  assert.match(ru['language.contentNotice'], /общий/);
 });
 
 test('backup and error screens have matching action labels in both locales', () => {
@@ -51,7 +51,7 @@ const readJson = async (path) => {
 test('English pilot preserves the lesson shape, command text, quiz order and shared identifiers', async () => {
   const original = (await readJson('../src/week/chapters/linux.json'))[0];
   const translated = await readJson('../src/week/chapters-en/linux.json');
-  assert.equal(translated.length, 1, 'only day 1 is translated in this pilot');
+  assert.equal(translated.length, 10, 'the complete ten-lesson Linux chapter is translated');
   const pilot = translated[0];
   function compareShape(before, after, path = 'lesson') {
     assert.equal(typeof after, typeof before, path);

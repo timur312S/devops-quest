@@ -3,11 +3,11 @@ import type { UiMessages } from './ru.ts';
 export const en = {
   'meta.title': 'DevOps Practice — learning and interview practice',
   'meta.description':
-    'DevOps Practice: explanations, training tasks and interview practice. Core course materials are currently in Russian.',
+    'DevOps Practice: RU / EN, 90 lessons, local practice and interview preparation.',
   'language.label': 'Interface language',
   'language.ru': 'Русский',
   'language.en': 'English',
-  'language.contentNotice': 'Interface translation: partial. Course content: Russian.',
+  'language.contentNotice': 'RU / EN · 90 lessons. Shared progress.',
   'language.saveWarning':
     'The language has changed for this tab, but we could not save your preference on this device.',
   'shell.returnToLearning': 'Back to learning',
@@ -50,9 +50,8 @@ export const en = {
   'course.check': 'Check',
   'course.english': 'Explain',
   'course.review': 'Review',
-  'course.contentRussian': 'This lesson is currently available in Russian.',
-  'course.contentEnglish':
-    'The main lesson text is in English; some tools and diagrams are still in Russian.',
+  'course.contentRussian': 'Russian lesson text.',
+  'course.contentEnglish': 'English lesson text.',
   'backup.allData': 'All data',
   'backup.exclusions':
     'Audio, local exercise files, language settings and recovery records are not included. This file contains your answers and notes: review it before sharing.',

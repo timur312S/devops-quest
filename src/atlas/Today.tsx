@@ -1,5 +1,8 @@
+import { useLearningText } from '../learning/screen-locale';
 import { useState } from 'react';
-import lessons from '../curriculum/lesson-index.json';
+import lessonsRU from '../curriculum/lesson-index.json';
+import lessonsEN from '../curriculum/lesson-index.en.json';
+import { useLocale } from '../i18n';
 import blueprint from '../../docs/curriculum/90-day-blueprint.json';
 import { readCourseResume, courseStepLabels } from '../week/resume';
 import type { CourseEntry } from '../week/entry';
@@ -28,6 +31,9 @@ export function Today({
   onOpenWeek: (entry?: CourseEntry) => void;
   onOpenPlan: () => void;
 }) {
+  const tr = useLearningText();
+  const { locale } = useLocale();
+  const lessons = locale === 'en' ? lessonsEN : lessonsRU;
   const [resume] = useState(() =>
     readCourseResume({ getItem: (key) => localStorage.getItem(key) }),
   );
@@ -42,48 +48,60 @@ export function Today({
         <div>
           <span className="learning-overline">DEVOPS / CLOUD ENGINEERING</span>
           <h2>
-            Знания, которые
+            {tr('Знания, которые')}
             <br />
-            становятся <span>навыком.</span>
+            {tr('становятся') + ' '}
+            <span>{tr('навыком.')}</span>
           </h2>
         </div>
         <p>
-          Понимай систему.
+          {tr('Понимай систему.')}
           <br />
-          Проверяй решения.
+          {tr('Проверяй решения.')}
           <br />
-          Объясняй своими словами.
+          {tr('Объясняй своими словами.')}
         </p>
       </header>
       <section className="learning-focus" aria-labelledby="current-lesson-title">
         <div className="learning-current">
           <div className="learning-current-top">
-            <span>{resume.kind === 'saved' ? 'ПРОДОЛЖИМ С МЕСТА ОСТАНОВКИ' : 'НАЧНИ ЗДЕСЬ'}</span>
-            <span>УРОК {String(day).padStart(2, '0')} / 90</span>
+            <span>
+              {resume.kind === 'saved' ? tr('ПРОДОЛЖИМ С МЕСТА ОСТАНОВКИ') : tr('НАЧНИ ЗДЕСЬ')}
+            </span>
+            <span>
+              {tr('УРОК') + ' '}
+              {String(day).padStart(2, '0')} / 90
+            </span>
           </div>
-          <span className="learning-phase">{phase.title}</span>
+          <span className="learning-phase">{tr(phase.title)}</span>
           <h3 id="current-lesson-title">{lesson.title}</h3>
           <p>
             {resume.kind === 'saved'
-              ? `Сохранённый этап: «${courseStepLabels[section]}». Продолжай в своём темпе.`
-              : 'Первый шаг — разобраться, чем файл приложения отличается от запущенного процесса.'}
+              ? tr(
+                  'Сохранённый этап: «{0}». Продолжай в своём темпе.',
+                  tr(courseStepLabels[section]),
+                )
+              : tr(
+                  'Первый шаг — разобраться, чем файл приложения отличается от запущенного процесса.',
+                )}
           </p>
           {resume.kind === 'unavailable' && (
             <p role="status" className="learning-warning">
-              Не удалось прочитать сохранение. Открой курс, чтобы проверить данные или восстановить
-              JSON.
+              {tr(
+                'Не удалось прочитать сохранение. Открой курс, чтобы проверить данные или восстановить JSON.',
+              )}
             </p>
           )}
           <Action onClick={() => onOpenWeek()}>
             {resume.kind === 'saved'
-              ? 'Продолжить урок'
+              ? tr('Продолжить урок')
               : resume.kind === 'new'
-                ? 'Начать первый урок'
-                : 'Открыть курс'}
+                ? tr('Начать первый урок')
+                : tr('Открыть курс')}
           </Action>
           <div className="learning-time">
             <Icon name="clock" size={16} />
-            <span>Можно учиться частями. Сложной практике потребуется больше времени.</span>
+            <span>{tr('Можно учиться частями. Сложной практике потребуется больше времени.')}</span>
           </div>
         </div>
         <figure className="learning-photo">
@@ -91,7 +109,7 @@ export function Today({
             src="/photography/concrete-study.webp"
             width="1400"
             height="2100"
-            alt="Пересекающиеся бетонные конструкции: архитектура как система связей"
+            alt={tr('Пересекающиеся бетонные конструкции: архитектура как система связей')}
             fetchPriority="high"
           />
           <figcaption>
@@ -102,7 +120,7 @@ export function Today({
           </figcaption>
         </figure>
       </section>
-      <section className="learning-stages" aria-label="Этапы текущего занятия">
+      <section className="learning-stages" aria-label={tr('Этапы текущего занятия')}>
         {stages.map(([id, title, description], i) => (
           <button
             key={id}
@@ -111,8 +129,8 @@ export function Today({
           >
             <span className="learning-stage-number">0{i + 1}</span>
             <span>
-              <strong>{title}</strong>
-              <small>{description}</small>
+              <strong>{tr(title)}</strong>
+              <small>{tr(description)}</small>
             </span>
             <span aria-hidden="true">↗</span>
           </button>
@@ -122,11 +140,12 @@ export function Today({
         <section className="learning-route" aria-labelledby="learning-route-title">
           <header>
             <div>
-              <span className="learning-overline">ТВОЙ МАРШРУТ</span>
-              <h3 id="learning-route-title">Один урок за другим.</h3>
+              <span className="learning-overline">{tr('ТВОЙ МАРШРУТ')}</span>
+              <h3 id="learning-route-title">{tr('Один урок за другим.')}</h3>
             </div>
             <button onClick={onOpenPlan}>
-              Все разделы <span aria-hidden="true">↗</span>
+              {tr('Все разделы') + ' '}
+              <span aria-hidden="true">↗</span>
             </button>
           </header>
           <ol>
@@ -138,7 +157,9 @@ export function Today({
                 >
                   <span className="learning-route-number">{String(l.day).padStart(2, '0')}</span>
                   <span>
-                    <small>{l.day === day ? 'ТЕКУЩЕЕ ЗАНЯТИЕ' : `ЗАНЯТИЕ ${l.day}`}</small>
+                    <small>
+                      {l.day === day ? tr('ТЕКУЩЕЕ ЗАНЯТИЕ') : tr('ЗАНЯТИЕ {0}', l.day)}
+                    </small>
                     <strong>{l.title}</strong>
                   </span>
                   <span aria-hidden="true">↗</span>
@@ -147,38 +168,45 @@ export function Today({
             ))}
           </ol>
           <p className="learning-caption">
-            Это последовательность тем. Номер занятия не означает, что предыдущие уже пройдены.
+            {tr(
+              'Это последовательность тем. Номер занятия не означает, что предыдущие уже пройдены.',
+            )}
           </p>
         </section>
         <aside className="learning-practice">
-          <span className="learning-overline">ХОЧЕШЬ СРАЗУ ПОПРОБОВАТЬ?</span>
+          <span className="learning-overline">{tr('ХОЧЕШЬ СРАЗУ ПОПРОБОВАТЬ?')}</span>
           <div className="learning-practice-symbol" aria-hidden="true">
             &gt;_
           </div>
           <h3>
-            Сайт не открывается.
+            {tr('Сайт не открывается.')}
             <br />
-            Найди причину.
+            {tr('Найди причину.')}
           </h3>
           <p>
-            Сетевой практикум: объяснение, два кейса и ответ на интервью. Учебная модель в браузере.
+            {tr(
+              'Сетевой практикум: объяснение, два кейса и ответ на интервью. Учебная модель в браузере.',
+            )}
           </p>
           <button className="learning-text-button" onClick={() => navigate('lab')}>
-            {state.labs.guided.verified ? 'Вернуться к практике' : 'Открыть практикум'} ↗
+            {state.labs.guided.verified ? tr('Вернуться к практике') : tr('Открыть практикум')} ↗
           </button>
           <button className="learning-text-button" onClick={() => navigate('lesson')}>
-            Сначала разобрать пример ↗
+            {tr('Сначала разобрать пример ↗')}
           </button>
           <small>
-            Завершено частей: {finished} из 4. Попытка интервью не является оценкой готовности.
+            {tr('Завершено частей:') + ' '}
+            {finished}
+            {' ' + tr('из 4. Попытка интервью не является оценкой готовности.')}
           </small>
         </aside>
       </div>
       <footer className="learning-home-note">
         <Icon name="info" size={17} />
         <p>
-          Результаты хранятся в этом браузере. Нажми «Все данные» вверху страницы, чтобы скачать
-          общую резервную копию курса, практикума, библиотеки и повторений.
+          {tr(
+            'Результаты хранятся в этом браузере. Нажми «Все данные» вверху страницы, чтобы скачать общую резервную копию курса, практикума, библиотеки и повторений.',
+          )}
         </p>
       </footer>
     </div>

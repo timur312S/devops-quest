@@ -4,7 +4,7 @@
 
 **Learn how systems connect. Practice. Explain your reasoning.**
 
-Russian explanations and B1–B2 professional English for DevOps / Cloud interview
+Russian and English explanations with B1–B2 professional English for DevOps / Cloud interview
 preparation. An original visual learning application with a 90-lesson route,
 editable configuration cases, real local labs and spaced review.
 
@@ -31,9 +31,14 @@ http://127.0.0.1:8080/. Progress stays in this browser; export JSON before movin
 - Real local HTTP/proxy, Git/Bash/Python/SQLite and recovery capstone exercises.
 - Docker, Terraform static-hosting sources and credential-free CI checks.
 - One versioned backup for all four progress sections, import preview and persistent undo.
-- Partial RU/EN interface localization and an English pilot for day 1; the remaining
-  lessons and several tools/diagrams are still Russian. Both languages share progress.
-- A final capstone assessment and a downloadable three-role interview practice guide.
+- Complete RU/EN lesson and library content with shared progress and stable IDs.
+  Russian teaching translations remain explicitly available beside English questions.
+- Three saved role interviews with follow-ups, Practice/Mock modes and separate
+  technical/English self-ratings; the network interview remains available.
+- Eight independent phase milestones with 72 daily contributions, seeded cases,
+  real local checks and explicitly limited cloud configuration/evidence fixtures.
+- “Explain it simply” feedback for wrong quiz answers and configuration mistakes.
+- A final capstone assessment and downloadable RU/EN interview handbooks.
 
 ## Practice honestly
 
@@ -52,7 +57,7 @@ The ten files in `src/week/chapters` are the authored Russian source. Build runs
 `scripts/sync-course-content.mjs` to update the aggregate and answer index before
 building search. `scripts/author-complete-course.py` is a historical bootstrap
 script and would replace later editorial improvements; do not use it for normal
-content edits. Pilot translations live separately in `src/week/chapters-en`.
+content edits. English translations live separately in `src/week/chapters-en`.
 
 ## Engineering checks
 

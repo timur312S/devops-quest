@@ -21,5 +21,5 @@
     "neutral": "#71717a"
   },
   "production": "hand-authored vector paths and outlined licensed font glyphs; no embedded raster",
-  "localization_status": "full RU/EN application localization remains pending"
+  "localization_status": "RU/EN course and library content implemented in 1.6.0; editorial review remains independent"
 }

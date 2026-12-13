@@ -14,8 +14,8 @@ type LocaleContextValue = LocaleState & {
   setLocale: (locale: Locale) => void;
   t: (key: MessageKey, values?: Record<string, string | number>) => string;
   messages: UiMessages;
-  /** Interface localization does not claim translated course content. */
-  contentLocale: 'ru';
+  /** The selected course language shares the same progress identifiers. */
+  contentLocale: Locale;
 };
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
@@ -66,7 +66,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
       ...state,
       setLocale,
       messages,
-      contentLocale: 'ru',
+      contentLocale: state.locale,
       t: (key, values) =>
         messages[key].replace(/\{([a-zA-Z0-9_]+)\}/g, (match, name: string) =>
           values && Object.hasOwn(values, name) ? String(values[name]) : match,

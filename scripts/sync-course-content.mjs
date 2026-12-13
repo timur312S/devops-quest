@@ -23,3 +23,18 @@ save(
   lessons.map((l) => ({ day: l.day, title: l.title, answers: l.questions.map((q) => q.answer) })),
 );
 console.log('Synced aggregate and answer index from 90 authored chapter lessons');
+
+const english = phases.flatMap((phase) => read(`src/week/chapters-en/${phase.id}.json`));
+if (english.length !== 90 || english.some((l, i) => l.day !== i + 1))
+  throw new Error('Expected all90 English lessons in stable order.');
+for (let i = 0; i < 90; i++) {
+  if (
+    JSON.stringify(english[i].questions.map((q) => q.answer)) !==
+    JSON.stringify(lessons[i].questions.map((q) => q.answer))
+  )
+    throw new Error(`English quiz index mismatch day ${i + 1}`);
+}
+save(
+  'src/curriculum/lesson-index.en.json',
+  english.map((l) => ({ day: l.day, title: l.title, answers: l.questions.map((q) => q.answer) })),
+);

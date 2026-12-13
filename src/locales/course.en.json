@@ -1,0 +1,1272 @@
+{
+  "stages": [
+    {
+      "title": "Foundations from scratch",
+      "subtitle": "Terminal, Linux, networking, Git and automation"
+    },
+    {
+      "title": "Building a cloud project",
+      "subtitle": "AWS, data, containers, Terraform and CI"
+    },
+    {
+      "title": "Managing the platform",
+      "subtitle": "Kubernetes, traffic, capacity, storage and GitOps"
+    },
+    {
+      "title": "Reasoning at Middle level",
+      "subtitle": "Reliability, security, incidents and design"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "L001",
+      "title": "Terminal, files and the working directory",
+      "stage": 0,
+      "goal": "Find your way around the terminal and understand where a command runs.",
+      "explain": "The terminal passes commands to a shell, and the shell starts programs. The working directory is the starting point for relative paths. First learn to observe: where am I, what files are here, which file am I reading? Then change only your own training directory. A file on disk, a process and a service are different levels. Understanding these boundaries matters more than typing speed.",
+      "environment": "Terminal on Mac or Linux; this project's root directory. The labs directory is created for exercises.",
+      "command": "mkdir -p labs/terminal\ncd labs/terminal\npwd\nprintf \"hello DevOps\\n\" > greeting.txt\nls -l\ncat greeting.txt",
+      "parameters": "mkdir -p creates missing directories. > writes output to a file and overwrites a file with the same name: use only your own training directory. ls -l shows details.",
+      "expected": "pwd ends in labs/terminal; ls shows greeting.txt; cat prints hello DevOps. This confirms file operations, not a service startup.",
+      "task": "Create a second training file. Explain its absolute and relative paths, then return to the project root.",
+      "solution": [
+        "An absolute path starts at /. A relative path depends on pwd.",
+        "cd ../.. returns from labs/terminal to the project root; first check pwd.",
+        "Before redirecting output, check the filename so you do not overwrite needed data."
+      ],
+      "questionIds": [
+        "B001",
+        "B002",
+        "B003"
+      ],
+      "terms": [
+        "directory",
+        "path",
+        "process",
+        "check",
+        "environment"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L002",
+      "title": "Linux: processes, memory and CPU",
+      "stage": 0,
+      "goal": "Distinguish a running program from a file and understand process resources.",
+      "explain": "When a program starts, the OS creates a process. It receives memory, file descriptors and user permissions. CPU represents processor work; memory is the process's data space. Load average is not a CPU percentage: tasks may be waiting for other resources. Start by observing a specific process over a period of time, instead of restarting immediately.",
+      "environment": "Training Linux; commands only observe. Mac has ps output, but Linux-specific /proc and systemd may be unavailable.",
+      "command": "ps -eo pid,ppid,user,comm\nuptime\nfree -h",
+      "parameters": "ps -e selects all processes; -o defines columns. free -h shows memory in readable units. uptime includes load averages.",
+      "expected": "PID, parent PID, user and program name are visible. Memory values describe the system and do not prove the state of every container.",
+      "task": "Choose your own process and explain which two observations are needed for a complaint that “the application is slow.”",
+      "solution": [
+        "Match the complaint time to the selected process's CPU/memory/I/O wait.",
+        "High load with low CPU requires checking waiting tasks, rather than automatically adding CPU.",
+        "Free system memory does not remove a container's cgroup limit."
+      ],
+      "questionIds": [
+        "B004",
+        "Q009",
+        "Q010",
+        "Q011",
+        "Q105"
+      ],
+      "terms": [
+        "process",
+        "resource",
+        "capacity",
+        "latency",
+        "evidence"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L001"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L003",
+      "title": "Users, permissions and the environment",
+      "stage": 0,
+      "goal": "Understand why a command works for you but not for a service.",
+      "explain": "A process runs with a specific OS identity. File permissions are checked using the owner, group and other access rules; traversing directories requires suitable permissions along the path. The process environment is formed at startup. A command from your terminal therefore does not automatically reproduce systemd or container conditions. Do not fix every failure with root or chmod 777.",
+      "environment": "Mac/Linux, your own training directory. Do not use secrets.",
+      "command": "id\nls -ld .\nDEMO_PORT=8080 sh -c 'printf \"%s\\n\" \"$DEMO_PORT\"'",
+      "parameters": "id shows uid and groups. ls -ld shows the directory's own properties. DEMO_PORT is passed only to the sh command being started.",
+      "expected": "The last command prints 8080. This passes an environment variable to a child process; it does not change a running service.",
+      "task": "Name three differences between your shell and the application process that might explain Permission denied.",
+      "solution": [
+        "User/groups, permissions on every path component, variables and the working directory.",
+        "Check the actual service startup environment and the minimum required permission.",
+        "Do not print all environment variables to a public log: they may contain credentials."
+      ],
+      "questionIds": [
+        "B006",
+        "Q014",
+        "Q015"
+      ],
+      "terms": [
+        "permission",
+        "identity",
+        "environment",
+        "configuration",
+        "secret"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L002"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L004",
+      "title": "Ports, services and safe shutdown",
+      "stage": 0,
+      "goal": "Check the listener and distinguish active, reachable and healthy.",
+      "explain": "A service manager can successfully start a process that does not listen on the expected address or is not ready to serve requests. First check the listener: address, port and protocol. Then check the HTTP response and application action. SIGTERM gives the program a chance to shut down cleanly; SIGKILL prevents cleanup. A restart changes the system and needs a reason and verification.",
+      "environment": "Training Linux with systemd. Replace devops-quest.service with your own unit that actually exists; on Mac these commands do not start systemd.",
+      "command": "systemctl status devops-quest.service --no-pager\nss -lntp",
+      "parameters": "--no-pager prints output without interactive paging. ss -l means listening, -n numeric values, -t TCP, and -p process information when permissions allow it.",
+      "expected": "Compare unit status with the actual listener. If the unit does not exist, this is a result of checking its name, not proof of an application failure.",
+      "task": "Explain how a service can be active while an HTTP check fails. Name a safe next check.",
+      "solution": [
+        "The process may listen on another port/interface, still be initializing or return an error.",
+        "Check the local endpoint and logs of the relevant process without changing the network before gathering observations.",
+        "After a restart, check readiness/request results as well as the PID."
+      ],
+      "questionIds": [
+        "B005",
+        "B009",
+        "Q013",
+        "Q015"
+      ],
+      "terms": [
+        "service",
+        "process",
+        "endpoint",
+        "request",
+        "verify"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L003"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L005",
+      "title": "Networking: IP, subnet, route and DNS",
+      "stage": 0,
+      "goal": "Trace how a name becomes a network destination.",
+      "explain": "DNS returns records for a name; the client then selects an address and builds a connection along a route. Subnets, routing tables and access rules have different functions. A public address does not guarantee an open service. Incorrect DNS responses, timeouts and connection refused need different checks. Learn to name the boundary a request has already passed.",
+      "environment": "Mac/Linux with dig installed; public example.com, with no AWS changes.",
+      "command": "dig example.com A\ndig example.com AAAA",
+      "parameters": "A requests IPv4 records, AAAA requests IPv6. Output includes status, answer and TTL; records can differ over time and between resolvers.",
+      "expected": "A successful DNS response confirms name resolution through the selected resolver. HTTP and TLS have not yet been checked.",
+      "task": "Explain what to check next if DNS is correct but the browser waits until timeout.",
+      "solution": [
+        "Check reachability of the required transport endpoint and routing/filtering rules.",
+        "Do not equate a missing ICMP ping response with unavailable HTTPS.",
+        "For DNS switching, account for caches and TTL rather than promising an instant update for all clients."
+      ],
+      "questionIds": [
+        "B007",
+        "B008",
+        "B009",
+        "Q018",
+        "Q019"
+      ],
+      "terms": [
+        "network",
+        "route",
+        "path",
+        "endpoint",
+        "timeout"
+      ],
+      "project": "",
+      "examples": [
+        {
+          "title": "CIDR with a numerical example",
+          "language": "text",
+          "explain": "IPv4 contains 32 bits. A /24 prefix leaves 8 address bits: 2^8 = 256. /26 leaves 6 bits: 64 addresses. These are full range sizes, not a promise of the usable address count in AWS.",
+          "code": "10.0.0.0/24  : 10.0.0.0 – 10.0.0.255\n10.0.0.0/26  : 10.0.0.0 – 10.0.0.63\n10.0.0.64/26 : 10.0.0.64 – 10.0.0.127",
+          "expected": "The first two /26 ranges do not overlap and fit inside /24. Explain why 10.0.0.32/26 is not the start of the next valid /26. Cloud-reserved addresses are checked separately."
+        }
+      ],
+      "prerequisites": [
+        "L004"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L006",
+      "title": "HTTP, TLS and the request path",
+      "stage": 0,
+      "goal": "Distinguish DNS, connection, TLS and the application response.",
+      "explain": "The HTTPS path includes several independent checks. A certificate must match the name and pass trust/expiry verification. An HTTP code reflects a specific component's response. 502, 503 and 504 may come from a proxy; the source and logs clarify their meaning. Even HTTP 200 does not confirm data persistence if the business operation has not been checked.",
+      "environment": "Mac/Linux with curl. Public example.com; no keys or private URLs.",
+      "command": "curl --head --connect-timeout 3 --max-time 10 https://example.com",
+      "parameters": "--head requests headers only using HEAD. --connect-timeout limits connection time; --max-time limits the whole operation. Do not disable TLS verification to get a successful response.",
+      "expected": "An HTTP response or a specific connection/TLS error is visible. Values and the server may change. The useful user path needs a separate check.",
+      "task": "Describe in words a request path to Flask behind nginx or an ALB. Where does TLS terminate, and where would you look for an error at each transition?",
+      "solution": [
+        "Clarify the actual configuration: TLS may terminate at nginx, an ALB or several segments.",
+        "Check the listener, forwarding, target health and backend response on the expected port.",
+        "Do not change application authorization based only on a valid certificate."
+      ],
+      "questionIds": [
+        "B010",
+        "B011",
+        "Q017",
+        "Q020",
+        "Q021"
+      ],
+      "terms": [
+        "request",
+        "response",
+        "traffic",
+        "latency",
+        "verify"
+      ],
+      "project": "Reference: your training Flask/nginx, TLS and ALB work.",
+      "examples": [],
+      "prerequisites": [
+        "L005"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L007",
+      "title": "Git: history, branches and review",
+      "stage": 0,
+      "goal": "Deliver a reviewable change and preserve version provenance.",
+      "explain": "Git stores source history, and a pull request makes a change available for review. A commit is not a deployment. Be able to show a diff, explain the change's intent and connect a commit to an artifact. In shared history, revert is often easier than reset because it adds a reverse change without rewriting other people's history.",
+      "environment": "Terminal inside this Git project. Commands only read history.",
+      "command": "git status --short\ngit diff\ngit log --oneline -5\ngit rev-parse HEAD",
+      "parameters": "--short makes status compact, --oneline shows one line per commit, and -5 limits the count. HEAD identifies the selected commit.",
+      "expected": "You can name the current commit and uncommitted changes. This does not confirm the published application's version.",
+      "task": "Prepare a small text change in a separate branch and state what a reviewer should check. Do not publish it automatically.",
+      "solution": [
+        "The diff should match one clear goal.",
+        "Record behavior checks and limitations; do not add secrets, state or node_modules.",
+        "For undoing a shared change, explain revert's effect on code and separately on data/infra."
+      ],
+      "questionIds": [
+        "B013",
+        "B014",
+        "B015",
+        "Q025",
+        "Q026",
+        "Q027"
+      ],
+      "terms": [
+        "source code",
+        "branch",
+        "merge",
+        "ownership",
+        "evidence"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L006"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L008",
+      "title": "Bash: inputs, errors and repeated runs",
+      "stage": 0,
+      "goal": "Write a small script with an explicit contract and check its result.",
+      "explain": "A shell script receives arguments, environment and child commands' exit statuses. A zero status does not guarantee the expected business result. Every step's status matters in a pipeline; quoting protects arguments against unwanted splitting. Idempotency means a repeated run reaches the required state without repeating a harmful action.",
+      "environment": "Bash in a new training directory of your own. This example does not change the cloud.",
+      "command": "bash -c 'set -o pipefail; false | cat; printf \"pipeline status: %s\\n\" \"$?\"'\nbash -n scripts/example.sh",
+      "parameters": "pipefail accounts for a nonzero pipeline status. bash -n checks the specified file's syntax without execution; first create your own example.sh or skip the second command.",
+      "expected": "The first command prints a nonzero pipeline status. The outer bash exits according to the last printf: distinguish the displayed pipeline status from the status of the whole script.",
+      "task": "Write a safe script that creates your own training directory if absent and checks the result. Run it twice.",
+      "solution": [
+        "Explicitly define the input path and allowed action.",
+        "Use quoting and exit-status checks where a result affects the next step.",
+        "set -e does not replace understanding all Bash error contexts."
+      ],
+      "questionIds": [
+        "Q029",
+        "Q030",
+        "Q032"
+      ],
+      "terms": [
+        "check",
+        "otherwise",
+        "unless",
+        "prevent",
+        "consistent"
+      ],
+      "project": "",
+      "examples": [
+        {
+          "title": "Bash: variable, condition and loop",
+          "language": "bash",
+          "explain": "Run Bash in the project root. A string variable stores a value; test checks a condition; for repeats an action. This is a training check of local files, without AWS.",
+          "code": "bash <<'BASH'\nproject=\"devops-quest\"\nprintf 'Project: %s\\n' \"$project\"\nif test -f package.json; then\n  printf 'package.json exists\\n'\nelse\n  printf 'Run this in the project directory\\n'\nfi\nfor folder in src infra tests; do\n  printf 'Check folder: %s\\n' \"$folder\"\ndone\nBASH",
+          "expected": "The project name, file check result and three directory names are printed. The loop shows names; it does not yet check whether they exist. Add test -d and explain the difference."
+        }
+      ],
+      "prerequisites": [
+        "L007"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L009",
+      "title": "Python for automation",
+      "stage": 0,
+      "goal": "Understand data, conditions, functions and the contract of an external command call.",
+      "explain": "For DevOps, Python helps validate inputs, work with JSON and APIs, and produce reports. First learn to read a small script: which values arrive, what a function returns and which errors are possible. For external commands, prefer an argument list, a timeout and a status check. Do not combine user input with a shell command string.",
+      "environment": "Mac/Linux with Python 3; project directory. The example only reads Git HEAD.",
+      "command": "python3 -c 'import subprocess; r = subprocess.run([\"git\", \"rev-parse\", \"HEAD\"], check=True, capture_output=True, text=True, timeout=5); print(r.stdout.strip())'",
+      "parameters": "check=True raises an exception on failure, capture_output=True collects output, text=True returns strings, and timeout limits the wait.",
+      "expected": "A commit or an explicit error is printed. In a directory without Git, expect an error rather than a made-up result.",
+      "task": "Add handling for Git being unavailable or the repository not being found. Do not hide all errors behind a successful status.",
+      "solution": [
+        "Distinguish FileNotFoundError, CalledProcessError and TimeoutExpired.",
+        "Keep a useful message and a nonzero status when the task cannot be completed.",
+        "Test incorrect input as well as the happy path."
+      ],
+      "questionIds": [
+        "Q031",
+        "Q032",
+        "Q030"
+      ],
+      "terms": [
+        "handle",
+        "failure",
+        "available",
+        "support",
+        "verify"
+      ],
+      "project": "",
+      "examples": [
+        {
+          "title": "Python: values, list, dictionary, function and loop",
+          "language": "python",
+          "explain": "Training Python 3. These are prepared data, not real measurements. First trace the types: string, boolean, list and dict. Then trace the function call, if and for.",
+          "code": "services = [\n    {\"name\": \"web\", \"ready\": True},\n    {\"name\": \"worker\", \"ready\": False},\n]\n\ndef status_label(service):\n    if service[\"ready\"]:\n        return \"ready\"\n    return \"not ready\"\n\nfor service in services:\n    print(service[\"name\"], status_label(service))",
+          "expected": "Save the example in your own labs/services.py file and run python3 labs/services.py. Expect web ready and worker not ready. Change one value and predict the output in advance. This is not a real health check."
+        }
+      ],
+      "prerequisites": [
+        "L008"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L010",
+      "title": "AWS: account, region and identity",
+      "stage": 1,
+      "goal": "Check where an action will go and whose identity it will use.",
+      "explain": "Before a cloud command, check the account, region and caller identity. The region determines the location of regional resources, but IAM and CloudFront have special scopes. Identity, trust, permissions and network access are not interchangeable. Do not rely only on a familiar profile name. Credentials must not be placed in the frontend, Git or training screenshots.",
+      "environment": "Terminal with AWS CLI and your own authorized profile. Read identity only.",
+      "command": "aws sts get-caller-identity\naws configure get region",
+      "parameters": "STS shows the identity of the current credentials; configure get region reads the selected setting. Environment variables and explicit flags can affect the final region.",
+      "expected": "Compare the account with your intent. An absent region in config does not mean every later call will safely choose the required region.",
+      "task": "Explain where AWS CLI gets its identity. Name what you will check before Terraform apply.",
+      "solution": [
+        "State the profile/credential chain, account and target region.",
+        "In Terraform, use an account guard and a separate backend key.",
+        "Do not publish credentials; an account ID alone does not grant access."
+      ],
+      "questionIds": [
+        "B019",
+        "B023",
+        "Q073",
+        "Q074"
+      ],
+      "terms": [
+        "identity",
+        "credential",
+        "permission",
+        "environment",
+        "scope"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L009"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L011",
+      "title": "VPC: subnets, routes and security groups",
+      "stage": 1,
+      "goal": "Check the full connectivity path, rather than one firewall rule.",
+      "explain": "A VPC defines address space; a subnet belongs to an AZ; a route table selects the next hop. An Internet Gateway, NAT and private endpoints solve different problems. A security group is stateful, while NACLs and other filters have their own semantics. For each connection, name the direction, destination, port and executor.",
+      "environment": "AWS Console or read-only CLI in your own training account. Describe commands read metadata.",
+      "command": "aws ec2 describe-vpcs --query 'Vpcs[].{Id:VpcId,Cidr:CidrBlock}' --output table\naws ec2 describe-subnets --query 'Subnets[].{Id:SubnetId,AZ:AvailabilityZone,Vpc:VpcId}' --output table",
+      "parameters": "--query selects required fields with JMESPath; --output table is convenient for viewing. Verify account/region before reading.",
+      "expected": "Compare the VPC and subnets. Their existence does not prove a working route to the registry or database.",
+      "task": "For a private workload, describe access to ECR/S3 and the internet. Which transitions differ?",
+      "solution": [
+        "Check required endpoints/egress for the specific service and execution model.",
+        "A security group does not create a route; NAT does not grant IAM permission.",
+        "Do not add NAT just for a diagram: assess the need and ongoing cost."
+      ],
+      "questionIds": [
+        "B021",
+        "B022",
+        "Q023",
+        "Q035",
+        "Q107"
+      ],
+      "terms": [
+        "network",
+        "route",
+        "constraint",
+        "alternative",
+        "cost"
+      ],
+      "project": "Reference: your Terraform project with VPC, subnets, route tables and security groups.",
+      "examples": [],
+      "prerequisites": [
+        "L010"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L012",
+      "title": "EC2, Flask, nginx, ALB and ASG",
+      "stage": 1,
+      "goal": "Distinguish application execution, reverse proxying, load balancing and capacity.",
+      "explain": "EC2 provides compute, Flask executes application logic, nginx can receive/proxy HTTP, an ALB distributes traffic among targets, and an ASG manages instance count. These components do not replace one another. A system with two instances still depends on a shared database, network and configuration. A health check must match the meaning of readiness.",
+      "environment": "Your own training environment. Start read-only: do not create EC2/ALB resources for an exercise without a cost plan.",
+      "command": "aws ec2 describe-instances --query 'Reservations[].Instances[].{Id:InstanceId,State:State.Name,AZ:Placement.AvailabilityZone}' --output table",
+      "parameters": "DescribeInstances reads instance metadata; the query removes unnecessary fields. This is not an HTTP check.",
+      "expected": "Compute state is visible. The running state does not confirm a listener, TLS, target health or a business response.",
+      "task": "Draw the browser → entry point → Flask → RDS path and a separate change path: Git → build → deployment. Label each participant's role.",
+      "solution": [
+        "Explain who terminates TLS and where the next HTTP request goes.",
+        "Separate ASG desired capacity from actual target readiness.",
+        "Confirm the path with a request through the entry point the client uses."
+      ],
+      "questionIds": [
+        "Q022",
+        "Q033",
+        "Q034",
+        "Q040"
+      ],
+      "terms": [
+        "application",
+        "service",
+        "availability",
+        "scale",
+        "capacity"
+      ],
+      "project": "Reference: your training EC2/Flask, nginx+TLS, ALB and ASG work.",
+      "examples": [],
+      "prerequisites": [
+        "L011"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L013",
+      "title": "RDS, S3 and application data",
+      "stage": 1,
+      "goal": "Choose storage by its semantics and distinguish replication from backup.",
+      "explain": "RDS provides a managed database; S3 provides object storage. A local container filesystem, persistent volume and object key have different properties. Multi-AZ, read replicas and backups solve different problems: availability, reading and recovery. The application needs correct credentials, network, schema and data verification.",
+      "environment": "Your own AWS account, metadata only. Do not print database secrets.",
+      "command": "aws rds describe-db-instances --query 'DBInstances[].{Id:DBInstanceIdentifier,Status:DBInstanceStatus,MultiAZ:MultiAZ}' --output table",
+      "parameters": "--query shows only the identifier, status and Multi-AZ. Access to the RDS API is not the same as logging into PostgreSQL.",
+      "expected": "You see control-plane status. Schema correctness, data and recovery need other checks.",
+      "task": "Explain where to store a user file and where to store its metadata. What does Terraform restore, and what does a backup restore?",
+      "solution": [
+        "An S3 object and a database row may have different recovery operations and permissions.",
+        "Terraform creates infrastructure but does not recreate lost user data.",
+        "Test restore in an isolated environment together with the application."
+      ],
+      "questionIds": [
+        "B024",
+        "Q037",
+        "Q038",
+        "Q090"
+      ],
+      "terms": [
+        "storage",
+        "backup",
+        "restore",
+        "dependency",
+        "consistent"
+      ],
+      "project": "Reference: your Flask/Postgres and RDS, Secrets and S3 work.",
+      "examples": [],
+      "prerequisites": [
+        "L012"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L014",
+      "title": "Dockerfile, image and runtime",
+      "stage": 1,
+      "goal": "Build an image and explain what happens at startup.",
+      "explain": "A Dockerfile describes a build. An image contains layers and metadata; a container runs processes with runtime configuration. A multi-stage build separates build tools from the runtime. .dockerignore reduces the context and excludes unnecessary files, but does not revoke a secret that previously entered an image. The image version and architecture must suit the execution environment.",
+      "environment": "Mac/Linux with working Docker. This project's root directory. A local image is created, without AWS resources.",
+      "command": "docker build --tag devops-quest:local .\ndocker image inspect devops-quest:local",
+      "parameters": "--tag assigns a local image name; the dot defines the build context. inspect reads metadata and does not start the application.",
+      "expected": "The build produces an image or an explainable error. Startup and an HTTP check are a separate next step.",
+      "task": "Explain both stages of the project's Dockerfile, the runtime user and why source code with secrets must not be passed into the build context.",
+      "solution": [
+        "The build stage installs dependencies and builds the frontend; the runtime contains dist and the server.",
+        "The runtime uses an unprivileged user.",
+        "Container health and the version actually served need separate checks."
+      ],
+      "questionIds": [
+        "B025",
+        "B026",
+        "B027",
+        "Q050",
+        "Q053"
+      ],
+      "terms": [
+        "build",
+        "image",
+        "container",
+        "artifact",
+        "registry"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L013"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L015",
+      "title": "Docker Compose and the application lifecycle",
+      "stage": 1,
+      "goal": "Start a reproducible local environment and check its boundaries.",
+      "explain": "Compose describes services, networks, volumes and startup parameters. The started state does not guarantee readiness. Port mapping connects a host port and a container port. A volume separates the data lifecycle from the container but does not replace a backup. This project has one service: a frontend with a static server; browser-local progress does not yet need a database.",
+      "environment": "Project root, working Docker Desktop. Port 8080 must be free.",
+      "command": "docker compose up --build -d\ndocker compose ps\ncurl --fail http://127.0.0.1:8080/healthz\ndocker compose logs --tail 30",
+      "parameters": "up --build rebuilds the image, -d starts in the background; --tail limits logs. Compose publishes the port only on loopback.",
+      "expected": "The health endpoint reports ok, and the application opens at 127.0.0.1:8080. Progress is stored in the browser origin, not the container.",
+      "task": "Stop only this Compose project with docker compose down and explain which data will remain and why.",
+      "solution": [
+        "The container is removed, while browser-local progress remains as long as the browser keeps data for the same origin.",
+        "Switching between localhost and 127.0.0.1 or changing the port creates another origin.",
+        "In the future, a PostgreSQL volume and backup will need a separate lifecycle."
+      ],
+      "questionIds": [
+        "Q055",
+        "B026",
+        "Q054"
+      ],
+      "terms": [
+        "environment",
+        "container",
+        "storage",
+        "configuration",
+        "recover"
+      ],
+      "project": "Reference: your PX-108 with Compose, Flask and PostgreSQL.",
+      "examples": [],
+      "prerequisites": [
+        "L014"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L016",
+      "title": "Terraform: configuration, plan and apply",
+      "stage": 1,
+      "goal": "Check the proposed change before changing AWS.",
+      "explain": "Terraform builds configuration dependencies, reads state and providers, then proposes a plan. Apply performs specific API actions and may complete only partially. Creating a bucket and CDN is infrastructure; uploading a frontend bundle is an application release. These flows have different permissions and checks.",
+      "environment": "Project root, Terraform installed. fmt safely checks formatting; validate/test need a provider plugin to run, but these commands should not create AWS resources.",
+      "command": "terraform fmt -check -recursive infra\nterraform -chdir=infra/modules/static-site init -backend=false\nterraform -chdir=infra/modules/static-site validate\nterraform -chdir=infra/modules/static-site test",
+      "parameters": "-chdir selects the Terraform root. -backend=false skips remote state initialization. test uses the mock provider from tests, rather than real resources.",
+      "expected": "Format/schema checks and four security assertions should pass. If the session blocks the provider socket, run in a normal Terminal/CI; this is a verification limitation, not a successful test.",
+      "task": "Find how the code ensures a private S3 origin and HTTPS. Explain what else an accessible application needs.",
+      "solution": [
+        "OAC signs requests, the bucket policy is limited to the distribution ARN, and viewers are redirected to HTTPS.",
+        "A build, asset upload, index last and a real endpoint check are needed.",
+        "Do not run apply without the correct account, backend, plan and an understanding of cost."
+      ],
+      "questionIds": [
+        "B031",
+        "B032",
+        "Q042",
+        "Q045"
+      ],
+      "terms": [
+        "infrastructure",
+        "resource",
+        "scope",
+        "verify",
+        "impact"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L015"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L017",
+      "title": "Terraform state, locking and ownership",
+      "stage": 1,
+      "goal": "Protect shared changes and understand state boundaries.",
+      "explain": "State links Terraform addresses to real objects. Locking serializes writers to one state, but does not protect an object managed by two different states. Separate environments need clear ownership and backend keys. State and saved plans may contain sensitive values; do not publish them in Git.",
+      "environment": "Editor and the project's Terraform configuration. Read the backend example without creating a state bucket.",
+      "command": "cat infra/environments/dev/backend.hcl.example\ncat infra/bootstrap/main.tf",
+      "parameters": "cat only reads files. use_lockfile=true enables supported S3 locking in the selected Terraform version. Bootstrap has its own local state until a separate storage decision is made.",
+      "expected": "Name the bucket, key, region, encryption and locking. Note that a placeholder is not a complete backend configuration.",
+      "task": "Explain recovery after state deletion and after data deletion. Why do the answers differ?",
+      "solution": [
+        "Restore state from a controlled copy/versions or through supported import according to a procedure.",
+        "Database/S3 data need their own backups/versions and application checks.",
+        "Do not use force-unlock until the absence of an active writer is proven."
+      ],
+      "questionIds": [
+        "B033",
+        "Q041",
+        "Q043",
+        "Q044",
+        "Q048",
+        "Q106"
+      ],
+      "terms": [
+        "state",
+        "ownership",
+        "backup",
+        "permission",
+        "constraint"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L016"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L018",
+      "title": "CI: events, runner and artifacts",
+      "stage": 1,
+      "goal": "Connect a source change to a verified build output.",
+      "explain": "An event starts a workflow; a runner executes steps. A pipeline should check meaningful properties: types, tests, build, dependency audit and container smoke. Source commit, artifact digest and configuration version are different identifiers. Success at one stage does not confirm the next. An untrusted PR must not receive cloud credentials.",
+      "environment": "Project root, Node.js 24 LTS or a compatible supported version. Commands run locally and do not publish the application.",
+      "command": "npm ci\nnpm run check\nnpm audit --audit-level=high",
+      "parameters": "ci uses the lockfile. check runs tests and a production build. audit compares dependencies with the advisory database and does not fix them automatically.",
+      "expected": "dist contains index, assets, illustrations and version.json. Tests confirm defined properties; the build still needs delivery.",
+      "task": "Trace the Checks workflow: which jobs are independent, where is Docker needed, and where is a mock Terraform provider used?",
+      "solution": [
+        "App checks do not require AWS credentials.",
+        "Container smoke runs separately and checks health/version.",
+        "Infrastructure tests are not a real AWS apply or production validation."
+      ],
+      "questionIds": [
+        "B016",
+        "B017",
+        "Q065",
+        "Q066",
+        "Q067"
+      ],
+      "terms": [
+        "source code",
+        "artifact",
+        "build",
+        "check",
+        "failure"
+      ],
+      "project": "",
+      "examples": [
+        {
+          "title": "JSON and YAML: the same data",
+          "language": "text",
+          "explain": "JSON uses braces and quotation marks; YAML also uses indentation. A number differs from a string. YAML parsing does not confirm that fields are allowed by an API or have the correct meaning.",
+          "code": "JSON: {\"replicas\": 2, \"image\": \"catalog:v1\"}\n\nYAML:\nreplicas: 2\nimage: catalog:v1",
+          "expected": "In both examples, replicas is a number and image is a string. A Kubernetes object needs a supported apiVersion, kind and field structure, rather than merely valid YAML."
+        }
+      ],
+      "prerequisites": [
+        "L017"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L019",
+      "title": "OIDC: who gets permission for an AWS action",
+      "stage": 1,
+      "goal": "Distinguish a token, trust, a temporary session and permissions.",
+      "explain": "GitHub issues an OIDC token with claims. AWS STS checks the issuer, audience and the role's trust in the expected subject. Success creates a temporary AWS session; a policy defines its actions. The runner, node and application are different identities. The sub format depends on repository settings and current GitHub rules: do not copy someone else's trust policy blindly.",
+      "environment": "Workflow editor and Terraform IAM role. Read-only. Real trust configuration follows repository/environment selection.",
+      "command": "cat .github/workflows/deploy.yml\ncat infra/environments/dev/terraform.tfvars.example",
+      "parameters": "id-token: write allows a workflow to request a token; it does not grant S3 permissions. In this project, the deploy role is disabled until both OIDC inputs are provided.",
+      "expected": "You can explain three checks: token issuance, the ability to assume a role and permission for the target action.",
+      "task": "Analyze AccessDenied after successfully obtaining a token. How can you distinguish an AssumeRole failure from a PutObject failure?",
+      "solution": [
+        "First establish whether an AWS session was created and what its caller identity is.",
+        "Then check the action, resource and applicable policy denies.",
+        "Trust is limited to an exact subject and aud; AWS keys are not stored in the frontend or Git."
+      ],
+      "questionIds": [
+        "Q073",
+        "Q074",
+        "Q075",
+        "Q076"
+      ],
+      "terms": [
+        "token",
+        "claim",
+        "identity",
+        "permission",
+        "credential"
+      ],
+      "project": "Reference: your PX-109 with GitHub Actions, OIDC and ECR.",
+      "examples": [],
+      "prerequisites": [
+        "L018"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L020",
+      "title": "Kubernetes: control plane and Pod startup",
+      "stage": 2,
+      "goal": "Trace an action from an API object to a process on a node.",
+      "explain": "The API server accepts desired state, controllers manage dependent objects, the scheduler selects placement, and the kubelet and runtime on a node start containers. A Pod may exist before assignment or a successful pull. The EKS managed control plane does not remove the need to understand nodes, networking, IAM and applications.",
+      "environment": "Your own training cluster and authorized kubeconfig. Read-only; check the context first.",
+      "command": "kubectl config current-context\nkubectl get nodes\nkubectl get pods -A -o wide",
+      "parameters": "-A selects all accessible namespaces; -o wide adds placement and addresses. Output depends on RBAC.",
+      "expected": "Match the Pod to its node and namespace. A Ready node does not prove every application is ready.",
+      "task": "Explain what happens after changing a Deployment's replicas. Who creates the Pod, and who selects the node?",
+      "solution": [
+        "Deployment/ReplicaSet controllers manage the number of Pod objects.",
+        "The scheduler selects a node; kubelet/runtime execute the assigned Pod.",
+        "For the user, check rollout, ready endpoints and a real request."
+      ],
+      "questionIds": [
+        "B028",
+        "B029",
+        "Q057",
+        "Q060",
+        "Q109"
+      ],
+      "terms": [
+        "resource",
+        "container",
+        "capacity",
+        "identity",
+        "verify"
+      ],
+      "project": "Reference: your PX-107 with EKS. The course does not automatically create a new EKS cluster.",
+      "examples": [],
+      "prerequisites": [
+        "L019"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L021",
+      "title": "Service, EndpointSlices and incoming HTTP",
+      "stage": 2,
+      "goal": "Distinguish backend selection from the physical traffic path.",
+      "explain": "Service labels select Pods; EndpointSlices describe endpoints and conditions. Ingress/Gateway define rules implemented by a specific controller and data plane. Traffic does not pass through a Deployment object. Port-forward may bypass the external path, so success does not prove the route, Service or load balancer works.",
+      "environment": "Your own training namespace with a Service. Replace example names with existing ones.",
+      "command": "kubectl get service -n demo\nkubectl get endpointslices -n demo\nkubectl get pods -n demo --show-labels",
+      "parameters": "--show-labels prints labels for comparison with selectors. Availability of controller-specific routes is checked separately.",
+      "expected": "You can compare the Service selector, Pod labels, endpoint addresses/conditions and targetPort. Do not conclude from a resource name alone.",
+      "task": "Running Pods, an external 503 and working port-forward: name checks that separate possible causes in order.",
+      "solution": [
+        "Establish who returns the 503.",
+        "Check the route/backend link, Service selector, endpoints, readiness and application listener.",
+        "If endpoints exist, investigate the network path and controller-specific health; do not automatically declare the Service broken."
+      ],
+      "questionIds": [
+        "B030",
+        "Q058",
+        "Q021",
+        "Q022"
+      ],
+      "terms": [
+        "traffic",
+        "endpoint",
+        "route",
+        "response",
+        "narrow down"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L020"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L022",
+      "title": "Startup, readiness, liveness and rollout",
+      "stage": 2,
+      "goal": "Design a check so it does not make a failure worse.",
+      "explain": "Startup allows application initialization before other probes. Readiness controls readiness for work; liveness is intended for states where a restart helps. An unavailable shared database is not always a good liveness condition. During rollout, consider maxSurge/maxUnavailable, capacity and version compatibility.",
+      "environment": "Editor and your own cluster. Commands only observe Deployment/Pod events.",
+      "command": "kubectl rollout status deployment/catalog-api -n demo --timeout=60s\nkubectl describe pod -n demo POD_NAME",
+      "parameters": "--timeout limits the rollout wait. POD_NAME is a placeholder: replace it with an existing name. describe shows probes, conditions and events.",
+      "expected": "A successful rollout is one signal. Separately check /version through the user path and an important operation.",
+      "task": "Analyze the probe configuration in Practice. Explain what changes if /live checks the shared database.",
+      "solution": [
+        "Startup failure after the allowed threshold leads to a restart according to the restart policy.",
+        "Readiness failure alone does not restart a container.",
+        "Liveness of all replicas depending on a shared database can cause widespread pointless restarts."
+      ],
+      "questionIds": [
+        "B034",
+        "Q059",
+        "Q064",
+        "Q070"
+      ],
+      "terms": [
+        "threshold",
+        "failure",
+        "reliable",
+        "rollout",
+        "impact"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L021"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L023",
+      "title": "Requests, limits, HPA and nodes",
+      "stage": 2,
+      "goal": "Distinguish scheduling, runtime limits and two kinds of scaling.",
+      "explain": "The scheduler uses requests and placement constraints. A memory limit may cause OOM; a CPU limit may cause throttling. HPA changes desired replicas according to configured metrics; a node autoscaler manages compute capacity separately. Total free CPU across many nodes does not mean a large Pod will fit on any one of them.",
+      "environment": "Your own training cluster; the metrics API may be unavailable. Read-only.",
+      "command": "kubectl get hpa -A\nkubectl top nodes\nkubectl get pods -A -o wide",
+      "parameters": "top requires an available metrics API; an error does not prove there is no load. get hpa shows autoscaling configuration/status.",
+      "expected": "You can name demand, requested resources, placement restrictions and available capacity per node.",
+      "task": "Solve case K03. Then explain why adding replicas can worsen a shared database bottleneck.",
+      "solution": [
+        "A 2500m request does not fit into separate remaining capacities of 1800m, even if their sum is larger.",
+        "HPA and node autoscaling have different inputs and delays.",
+        "Before scaling, check shared limits and the actual bottleneck."
+      ],
+      "questionIds": [
+        "Q060",
+        "Q061",
+        "Q011",
+        "Q100",
+        "Q108"
+      ],
+      "terms": [
+        "scale",
+        "capacity",
+        "bottleneck",
+        "throughput",
+        "constraint"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L022"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L024",
+      "title": "Persistent storage and StatefulSet",
+      "stage": 2,
+      "goal": "Understand what is preserved when a Pod is replaced.",
+      "explain": "An ephemeral filesystem is not intended for reliable user-data storage. A PVC requests storage, a PV represents an allocated resource, and CSI participates in provisioning/attach/mount. A StatefulSet provides stable identities and ordering but does not automatically make a database fault-tolerant. Storage topology and zone affect scheduling and recovery.",
+      "environment": "Your own cluster; read existing objects only.",
+      "command": "kubectl get storageclass\nkubectl get pvc -A\nkubectl get pv",
+      "parameters": "StorageClass defines provisioning rules, a PVC is a namespaced request, and a PV is a cluster-scoped resource. Reclaim policy and backup are checked separately.",
+      "expected": "Connect the PVC to its PV/StorageClass and observe Bound/Pending. Do not change the reclaim policy just to pass the exercise.",
+      "task": "Explain which data remain after Pod deletion and which conditions are needed to reconnect storage.",
+      "solution": [
+        "Preservation depends on the actual storage lifecycle, mount and deletion policy.",
+        "A StatefulSet is not a backup.",
+        "Attach/mount failures and scheduling failures require different diagnostic observations."
+      ],
+      "questionIds": [
+        "Q055",
+        "Q062",
+        "Q096"
+      ],
+      "terms": [
+        "storage",
+        "dependency",
+        "restore",
+        "availability",
+        "ownership"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L023"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L025",
+      "title": "Helm, Argo CD and version promotion",
+      "stage": 2,
+      "goal": "Connect rendering, desired state and the running artifact.",
+      "explain": "Helm templates and values create manifests. Argo CD compares the selected Git source with live state and synchronizes it. A registry stores an image; the runtime retrieves it separately. It is better to promote one verified artifact through Dev → Staging → Production with different configuration. Synced/Healthy do not replace checking the business operation and correct route.",
+      "environment": "A project with Helm installed and your own chart. The example path is a placeholder; without cluster access, you can analyze the render locally.",
+      "command": "helm template demo ./path-to-your-chart --values ./path-to-your-values.yaml",
+      "parameters": "template renders manifests locally. --values selects an explicit values file. This call alone deploys nothing.",
+      "expected": "Check the image reference, namespace, selectors, probes and resources in the render. Image availability and API schema require separate checks.",
+      "task": "Trace commit → CI → image → registry → config Git → Argo CD → runtime. Name the executor and evidence for each transition.",
+      "solution": [
+        "A build record links source and digest; configuration selects the digest for an environment.",
+        "Sync confirms applied desired state; the runtime image ID and a request confirm execution.",
+        "Application rollback requires data compatibility checks; Argo CD and Argo Rollouts are different controllers."
+      ],
+      "questionIds": [
+        "Q065",
+        "Q068",
+        "Q069",
+        "Q071",
+        "Q072"
+      ],
+      "terms": [
+        "artifact",
+        "configuration",
+        "deploy",
+        "rollout",
+        "rollback"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L024"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L026",
+      "title": "Observability: signals, SLI and SLO",
+      "stage": 3,
+      "goal": "Observe the user result and connect signals to the question.",
+      "explain": "Metrics provide numerical observations, logs provide events, and traces connect operations. Start with the user symptom: errors, latency or an unavailable operation. An SLI is a measured indicator; an SLO is a target over a defined window. An alert should lead to useful action. Average latency and average CPU can hide important deviations.",
+      "environment": "A locally built application on port 8080; requests to your own server.",
+      "command": "curl --fail http://127.0.0.1:8080/healthz\ncurl --fail http://127.0.0.1:8080/version.json",
+      "parameters": "--fail returns a nonzero status for an HTTP error. healthz checks the static server; version.json shows build metadata.",
+      "expected": "These are minimal signals. They do not prove the lesson form, progress storage or speech playback work: check them separately.",
+      "task": "Define one user SLI for this application and name the data currently missing for measuring it.",
+      "solution": [
+        "For example, successful lesson opening/completion needs frontend observation with a clear error definition.",
+        "Do not present the absence of complaints as measured availability.",
+        "In this version, request logs and standard CDN metrics are the foundation; production telemetry needs a separate privacy and cost decision."
+      ],
+      "questionIds": [
+        "B035",
+        "Q081",
+        "Q082",
+        "Q083",
+        "Q084",
+        "Q085"
+      ],
+      "terms": [
+        "latency",
+        "alert",
+        "evidence",
+        "reliable",
+        "impact"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L025"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L027",
+      "title": "Incident: hypothesis, mitigation and review",
+      "stage": 3,
+      "goal": "Reduce impact while testing hypotheses against observations.",
+      "explain": "At the start of an incident, clarify impact, scope and recent changes. Save useful observations and choose a safe check that separates possible causes. Mitigation reduces impact, while root cause requires evidence. Rollback is not universal, especially after an incompatible migration. Conditions, decisions and verifiable improvements matter in a postmortem.",
+      "environment": "Training analysis, without production changes. Use prepared cases K01, K05 and K11.",
+      "command": "git log --oneline -5\ngit diff HEAD~1 HEAD",
+      "parameters": "These commands show source changes and do not prove causality. In a new repository without a previous commit, the second command will fail as expected.",
+      "expected": "You can state a hypothesis, but still need to compare it with runtime/traffic observations.",
+      "task": "In the case with increased p95, name the first check, a safe mitigation and data that would make you reject the hypothesis.",
+      "solution": [
+        "Compare versions, slow request paths and dependencies, rather than only average CPU.",
+        "Record the condition for stopping/reversing the change.",
+        "Communicate confirmed facts and uncertainty; do not invent a root cause."
+      ],
+      "questionIds": [
+        "Q086",
+        "Q087",
+        "Q088",
+        "Q072"
+      ],
+      "terms": [
+        "incident",
+        "symptom",
+        "hypothesis",
+        "mitigate",
+        "root cause"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L026"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L028",
+      "title": "Security: IAM, RBAC, NetworkPolicy and secrets",
+      "stage": 3,
+      "goal": "Distinguish identities and protect specific access boundaries.",
+      "explain": "IAM controls AWS actions; RBAC controls the Kubernetes API; NetworkPolicy controls supported network flows. No layer automatically replaces the others. Base64 in a Kubernetes Secret does not mean encryption. Check minimum required permissions, secret distribution and rotation. After a leak, first restrict access and revoke the credential according to a procedure.",
+      "environment": "Your own training cluster; commands only check the current Kubernetes identity.",
+      "command": "kubectl config current-context\nkubectl auth can-i get pods -n demo\nkubectl auth can-i create deployments -n demo",
+      "parameters": "can-i checks permission for an API action in the selected context/namespace. This is not a network policy test or an AWS IAM simulator.",
+      "expected": "You understand which specific API action is allowed. Check application access to S3 separately using its AWS identity.",
+      "task": "For a runner, EC2 node and Pod application, make a table: action, identity, permission and failure check.",
+      "solution": [
+        "The runner publishes an artifact, the runtime retrieves the image, and the application performs its own AWS actions.",
+        "Check applicable policy layers and denies; do not copy admin permissions to every participant.",
+        "A rotation plan includes updating consumers and confirming that the old credential is revoked."
+      ],
+      "questionIds": [
+        "Q063",
+        "Q073",
+        "Q077",
+        "Q078",
+        "Q079",
+        "Q080",
+        "Q110"
+      ],
+      "terms": [
+        "identity",
+        "permission",
+        "secret",
+        "token",
+        "prevent"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L027"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L029",
+      "title": "Recovery: infrastructure, data and a working service",
+      "stage": 3,
+      "goal": "Design recovery with measurable RPO/RTO.",
+      "explain": "Recovery consists of infrastructure, data and service checks. Terraform state does not contain the user database. Replication may copy a logical error and does not replace backup. RPO describes allowed data loss; RTO describes allowed recovery time. You can claim the target is met only through agreed measurement and a restore test.",
+      "environment": "Training planning; no restore over a live database. Use an isolated environment and your own backups only after separately checking resources/cost.",
+      "command": "git rev-parse HEAD\ncat infra/environments/dev/backend.hcl.example",
+      "parameters": "These reads show the source version and intended backend. They restore neither state nor data.",
+      "expected": "You can separate the required inputs: code/config/state, database/object backups, permissions/keys and business checks.",
+      "task": "Write a restore runbook for Flask + RDS + S3. State the order, dependencies, RPO/RTO and confirmation of a user operation.",
+      "solution": [
+        "First restore the required infrastructure and access, then data to the correct recovery point.",
+        "Check schema/version compatibility and links between objects and database rows.",
+        "Finish with a real request check and time/loss evidence, rather than only Ready."
+      ],
+      "questionIds": [
+        "B036",
+        "Q089",
+        "Q090",
+        "Q091",
+        "Q092",
+        "Q093",
+        "Q096"
+      ],
+      "terms": [
+        "backup",
+        "restore",
+        "recover",
+        "requirement",
+        "verify"
+      ],
+      "project": "",
+      "examples": [],
+      "prerequisites": [
+        "L028"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    },
+    {
+      "id": "L030",
+      "title": "System design, cost and project defense",
+      "stage": 3,
+      "goal": "Justify a Middle-level solution and explain your own contribution honestly.",
+      "explain": "Start design with requirements and constraints: users, operations, volume, latency, recovery and budget. Choose the simplest sufficient architecture, then add complexity when required. Separate the control path from the data path. For an interview, prepare the problem, your personal task, actions, result verification and lessons. Tool names and other people's production stories do not replace evidence.",
+      "environment": "Local project, architecture/runbook documents. A new EKS cluster is not needed for the final demonstration.",
+      "command": "npm run check\ncat docs/architecture.md\ncat docs/aws-runbook.md",
+      "parameters": "check runs the selected tests and build. Documents explain the actual architecture and verification boundaries.",
+      "expected": "You can show a working app, source, tests and infrastructure code and separately name what was actually deployed/checked.",
+      "task": "Defend DevOps Quest in 10 minutes: HTTP path, build/deploy, identities, state, security, rollback, cost and further development.",
+      "solution": [
+        "S3/CloudFront was chosen for the static MVP; Docker provides a separate local startup option.",
+        "Browser-local progress does not synchronize between devices; add API/auth when there is a real need.",
+        "Middle level is demonstrated by independent decisions and analysis of new conditions, rather than the number of opened pages."
+      ],
+      "questionIds": [
+        "Q001",
+        "Q003",
+        "Q039",
+        "Q097",
+        "Q098",
+        "Q099",
+        "Q100",
+        "Q103",
+        "Q104"
+      ],
+      "terms": [
+        "trade-off",
+        "constraint",
+        "ownership",
+        "evidence",
+        "impact"
+      ],
+      "project": "Final reference: this project and your actual training AWS/Compose/EKS/CI work. Do not attach invented SLAs, experience or production results to it.",
+      "examples": [],
+      "prerequisites": [
+        "L029"
+      ],
+      "checks": [
+        "Explain the mechanism without reading the example.",
+        "Name the input, executor, result and verification method.",
+        "Discuss one follow-up in English and state the limits of your experience honestly."
+      ]
+    }
+  ]
+}

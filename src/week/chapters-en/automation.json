@@ -1,0 +1,1812 @@
+[
+  {
+    "day": 19,
+    "title": "Git: working files, index and commits",
+    "lead": "Explain a change before and after committing. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Explain a change before and after committing",
+    "prerequisite": "Previous program days, especially day 18. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "index",
+        "body": [
+          "The index, or staging area, stores the selected snapshot for the next commit.",
+          "Git distinguishes working files, the index and commit history. git diff shows unstaged changes; git diff --cached shows changes selected for a commit. If a file changes after git add, the index still holds the previously selected snapshot. A commit does not publish an application or send data to a remote automatically."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "The working tree contains current files, the index contains selected contents, and HEAD is the current commit. git add updates the index; commit records its snapshot. After another edit, one file can have both staged and unstaged changes. Compare git diff and git diff --cached; after committing, read git show instead of relying on your memory of the last file save.",
+          "An exit code is a process termination code: usually 0 means success under the program’s contract. A successful last command does not prove earlier commands succeeded. Automation must explicitly connect each step’s result with the conditions for starting the next."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "To commit v2, update the selected index snapshot and check the diff before committing.",
+          "git diff --cached and commit show contain the required change. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "index",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 19 diagram: diagnostic logic, not physical topology. To commit v2, update the selected index snapshot and check the diff before committing. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"workingVersion\": \"v2\", \"indexVersion\": \"v1\", \"requestedVersion\": \"v2\"}. To commit v2, update the selected index snapshot and check the diff before committing. Check in a real system: git diff --cached and commit show contain the required change.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 19",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 19 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 19 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "git diff --cached and commit show contain the required change. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 19 in the editor below or create the scenario with the CLI command. Goal: Explain a change before and after committing. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "After add, the file changed again to v3. What enters the commit without another add?",
+    "solution": "Required changes in the local model: {\"indexVersion\": \"v2\"}. To commit v2, update the selected index snapshot and check the diff before committing. New condition: The index snapshot is committed, not automatically the latest working version.",
+    "errors": [
+      "Treating git log on local main as proof of the production version. Check the specific artifact and runtime.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately broaden all permissions and retry without investigation.",
+          "To commit v2, update the selected index snapshot and check the diff before committing.",
+          "A successful previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "Git distinguishes working files, the index and commit history. git diff shows unstaged changes; git diff --cached shows changes selected for a commit. If a file changes after git add, the index still holds the previously selected snapshot. A commit does not publish an application or send data to a remote automatically."
+      },
+      {
+        "prompt": "Which value of indexVersion meets this scenario’s condition?",
+        "options": [
+          "\"v1\"",
+          "\"leave unchecked\"",
+          "\"v2\""
+        ],
+        "answer": 2,
+        "why": "To commit v2, update the selected index snapshot and check the diff before committing."
+      },
+      {
+        "prompt": "After add, the file changed again to v3. What enters the commit without another add?",
+        "options": [
+          "The index snapshot is committed, not automatically the latest working version.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "You must repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "The index snapshot is committed, not automatically the latest working version."
+      },
+      {
+        "prompt": "Foundation review. On a Mac, uname -s returned Darwin. What does this mean?",
+        "options": [
+          "The command ran in a macOS environment",
+          "Docker is broken",
+          "The wrong Git branch is selected"
+        ],
+        "answer": 0,
+        "why": "uname describes the current environment’s kernel. Installed tools do not change the command’s environment."
+      },
+      {
+        "prompt": "Foundation review. Which object usually stores runtime events?",
+        "options": [
+          "Only the CPU",
+          "Configuration",
+          "A log"
+        ],
+        "answer": 2,
+        "why": "A log contains runtime messages. Configuration sets parameters."
+      }
+    ],
+    "english": {
+      "en": "What is the difference between the working tree, the index, and a commit?",
+      "ru": "Чем отличаются рабочие файлы, index и commit?",
+      "answer": "The working tree contains my current files. The index contains the snapshot selected for the next commit. A commit records that snapshot in history. I would inspect the staged diff before committing.",
+      "translation": "Рабочее дерево содержит текущие файлы. Index содержит снимок, выбранный для следующего commit. Commit сохраняет его в истории. Перед фиксацией я проверил бы staged diff.",
+      "logic": "The answer gives a direct definition, an observable action and verification. It does not assign someone else’s experience to the reader. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What if you edit a file after git add?",
+          "Что будет, если изменить файл после git add?"
+        ],
+        [
+          "Does a commit deploy the application?",
+          "Развёртывает ли commit приложение?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "source code",
+        "ru": "исходный код",
+        "example": "A commit identifies a source code version."
+      },
+      {
+        "en": "branch",
+        "ru": "ветка",
+        "example": "Create a branch for the change."
+      },
+      {
+        "en": "merge",
+        "ru": "объединить изменения",
+        "example": "Review the change before you merge it."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      }
+    ],
+    "phrase": "Is this change staged, or is it only in the working tree? Clarify which changes will enter the commit.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/docs/git-rebase",
+      "https://docs.python.org/3/library/subprocess.html",
+      "https://git-scm.com/docs/git-bisect",
+      "https://git-scm.com/book/en/v2",
+      "https://docs.python.org/3/tutorial/",
+      "https://www.gnu.org/software/bash/manual/bash.html"
+    ]
+  },
+  {
+    "day": 20,
+    "title": "Branches, pull requests and review",
+    "lead": "Explain collaboration on a change. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Explain collaboration on a change",
+    "prerequisite": "Previous program days, especially day 19. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "pull request",
+        "body": [
+          "A pull request proposes merging a change, with discussion and checks.",
+          "A branch is a name pointing to a commit, not a server copy. Review assesses a clear, limited change. Goal, risk, validation and recovery method make a PR reviewable. Approval without required checks does not confirm correct operation, and merge does not mean deployment."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "A branch points to a commit; a pull request proposes changes for a target branch. Review checks the goal, contract, risk and observable test results. Green CI is useful only within the checks it ran. Merge changes the target branch’s history; deployment needs a separately configured pipeline event. A small PR with explicit validation is easier to review and undo.",
+          "An idempotent operation repeated with the same target state creates no additional unwanted effects. This differs from “the script did not crash.” Check automation for repeated runs, partial failure, invalid input and concurrent execution."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "Work in a separate branch and provide a goal with observable validation instead of a large undocumented change.",
+          "The PR description connects the change, risk and completed checks. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "pull request",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 20 diagram: diagnostic logic, not physical topology. Work in a separate branch and provide a goal with observable validation instead of a large undocumented change. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"branch\": \"main\", \"changePurpose\": \"\", \"validation\": \"not_run\", \"reviewRequired\": true}. Work in a separate branch and provide a goal with observable validation instead of a large undocumented change. Check in a real system: The PR description connects the change, risk and completed checks.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 20",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 20 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 20 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The PR description connects the change, risk and completed checks. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 20 in the editor below or create the scenario with the CLI command. Goal: Explain collaboration on a change. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "Checks passed, but the description does not explain the schema-change risk. What is needed?",
+    "solution": "Required changes in the local model: {\"branch\": \"feature/health-check\", \"changePurpose\": \"add health endpoint\", \"validation\": \"local_tests_passed\"}. Work in a separate branch and provide a goal with observable validation instead of a large undocumented change. New condition: Clarify compatibility, affected operations and the recovery plan; green CI does not replace this.",
+    "errors": [
+      "“Rebase is always better because history is straight.” Include the cost of rewriting published history.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful previous stage is enough without a new check.",
+          "Immediately broaden all permissions and retry without investigation.",
+          "Work in a separate branch and provide a goal with observable validation instead of a large undocumented change."
+        ],
+        "answer": 2,
+        "why": "A branch is a name pointing to a commit, not a server copy. Review assesses a clear, limited change. Goal, risk, validation and recovery method make a PR reviewable. Approval without required checks does not confirm correct operation, and merge does not mean deployment."
+      },
+      {
+        "prompt": "Which value of branch meets this scenario’s condition?",
+        "options": [
+          "\"feature/health-check\"",
+          "\"main\"",
+          "\"leave unchecked\""
+        ],
+        "answer": 0,
+        "why": "Work in a separate branch and provide a goal with observable validation instead of a large undocumented change."
+      },
+      {
+        "prompt": "Checks passed, but the description does not explain the schema-change risk. What is needed?",
+        "options": [
+          "You must repeat the previous change without checking the changed conditions.",
+          "Clarify compatibility, affected operations and the recovery plan; green CI does not replace this.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "Clarify compatibility, affected operations and the recovery plan; green CI does not replace this."
+      },
+      {
+        "prompt": "Foundation review. The same executable file was run twice. What is possible?",
+        "options": [
+          "Always one shared PID",
+          "Two processes with different PIDs",
+          "The file must split into two"
+        ],
+        "answer": 1,
+        "why": "A process is a running instance. The source file can be shared."
+      },
+      {
+        "prompt": "Foundation review. A file exists. What is already proven?",
+        "options": [
+          "The application is healthy",
+          "The file was found in this file system",
+          "The application is listening on a port"
+        ],
+        "answer": 1,
+        "why": "File presence does not check a process or network availability."
+      }
+    ],
+    "english": {
+      "en": "What makes a pull request easy to review?",
+      "ru": "Что делает pull request удобным для review?",
+      "answer": "A clear pull request explains the problem, the change, and how it was checked. I would keep the scope small and describe any risk. Passing checks help, but they do not replace review.",
+      "translation": "Понятный PR объясняет проблему, изменение и его проверку. Я бы ограничил объём и описал риск. Успешные checks помогают, но не заменяют review.",
+      "logic": "The answer gives a direct definition, an observable action and verification. It does not assign someone else’s experience to the reader. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Does merging mean deployment is complete?",
+          "Означает ли merge завершённый deployment?"
+        ],
+        [
+          "What would you include in validation notes?",
+          "Что включить в описание проверки?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "source code",
+        "ru": "исходный код",
+        "example": "A commit identifies a source code version."
+      },
+      {
+        "en": "branch",
+        "ru": "ветка",
+        "example": "Create a branch for the change."
+      },
+      {
+        "en": "merge",
+        "ru": "объединить изменения",
+        "example": "Review the change before you merge it."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      }
+    ],
+    "phrase": "Could you explain the reason for this change in the pull request? This asks about the change’s purpose, not only its code lines.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/docs/git-rebase",
+      "https://docs.python.org/3/library/subprocess.html",
+      "https://git-scm.com/docs/git-bisect",
+      "https://git-scm.com/book/en/v2",
+      "https://docs.python.org/3/tutorial/",
+      "https://www.gnu.org/software/bash/manual/bash.html"
+    ]
+  },
+  {
+    "day": 21,
+    "title": "Git conflicts, undo and recovery",
+    "lead": "Choose a clear way to undo a change. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Choose a clear way to undo a change",
+    "prerequisite": "Previous program days, especially day 20. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "revert",
+        "body": [
+          "Revert creates a new commit that reverses the effect of a selected commit.",
+          "In a conflict, Git cannot choose the final text automatically; a person must understand both sides’ contracts, remove markers and check behavior. Reset changes a pointer and, in some modes, files; published history needs care. Reverting source code does not undo data already changed in a database."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "A merge conflict means automatic merging did not select final contents. First read both sides and the change’s purpose, then remove conflict markers, check the contract and run a test. Revert creates a new commit with the reverse change, preserving shared project history. Returning code does not undo external operations or data migrations.",
+          "Git stores source-change history. The running version depends not only on the current branch but on which commit built the artifact and which artifact the environment configuration selects. A commit hash, image digest and deployment identifier answer different questions."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "Keep a traceable undo in shared history; verify conflict resolution through contents and a test.",
+          "A new revert commit and a test of the final file, not only the absence of markers. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "revert",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 21 diagram: diagnostic logic, not physical topology. Keep a traceable undo in shared history; verify conflict resolution through contents and a test. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"publishedHistory\": true, \"undoMethod\": \"reset_hard\", \"conflictMarkers\": true, \"tests\": \"not_run\"}. Keep a traceable undo in shared history; verify conflict resolution through contents and a test. Check in a real system: A new revert commit and a test of the final file, not only the absence of markers.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 21",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 21 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 21 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A new revert commit and a test of the final file, not only the absence of markers. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 21 in the editor below or create the scenario with the CLI command. Goal: Choose a clear way to undo a change. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "The application was reverted, but a migration deleted a column. Has the contract returned?",
+    "solution": "Required changes in the local model: {\"undoMethod\": \"revert_commit\", \"conflictMarkers\": false, \"tests\": \"passed\"}. Keep a traceable undo in shared history; verify conflict resolution through contents and a test. New condition: No: application history and data state differ; a compatible rollback or data recovery is needed.",
+    "errors": [
+      "“Revert already restored production.” The new commit must still be built or selected and deployed.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Keep a traceable undo in shared history; verify conflict resolution through contents and a test.",
+          "A successful previous stage is enough without a new check.",
+          "Immediately broaden all permissions and retry without investigation."
+        ],
+        "answer": 0,
+        "why": "In a conflict, Git cannot choose the final text automatically; a person must understand both sides’ contracts, remove markers and check behavior. Reset changes a pointer and, in some modes, files; published history needs care. Reverting source code does not undo data already changed in a database."
+      },
+      {
+        "prompt": "Which value of undoMethod meets this scenario’s condition?",
+        "options": [
+          "\"leave unchecked\"",
+          "\"revert_commit\"",
+          "\"reset_hard\""
+        ],
+        "answer": 1,
+        "why": "Keep a traceable undo in shared history; verify conflict resolution through contents and a test."
+      },
+      {
+        "prompt": "The application was reverted, but a migration deleted a column. Has the contract returned?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "You must repeat the previous change without checking the changed conditions.",
+          "No: application history and data state differ; a compatible rollback or data recovery is needed."
+        ],
+        "answer": 2,
+        "why": "No: application history and data state differ; a compatible rollback or data recovery is needed."
+      },
+      {
+        "prompt": "Foundation review. Which object usually stores runtime events?",
+        "options": [
+          "Only the CPU",
+          "Configuration",
+          "A log"
+        ],
+        "answer": 2,
+        "why": "A log contains runtime messages. Configuration sets parameters."
+      },
+      {
+        "prompt": "Foundation review. In an Ubuntu container, uname shows Linux. Must the container have a separate kernel?",
+        "options": [
+          "No: it shares the kernel of its Linux host",
+          "Yes, always",
+          "This is impossible on a Mac"
+        ],
+        "answer": 0,
+        "why": "On a Mac, Docker Desktop uses a Linux VM; containers use its Linux kernel."
+      }
+    ],
+    "english": {
+      "en": "Why is revert often safer than reset on a shared branch?",
+      "ru": "Почему revert часто безопаснее reset в общей ветке?",
+      "answer": "Revert records a new change that reverses an earlier one, so other contributors can follow the shared history. Reset moves a reference and can require rewriting published history. I would normally prefer revert for a shared branch. I would still review and test the result, because reversing code does not automatically reverse data migrations or external effects.",
+      "translation": "Revert записывает новое изменение, обращающее предыдущее, поэтому общая история остаётся прослеживаемой. Reset перемещает указатель и может потребовать переписывания опубликованной истории. Для общей ветки я обычно предпочёл бы revert. Результат всё равно нужно проверить: отмена кода не отменяет автоматически миграции данных и внешние эффекты.",
+      "logic": "The answer identifies both the Git mechanism and recovery limits. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What about a merge commit?",
+          "Что с merge commit?"
+        ],
+        [
+          "Can revert conflict?",
+          "Возможны конфликты при revert?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "source code",
+        "ru": "исходный код",
+        "example": "A commit identifies a source code version."
+      },
+      {
+        "en": "branch",
+        "ru": "ветка",
+        "example": "Create a branch for the change."
+      },
+      {
+        "en": "merge",
+        "ru": "объединить изменения",
+        "example": "Review the change before you merge it."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      }
+    ],
+    "phrase": "I would check whether this commit has been shared before choosing how to undo it. “I would” marks a proposed step, not completed work.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/docs/git-rebase",
+      "https://docs.python.org/3/library/subprocess.html",
+      "https://git-scm.com/docs/git-bisect",
+      "https://git-scm.com/book/en/v2",
+      "https://docs.python.org/3/tutorial/",
+      "https://www.gnu.org/software/bash/manual/bash.html"
+    ]
+  },
+  {
+    "day": 22,
+    "title": "Bash: variables, quotes and arguments",
+    "lead": "Predict how strings and parameters are passed. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Predict how strings and parameters are passed",
+    "prerequisite": "Previous program days, especially day 21. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "quoting",
+        "body": [
+          "Quotes control how a string is passed as a shell argument.",
+          "A path containing a space must remain one argument. \"$1\" preserves the supplied argument; unquoted $1 in Bash allows word splitting and globbing. \"$@\" passes the original argument list one argument at a time. Do not feed user input into eval: data must remain data."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "The shell first parses the command line, then passes an argument array to the program. Quotes control parsing: double quotes preserve spaces within expansion results; single quotes preserve literal text. Check argument count and contents using a path with spaces. Do not turn an input string into shell code through eval.",
+          "An exit code is a process termination code: usually 0 means success under the program’s contract. A successful last command does not prove earlier commands succeeded. Automation must explicitly connect each step’s result with the conditions for starting the next."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "Keep a path containing a space as one argument, then check both a normal path and one with spaces.",
+          "The test receives one unchanged argument with spaces and special characters. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "quoting",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 22 diagram: diagnostic logic, not physical topology. Keep a path containing a space as one argument, then check both a normal path and one with spaces. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"inputPath\": \"my project/app.log\", \"argumentCount\": 2, \"quoted\": false}. Keep a path containing a space as one argument, then check both a normal path and one with spaces. Check in a real system: The test receives one unchanged argument with spaces and special characters.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 22",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 22 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 22 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The test receives one unchanged argument with spaces and special characters. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 22 in the editor below or create the scenario with the CLI command. Goal: Predict how strings and parameters are passed. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "Why do quotes not make rm \"$path\" automatically safe?",
+    "solution": "Required changes in the local model: {\"argumentCount\": 1, \"quoted\": true}. Keep a path containing a space as one argument, then check both a normal path and one with spaces. New condition: They preserve the argument, but the program can still delete a dangerous selected path; validate the destination.",
+    "errors": [
+      "Checking only syntax. This does not confirm the correct effect or failure handling.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately broaden all permissions and retry without investigation.",
+          "Keep a path containing a space as one argument, then check both a normal path and one with spaces.",
+          "A successful previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "A path containing a space must remain one argument. \"$1\" preserves the supplied argument; unquoted $1 in Bash allows word splitting and globbing. \"$@\" passes the original argument list one argument at a time. Do not feed user input into eval: data must remain data."
+      },
+      {
+        "prompt": "Which value of argumentCount meets this scenario’s condition?",
+        "options": [
+          "2",
+          "\"leave unchecked\"",
+          "1"
+        ],
+        "answer": 2,
+        "why": "Keep a path containing a space as one argument, then check both a normal path and one with spaces."
+      },
+      {
+        "prompt": "Why do quotes not make rm \"$path\" automatically safe?",
+        "options": [
+          "They preserve the argument, but the program can still delete a dangerous selected path; validate the destination.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "You must repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "They preserve the argument, but the program can still delete a dangerous selected path; validate the destination."
+      },
+      {
+        "prompt": "Foundation review. A file exists. What is already proven?",
+        "options": [
+          "The application is healthy",
+          "The file was found in this file system",
+          "The application is listening on a port"
+        ],
+        "answer": 1,
+        "why": "File presence does not check a process or network availability."
+      },
+      {
+        "prompt": "Foundation review. On a Mac, uname -s returned Darwin. What does this mean?",
+        "options": [
+          "The command ran in a macOS environment",
+          "Docker is broken",
+          "The wrong Git branch is selected"
+        ],
+        "answer": 0,
+        "why": "uname describes the current environment’s kernel. Installed tools do not change the command’s environment."
+      }
+    ],
+    "english": {
+      "en": "Why should you quote a path variable in Bash?",
+      "ru": "Зачем заключать переменную с путём в кавычки в Bash?",
+      "answer": "Quotes keep the path as one argument, including spaces. Without them, Bash may split the value or expand wildcard characters. I would test a normal path and a path with spaces.",
+      "translation": "Кавычки сохраняют путь одним аргументом, включая пробелы. Без них Bash может разделить значение или раскрыть wildcard. Я проверил бы обычный путь и путь с пробелами.",
+      "logic": "The answer gives a direct definition, an observable action and verification. It does not assign someone else’s experience to the reader. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What does \"$@\" preserve?",
+          "Что сохраняет \"$@\"?"
+        ],
+        [
+          "Do quotes make every file operation safe?",
+          "Делают ли кавычки любую файловую операцию безопасной?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "check",
+        "ru": "проверить",
+        "example": "Check whether the Pod has a node assigned."
+      },
+      {
+        "en": "otherwise",
+        "ru": "иначе, в противном случае",
+        "example": "Check compatibility; otherwise, rollback may fail."
+      },
+      {
+        "en": "unless",
+        "ru": "если не; за исключением случая",
+        "example": "Do not retry unless the operation is safe to repeat."
+      },
+      {
+        "en": "prevent",
+        "ru": "предотвратить",
+        "example": "A check can prevent this specific mistake."
+      },
+      {
+        "en": "consistent",
+        "ru": "согласованный, последовательный",
+        "example": "Keep the configuration consistent across environments."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I would quote this variable so that the path stays one argument. Give a specific path with spaces as an example.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/docs/git-rebase",
+      "https://docs.python.org/3/library/subprocess.html",
+      "https://git-scm.com/docs/git-bisect",
+      "https://git-scm.com/book/en/v2",
+      "https://docs.python.org/3/tutorial/",
+      "https://www.gnu.org/software/bash/manual/bash.html"
+    ]
+  },
+  {
+    "day": 23,
+    "title": "Bash: conditions, loops and errors",
+    "lead": "Connect condition checks with exit codes. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Connect condition checks with exit codes",
+    "prerequisite": "Previous program days, especially day 22. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "exit code",
+        "body": [
+          "An exit code is a command’s termination contract, checked by its caller.",
+          "if checks a command’s status; 0 usually means success, but each utility defines its other codes. A loop needs a clear boundary. In Bash, pipefail helps detect pipeline errors, while set -e has exceptions. Save the status immediately before another command replaces it."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "Bash if conditions use a command’s exit code: zero usually means success. Without pipefail, a pipeline takes the last command’s status, so a read failure can hide behind a successful consumer. Check nonzero status where you can handle the error; send diagnostics to stderr. Bound retries by an attempt count and use them only for temporary errors.",
+          "An idempotent operation repeated with the same target state creates no additional unwanted effects. This differs from “the script did not crash.” Check automation for repeated runs, partial failure, invalid input and concurrent execution."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "Do not report success when input was not read; make the error visible and limit retries.",
+          "Normal input exits 0; an error returns a nonzero code with clear diagnostics. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "exit code",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 23 diagram: diagnostic logic, not physical topology. Do not report success when input was not read; make the error visible and limit retries. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"inputReadable\": false, \"reportedExit\": 0, \"stderr\": \"\", \"loopBound\": null}. Do not report success when input was not read; make the error visible and limit retries. Check in a real system: Normal input exits 0; an error returns a nonzero code with clear diagnostics.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 23",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 23 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 23 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Normal input exits 0; an error returns a nonzero code with clear diagnostics. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 23 in the editor below or create the scenario with the CLI command. Goal: Connect condition checks with exit codes. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "The pipeline’s last command succeeded, but the first could not read the file. What should you check?",
+    "solution": "Required changes in the local model: {\"reportedExit\": 2, \"stderr\": \"input unavailable\", \"loopBound\": 3}. Do not report success when input was not read; make the error visible and limit retries. New condition: Stage statuses and stderr; in Bash, you can use pipefail with explicit result handling.",
+    "errors": [
+      "Printing success after a pipeline without checking the result. Connect the message to the success condition.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful previous stage is enough without a new check.",
+          "Immediately broaden all permissions and retry without investigation.",
+          "Do not report success when input was not read; make the error visible and limit retries."
+        ],
+        "answer": 2,
+        "why": "if checks a command’s status; 0 usually means success, but each utility defines its other codes. A loop needs a clear boundary. In Bash, pipefail helps detect pipeline errors, while set -e has exceptions. Save the status immediately before another command replaces it."
+      },
+      {
+        "prompt": "Which value of reportedExit meets this scenario’s condition?",
+        "options": [
+          "2",
+          "0",
+          "\"leave unchecked\""
+        ],
+        "answer": 0,
+        "why": "Do not report success when input was not read; make the error visible and limit retries."
+      },
+      {
+        "prompt": "The pipeline’s last command succeeded, but the first could not read the file. What should you check?",
+        "options": [
+          "You must repeat the previous change without checking the changed conditions.",
+          "Stage statuses and stderr; in Bash, you can use pipefail with explicit result handling.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "Stage statuses and stderr; in Bash, you can use pipefail with explicit result handling."
+      },
+      {
+        "prompt": "Foundation review. In an Ubuntu container, uname shows Linux. Must the container have a separate kernel?",
+        "options": [
+          "No: it shares the kernel of its Linux host",
+          "Yes, always",
+          "This is impossible on a Mac"
+        ],
+        "answer": 0,
+        "why": "On a Mac, Docker Desktop uses a Linux VM; containers use its Linux kernel."
+      },
+      {
+        "prompt": "Foundation review. The same executable file was run twice. What is possible?",
+        "options": [
+          "Always one shared PID",
+          "Two processes with different PIDs",
+          "The file must split into two"
+        ],
+        "answer": 1,
+        "why": "A process is a running instance. The source file can be shared."
+      }
+    ],
+    "english": {
+      "en": "Why can a shell pipeline succeed when its first command fails?",
+      "ru": "Почему shell pipeline успешен, хотя первая команда завершилась с ошибкой?",
+      "answer": "By default, Bash uses the last command’s exit status for a pipeline. An earlier failure can be hidden if the final command succeeds. I would enable pipefail when that matches the script’s intent and handle expected non-zero results explicitly. I would test failure paths instead of assuming that set -e makes the whole script safe.",
+      "translation": "По умолчанию Bash использует код последней команды pipeline. Более ранняя ошибка может скрыться, если последняя команда успешна. Я включил бы pipefail, если это соответствует логике скрипта, и явно обработал ожидаемые ненулевые статусы. Проверял бы сценарии отказа, не считая set -e гарантией безопасности.",
+      "logic": "The answer gives a precise rule and the limits of a popular strict-mode approach. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Is grep returning 1 always a failure?",
+          "Всегда ли grep со статусом 1 означает аварию?"
+        ],
+        [
+          "What does pipefail return?",
+          "Что возвращает pipefail?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "check",
+        "ru": "проверить",
+        "example": "Check whether the Pod has a node assigned."
+      },
+      {
+        "en": "otherwise",
+        "ru": "иначе, в противном случае",
+        "example": "Check compatibility; otherwise, rollback may fail."
+      },
+      {
+        "en": "unless",
+        "ru": "если не; за исключением случая",
+        "example": "Do not retry unless the operation is safe to repeat."
+      },
+      {
+        "en": "prevent",
+        "ru": "предотвратить",
+        "example": "A check can prevent this specific mistake."
+      },
+      {
+        "en": "consistent",
+        "ru": "согласованный, последовательный",
+        "example": "Keep the configuration consistent across environments."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "What should the script do if this command fails? Clarify expected behavior before writing error handling.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/docs/git-rebase",
+      "https://docs.python.org/3/library/subprocess.html",
+      "https://git-scm.com/docs/git-bisect",
+      "https://git-scm.com/book/en/v2",
+      "https://docs.python.org/3/tutorial/",
+      "https://www.gnu.org/software/bash/manual/bash.html"
+    ]
+  },
+  {
+    "day": 24,
+    "title": "Bash: useful automation",
+    "lead": "Automate one repeatable check. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Automate one repeatable check",
+    "prerequisite": "Previous program days, especially day 23. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "idempotency",
+        "body": [
+          "An idempotent action reaches the same target state when repeated.",
+          "Automation starts with a contract: accepted inputs and the report produced. A log report must not change its source or duplicate content on reruns. Write a temporary result separately and replace the target file after success. This does not guarantee distributed-operation atomicity."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "An idempotent operation keeps the required result on reruns without new side effects. For a report, this means not appending duplicate lines to the completed file. First produce the result separately, check successful completion, then replace the final file. Clarify behavior for two simultaneous runs: one successful repeat does not test concurrency.",
+          "Git stores source-change history. The running version depends not only on the current branch but on which commit built the artifact and which artifact the environment configuration selects. A commit hash, image digest and deployment identifier answer different questions."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "Rerunning the report should produce the same lines without changing the input.",
+          "Two runs produce identical reports, and the source log is unchanged. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "idempotency",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 24 diagram: diagnostic logic, not physical topology. Rerunning the report should produce the same lines without changing the input. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"sourceChanged\": true, \"reportMode\": \"append\", \"repeatedRows\": 4}. Rerunning the report should produce the same lines without changing the input. Check in a real system: Two runs produce identical reports, and the source log is unchanged.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 24",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 24 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 24 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Two runs produce identical reports, and the source log is unchanged. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 24 in the editor below or create the scenario with the CLI command. Goal: Automate one repeatable check. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "Two processes update one report simultaneously. Is read-before-write enough?",
+    "solution": "Required changes in the local model: {\"sourceChanged\": false, \"reportMode\": \"replace_after_success\", \"repeatedRows\": 0}. Rerunning the report should produce the same lines without changing the input. New condition: No: the selected contract needs coordination or an atomic operation; a simple pre-write check allows a race.",
+    "errors": [
+      "“I will check whether it exists, then create it.” Another actor can do the same between the check and creation.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Rerunning the report should produce the same lines without changing the input.",
+          "A successful previous stage is enough without a new check.",
+          "Immediately broaden all permissions and retry without investigation."
+        ],
+        "answer": 0,
+        "why": "Automation starts with a contract: accepted inputs and the report produced. A log report must not change its source or duplicate content on reruns. Write a temporary result separately and replace the target file after success. This does not guarantee distributed-operation atomicity."
+      },
+      {
+        "prompt": "Which value of sourceChanged meets this scenario’s condition?",
+        "options": [
+          "\"leave unchecked\"",
+          "false",
+          "true"
+        ],
+        "answer": 1,
+        "why": "Rerunning the report should produce the same lines without changing the input."
+      },
+      {
+        "prompt": "Two processes update one report simultaneously. Is read-before-write enough?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "You must repeat the previous change without checking the changed conditions.",
+          "No: the selected contract needs coordination or an atomic operation; a simple pre-write check allows a race."
+        ],
+        "answer": 2,
+        "why": "No: the selected contract needs coordination or an atomic operation; a simple pre-write check allows a race."
+      },
+      {
+        "prompt": "Foundation review. On a Mac, uname -s returned Darwin. What does this mean?",
+        "options": [
+          "The command ran in a macOS environment",
+          "Docker is broken",
+          "The wrong Git branch is selected"
+        ],
+        "answer": 0,
+        "why": "uname describes the current environment’s kernel. Installed tools do not change the command’s environment."
+      },
+      {
+        "prompt": "Foundation review. Which object usually stores runtime events?",
+        "options": [
+          "Only the CPU",
+          "Configuration",
+          "A log"
+        ],
+        "answer": 2,
+        "why": "A log contains runtime messages. Configuration sets parameters."
+      }
+    ],
+    "english": {
+      "en": "How would you make an automation task idempotent?",
+      "ru": "Как сделать автоматизированную задачу идемпотентной?",
+      "answer": "I would define the desired state and use a stable identity for the object. Repeating the task should converge to that state rather than create duplicates. I would handle partial success and concurrent runs, using an atomic operation or a lock where needed. I would test the second run and a retry after a failure, not just the first successful run.",
+      "translation": "Я определил бы желаемое состояние и стабильную идентичность объекта. Повтор должен приводить к этому состоянию, а не создавать дубликаты. Обработал бы частичный успех и конкурентные запуски, используя атомарную операцию или lock при необходимости. Проверил бы второй запуск и повтор после отказа, а не только первый успех.",
+      "logic": "Repeatability is considered together with concurrency. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What if two workers run together?",
+          "Что при двух одновременных исполнителях?"
+        ],
+        [
+          "What survives a crash?",
+          "Что переживёт аварийное завершение?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "check",
+        "ru": "проверить",
+        "example": "Check whether the Pod has a node assigned."
+      },
+      {
+        "en": "otherwise",
+        "ru": "иначе, в противном случае",
+        "example": "Check compatibility; otherwise, rollback may fail."
+      },
+      {
+        "en": "unless",
+        "ru": "если не; за исключением случая",
+        "example": "Do not retry unless the operation is safe to repeat."
+      },
+      {
+        "en": "prevent",
+        "ru": "предотвратить",
+        "example": "A check can prevent this specific mistake."
+      },
+      {
+        "en": "consistent",
+        "ru": "согласованный, последовательный",
+        "example": "Keep the configuration consistent across environments."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I would make the script safe to run again before scheduling it. Explain which unwanted repeated action must be prevented.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/docs/git-rebase",
+      "https://docs.python.org/3/library/subprocess.html",
+      "https://git-scm.com/docs/git-bisect",
+      "https://git-scm.com/book/en/v2",
+      "https://docs.python.org/3/tutorial/",
+      "https://www.gnu.org/software/bash/manual/bash.html"
+    ]
+  },
+  {
+    "day": 25,
+    "title": "Python: values and data structures",
+    "lead": "Read variables, lists, dictionaries and branches. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Read variables, lists, dictionaries and branches",
+    "prerequisite": "Previous program days, especially day 24. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "dictionary",
+        "body": [
+          "A Python dictionary maps keys to values.",
+          "A list stores an element sequence; a dictionary stores an object’s fields. The string \"3\" differs from the number 3. When processing a list of services, check required fields and types before calculation. Do not catch every error in a way that turns invalid input into an apparently successful empty list."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "Python distinguishes the string \"3\", the number 3 and the boolean True. A list stores a sequence; a dictionary maps a key to a particular value. For a service list, len counts entries, not ready services. First check each element’s structure and ready type, then count actual True values. Converting input text to a number needs an explicit contract and error handling.",
+          "An exit code is a process termination code: usually 0 means success under the program’s contract. A successful last command does not prove earlier commands succeeded. Automation must explicitly connect each step’s result with the conditions for starting the next."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "Normalize the expected numeric type and count actual ready values, not the list’s length.",
+          "Normal data and invalid types have different verifiable results. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "dictionary",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 25 diagram: diagnostic logic, not physical topology. Normalize the expected numeric type and count actual ready values, not the list’s length. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"replicas\": \"3\", \"ready\": [true, false, true], \"readyCount\": 3}. Normalize the expected numeric type and count actual ready values, not the list’s length. Check in a real system: Normal data and invalid types have different verifiable results.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 25",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 25 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 25 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Normal data and invalid types have different verifiable results. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 25 in the editor below or create the scenario with the CLI command. Goal: Read variables, lists, dictionaries and branches. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "The replicas key is absent. Should you silently use 0?",
+    "solution": "Required changes in the local model: {\"replicas\": 3, \"readyCount\": 2}. Normalize the expected numeric type and count actual ready values, not the list’s length. New condition: Only if the contract explicitly allows that default; otherwise a clear validation error is better than a hidden change of meaning.",
+    "errors": [
+      "Treating an argument list as full protection against every dangerous action. The program itself has state-changing parameters.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately broaden all permissions and retry without investigation.",
+          "Normalize the expected numeric type and count actual ready values, not the list’s length.",
+          "A successful previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "A list stores an element sequence; a dictionary stores an object’s fields. The string \"3\" differs from the number 3. When processing a list of services, check required fields and types before calculation. Do not catch every error in a way that turns invalid input into an apparently successful empty list."
+      },
+      {
+        "prompt": "Which value of replicas meets this scenario’s condition?",
+        "options": [
+          "\"3\"",
+          "\"leave unchecked\"",
+          "3"
+        ],
+        "answer": 2,
+        "why": "Normalize the expected numeric type and count actual ready values, not the list’s length."
+      },
+      {
+        "prompt": "The replicas key is absent. Should you silently use 0?",
+        "options": [
+          "Only if the contract explicitly allows that default; otherwise a clear validation error is better than a hidden change of meaning.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "You must repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "Only if the contract explicitly allows that default; otherwise a clear validation error is better than a hidden change of meaning."
+      },
+      {
+        "prompt": "Foundation review. The same executable file was run twice. What is possible?",
+        "options": [
+          "Always one shared PID",
+          "Two processes with different PIDs",
+          "The file must split into two"
+        ],
+        "answer": 1,
+        "why": "A process is a running instance. The source file can be shared."
+      },
+      {
+        "prompt": "Foundation review. A file exists. What is already proven?",
+        "options": [
+          "The application is healthy",
+          "The file was found in this file system",
+          "The application is listening on a port"
+        ],
+        "answer": 1,
+        "why": "File presence does not check a process or network availability."
+      }
+    ],
+    "english": {
+      "en": "How would you process a list of service records in Python?",
+      "ru": "Как обработать список записей сервисов в Python?",
+      "answer": "I would validate that the input is a list and each item has the required fields. Then I would check the types and count the ready services. I would not silently turn invalid input into a successful result.",
+      "translation": "Я проверил бы, что вход — список, а каждый элемент содержит нужные поля. Затем проверил бы типы и посчитал готовые сервисы. Неверный вход не должен тихо превращаться в успешный результат.",
+      "logic": "The answer gives a direct definition, an observable action and verification. It does not assign someone else’s experience to the reader. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "How is a dictionary different from a list?",
+          "Чем словарь отличается от списка?"
+        ],
+        [
+          "What would you do with a missing field?",
+          "Что делать с отсутствующим полем?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "handle",
+        "ru": "обрабатывать; справляться",
+        "example": "The service must handle duplicate messages."
+      },
+      {
+        "en": "failure",
+        "ru": "сбой, отказ",
+        "example": "A dependency failure can affect several services."
+      },
+      {
+        "en": "available",
+        "ru": "доступный",
+        "example": "The backup is available in another account."
+      },
+      {
+        "en": "support",
+        "ru": "поддерживать",
+        "example": "This controller must support the selected API."
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "This value is a string; I would validate it before treating it as a number. Connect the input type to the next action.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/docs/git-rebase",
+      "https://docs.python.org/3/library/subprocess.html",
+      "https://git-scm.com/docs/git-bisect",
+      "https://git-scm.com/book/en/v2",
+      "https://docs.python.org/3/tutorial/",
+      "https://www.gnu.org/software/bash/manual/bash.html"
+    ]
+  },
+  {
+    "day": 26,
+    "title": "Python: functions, files and exceptions",
+    "lead": "Separate successful results from read errors. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Separate successful results from read errors",
+    "prerequisite": "Previous program days, especially day 25. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "exception",
+        "body": [
+          "An exception is a runtime error that can be handled at an appropriate level.",
+          "A function needs clear input and a return value. with open closes a file when leaving the block. Catch expected FileNotFoundError and format errors where you can explain them to calling code. A bare except with successful exit hides the cause. Set UTF-8 explicitly for training text."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "A function receives arguments and returns a value; an exception reports that no normal result was obtained. File reading can fail because of access, a missing file or an invalid format. Distinguish these cases from a valid empty result. Open text with a specified encoding and a context manager that closes the file. At the CLI boundary, turn expected input errors into diagnostic messages and nonzero exit codes.",
+          "An idempotent operation repeated with the same target state creates no additional unwanted effects. This differs from “the script did not crash.” Check automation for repeated runs, partial failure, invalid input and concurrent execution."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "A read error is a separate result, not a successful report with lost data.",
+          "Checks for missing, corrupt and valid files pass separately. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "exception",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 26 diagram: diagnostic logic, not physical topology. A read error is a separate result, not a successful report with lost data. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"fileExists\": false, \"exit\": 0, \"errorMessage\": \"\", \"encoding\": \"platform-default\"}. A read error is a separate result, not a successful report with lost data. Check in a real system: Checks for missing, corrupt and valid files pass separately.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 26",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 26 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 26 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Checks for missing, corrupt and valid files pass separately. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 26 in the editor below or create the scenario with the CLI command. Goal: Separate successful results from read errors. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "The file exists, but its JSON is corrupt. Is this FileNotFoundError?",
+    "solution": "Required changes in the local model: {\"exit\": 2, \"errorMessage\": \"input file not found\", \"encoding\": \"utf-8\"}. A read error is a separate result, not a successful report with lost data. New condition: No: distinguish reading the file from parsing its format; report useful context, not secret contents.",
+    "errors": [
+      "Checking only syntax. This does not confirm the correct effect or failure handling.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful previous stage is enough without a new check.",
+          "Immediately broaden all permissions and retry without investigation.",
+          "A read error is a separate result, not a successful report with lost data."
+        ],
+        "answer": 2,
+        "why": "A function needs clear input and a return value. with open closes a file when leaving the block. Catch expected FileNotFoundError and format errors where you can explain them to calling code. A bare except with successful exit hides the cause. Set UTF-8 explicitly for training text."
+      },
+      {
+        "prompt": "Which value of exit meets this scenario’s condition?",
+        "options": [
+          "2",
+          "0",
+          "\"leave unchecked\""
+        ],
+        "answer": 0,
+        "why": "A read error is a separate result, not a successful report with lost data."
+      },
+      {
+        "prompt": "The file exists, but its JSON is corrupt. Is this FileNotFoundError?",
+        "options": [
+          "You must repeat the previous change without checking the changed conditions.",
+          "No: distinguish reading the file from parsing its format; report useful context, not secret contents.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "No: distinguish reading the file from parsing its format; report useful context, not secret contents."
+      },
+      {
+        "prompt": "Foundation review. Which object usually stores runtime events?",
+        "options": [
+          "Only the CPU",
+          "Configuration",
+          "A log"
+        ],
+        "answer": 2,
+        "why": "A log contains runtime messages. Configuration sets parameters."
+      },
+      {
+        "prompt": "Foundation review. In an Ubuntu container, uname shows Linux. Must the container have a separate kernel?",
+        "options": [
+          "No: it shares the kernel of its Linux host",
+          "Yes, always",
+          "This is impossible on a Mac"
+        ],
+        "answer": 0,
+        "why": "On a Mac, Docker Desktop uses a Linux VM; containers use its Linux kernel."
+      }
+    ],
+    "english": {
+      "en": "How would you handle a missing input file in a Python script?",
+      "ru": "Как обработать отсутствие входного файла в Python-скрипте?",
+      "answer": "I would catch the expected file error, print a clear message to stderr, and return a non-zero exit code. I would handle a format error separately. The script should not report success when it could not read the input.",
+      "translation": "Я обработал бы ожидаемую файловую ошибку, вывел понятное сообщение в stderr и вернул ненулевой статус. Ошибку формата обработал бы отдельно. Скрипт не должен сообщать успех, если не прочитал вход.",
+      "logic": "The answer gives a direct definition, an observable action and verification. It does not assign someone else’s experience to the reader. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Why use with when opening a file?",
+          "Зачем использовать with при открытии файла?"
+        ],
+        [
+          "Is invalid JSON the same as a missing file?",
+          "Повреждённый JSON и отсутствие файла — одно и то же?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "handle",
+        "ru": "обрабатывать; справляться",
+        "example": "The service must handle duplicate messages."
+      },
+      {
+        "en": "failure",
+        "ru": "сбой, отказ",
+        "example": "A dependency failure can affect several services."
+      },
+      {
+        "en": "available",
+        "ru": "доступный",
+        "example": "The backup is available in another account."
+      },
+      {
+        "en": "support",
+        "ru": "поддерживать",
+        "example": "This controller must support the selected API."
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I would catch the specific error and keep enough context to investigate it. Name useful context without secret data.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/docs/git-rebase",
+      "https://docs.python.org/3/library/subprocess.html",
+      "https://git-scm.com/docs/git-bisect",
+      "https://git-scm.com/book/en/v2",
+      "https://docs.python.org/3/tutorial/",
+      "https://www.gnu.org/software/bash/manual/bash.html"
+    ]
+  },
+  {
+    "day": 27,
+    "title": "APIs and JSON in Python",
+    "lead": "Explain an HTTP request and parsing a structured response. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Explain an HTTP request and parsing a structured response",
+    "prerequisite": "Previous program days, especially day 26. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "JSON",
+        "body": [
+          "JSON is a text format for exchanging objects, arrays and simple values.",
+          "An HTTP request has a timeout, status and body. A successful connection does not guarantee valid JSON or the required fields. Python’s standard-library urllib.request suits a small example; after parsing, check schema and types. When launching subprocess, pass an argument list without a shell if no shell is needed."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "HTTP status and body format need separate checks. Even a 200 response can contain HTML, an empty string or JSON with the wrong structure. After JSON parsing, validate required keys and types. Limit request duration; do not automatically retry a non-idempotent write if the server may already have performed it. The training exercise first checks response structure; a real API call requires a separately observed HTTP request.",
+          "Git stores source-change history. The running version depends not only on the current branch but on which commit built the artifact and which artifact the environment configuration selects. A commit hash, image digest and deployment identifier answer different questions."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "Validate types after JSON parsing: a syntactically valid document can violate the contract.",
+          "Check status, parsing and required fields with a time limit. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "JSON",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 27 diagram: diagnostic logic, not physical topology. Validate types after JSON parsing: a syntactically valid document can violate the contract. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"httpStatus\": 200, \"body\": {\"status\": \"ok\", \"count\": \"two\"}, \"validated\": false}. Validate types after JSON parsing: a syntactically valid document can violate the contract. Check in a real system: Check status, parsing and required fields with a time limit.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 27",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 27 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 27 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Check status, parsing and required fields with a time limit. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 27 in the editor below or create the scenario with the CLI command. Goal: Explain an HTTP request and parsing a structured response. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "The server returned 200 with HTML instead of JSON. How should you classify the result?",
+    "solution": "Required changes in the local model: {\"body.count\": 2, \"validated\": true}. Validate types after JSON parsing: a syntactically valid document can violate the contract. New condition: A representation-contract error; do not report it as a successful JSON response or blindly retry a write.",
+    "errors": [
+      "Treating an argument list as full protection against every dangerous action. The program itself has state-changing parameters.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Validate types after JSON parsing: a syntactically valid document can violate the contract.",
+          "A successful previous stage is enough without a new check.",
+          "Immediately broaden all permissions and retry without investigation."
+        ],
+        "answer": 0,
+        "why": "An HTTP request has a timeout, status and body. A successful connection does not guarantee valid JSON or the required fields. Python’s standard-library urllib.request suits a small example; after parsing, check schema and types. When launching subprocess, pass an argument list without a shell if no shell is needed."
+      },
+      {
+        "prompt": "Which value of body.count meets this scenario’s condition?",
+        "options": [
+          "\"leave unchecked\"",
+          "2",
+          "\"two\""
+        ],
+        "answer": 1,
+        "why": "Validate types after JSON parsing: a syntactically valid document can violate the contract."
+      },
+      {
+        "prompt": "The server returned 200 with HTML instead of JSON. How should you classify the result?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "You must repeat the previous change without checking the changed conditions.",
+          "A representation-contract error; do not report it as a successful JSON response or blindly retry a write."
+        ],
+        "answer": 2,
+        "why": "A representation-contract error; do not report it as a successful JSON response or blindly retry a write."
+      },
+      {
+        "prompt": "Foundation review. A file exists. What is already proven?",
+        "options": [
+          "The application is healthy",
+          "The file was found in this file system",
+          "The application is listening on a port"
+        ],
+        "answer": 1,
+        "why": "File presence does not check a process or network availability."
+      },
+      {
+        "prompt": "Foundation review. On a Mac, uname -s returned Darwin. What does this mean?",
+        "options": [
+          "The command ran in a macOS environment",
+          "Docker is broken",
+          "The wrong Git branch is selected"
+        ],
+        "answer": 0,
+        "why": "uname describes the current environment’s kernel. Installed tools do not change the command’s environment."
+      }
+    ],
+    "english": {
+      "en": "Does valid JSON mean the API response is correct?",
+      "ru": "Означает ли корректный JSON правильный ответ API?",
+      "answer": "No. I would check the HTTP status, parse the JSON, and validate the fields and types. A valid JSON document can still have the wrong structure. I would also set a request timeout.",
+      "translation": "Нет. Я проверил бы HTTP-статус, разобрал JSON и проверил поля и типы. Правильный по синтаксису JSON всё равно может иметь неверную структуру. Также задал бы timeout запроса.",
+      "logic": "The answer gives a direct definition, an observable action and verification. It does not assign someone else’s experience to the reader. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What if the server returns HTML with status 200?",
+          "Что если сервер вернул HTML со статусом 200?"
+        ],
+        [
+          "Why is a timeout part of the contract?",
+          "Почему timeout — часть контракта?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "handle",
+        "ru": "обрабатывать; справляться",
+        "example": "The service must handle duplicate messages."
+      },
+      {
+        "en": "failure",
+        "ru": "сбой, отказ",
+        "example": "A dependency failure can affect several services."
+      },
+      {
+        "en": "available",
+        "ru": "доступный",
+        "example": "The backup is available in another account."
+      },
+      {
+        "en": "support",
+        "ru": "поддерживать",
+        "example": "This controller must support the selected API."
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Before parsing the response, I would check the status and the expected format. Successfully reading JSON does not replace checking the operation’s result.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/docs/git-rebase",
+      "https://docs.python.org/3/library/subprocess.html",
+      "https://git-scm.com/docs/git-bisect",
+      "https://git-scm.com/book/en/v2",
+      "https://docs.python.org/3/tutorial/",
+      "https://www.gnu.org/software/bash/manual/bash.html"
+    ]
+  },
+  {
+    "day": 28,
+    "title": "Automation and testing practicum",
+    "lead": "Check a script with normal and invalid input. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Check a script with normal and invalid input",
+    "prerequisite": "Previous program days, especially day 27. The model only needs Node.js or a browser.",
+    "minutes": "60–90 minutes with practice and English",
+    "sections": [
+      {
+        "title": "CLI contract",
+        "body": [
+          "A CLI contract describes a tool’s arguments, stdout, stderr and exit status.",
+          "The final tool should behave consistently in Terminal and CI. Pass paths and the required endpoint explicitly; do not depend on cwd or hidden credentials. Test normal input, a missing file, an invalid schema and a rerun. A function’s unit test does not replace running the CLI with real arguments."
+        ]
+      },
+      {
+        "title": "Mechanism and role in the system",
+        "body": [
+          "A CLI contract defines arguments, useful stdout, diagnostic stderr and exit codes. Tests should check valid input, a missing file, invalid format and repeated runs. A negative test must actually detect the starter code’s error. A function unit test and running the full CLI check different boundaries. Automatically running a reference solution does not prove independent programming.",
+          "An exit code is a process termination code: usually 0 means success under the program’s contract. A successful last command does not prove earlier commands succeeded. Automation must explicitly connect each step’s result with the conditions for starting the next."
+        ]
+      },
+      {
+        "title": "Examining observations and evidence",
+        "body": [
+          "An automated call needs predictable termination and negative tests, not only the happy path.",
+          "An isolated CLI smoke check confirms stdout, stderr and codes for several inputs. This is the target external evidence for a real system. The local scenario checks only the consistency of the specified model. If the required runtime is unavailable, the status remains “not performed,” not PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "CLI contract",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 28 diagram: diagnostic logic, not physical topology. An automated call needs predictable termination and negative tests, not only the happy path. The local model and real runtime have different verification boundaries."
+    },
+    "example": "Training scenario: {\"tests\": [\"happy_path\"], \"requiresPrompt\": true, \"exitOnInvalid\": 0}. An automated call needs predictable termination and negative tests, not only the happy path. Check in a real system: An isolated CLI smoke check confirms stdout, stderr and codes for several inputs.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 28",
+        "purpose": "Create a separate training JSON file. Mac Terminal, project root; Node.js 24–26.",
+        "flags": "create 28 selects the scenario; the file is created in a new temporary directory, without overwriting existing projects.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open that file in an editor, compare the fields with the task and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 28 INPUT_FILE",
+        "purpose": "Check the edited configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check validates the specified fields and that other observations are unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "An isolated CLI smoke check confirms stdout, stderr and codes for several inputs. This checker does not confirm the external environment."
+      }
+    ],
+    "task": "Explore day 28 in the editor below or create the scenario with the CLI command. Goal: Check a script with normal and invalid input. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Keep: hypothesis → change → confirmation → verification limits. Do not present model success as actions performed in AWS/a cluster.",
+    "variant": "All unit tests are green, but running from another directory fails. How should you fix the contract?",
+    "solution": "Required changes in the local model: {\"tests\": [\"happy_path\", \"missing\", \"invalid\", \"repeat\"], \"requiresPrompt\": false, \"exitOnInvalid\": 2}. An automated call needs predictable termination and negative tests, not only the happy path. New condition: Check path passing and cwd dependencies; add a CLI integration test from a temporary directory.",
+    "errors": [
+      "Checking only syntax. This does not confirm the correct effect or failure handling.",
+      "Confusing the configuration trainer result with a real runtime: name the observation source and remaining checks."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately broaden all permissions and retry without investigation.",
+          "An automated call needs predictable termination and negative tests, not only the happy path.",
+          "A successful previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "The final tool should behave consistently in Terminal and CI. Pass paths and the required endpoint explicitly; do not depend on cwd or hidden credentials. Test normal input, a missing file, an invalid schema and a rerun. A function’s unit test does not replace running the CLI with real arguments."
+      },
+      {
+        "prompt": "Which value of tests meets this scenario’s condition?",
+        "options": [
+          "[\"happy_path\"]",
+          "\"leave unchecked\"",
+          "[\"happy_path\", \"missing\", \"invalid\", \"repeat\"]"
+        ],
+        "answer": 2,
+        "why": "An automated call needs predictable termination and negative tests, not only the happy path."
+      },
+      {
+        "prompt": "All unit tests are green, but running from another directory fails. How should you fix the contract?",
+        "options": [
+          "Check path passing and cwd dependencies; add a CLI integration test from a temporary directory.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "You must repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "Check path passing and cwd dependencies; add a CLI integration test from a temporary directory."
+      },
+      {
+        "prompt": "Foundation review. In an Ubuntu container, uname shows Linux. Must the container have a separate kernel?",
+        "options": [
+          "No: it shares the kernel of its Linux host",
+          "Yes, always",
+          "This is impossible on a Mac"
+        ],
+        "answer": 0,
+        "why": "On a Mac, Docker Desktop uses a Linux VM; containers use its Linux kernel."
+      },
+      {
+        "prompt": "Foundation review. The same executable file was run twice. What is possible?",
+        "options": [
+          "Always one shared PID",
+          "Two processes with different PIDs",
+          "The file must split into two"
+        ],
+        "answer": 1,
+        "why": "A process is a running instance. The source file can be shared."
+      }
+    ],
+    "english": {
+      "en": "What would you test before using a script in an automated workflow?",
+      "ru": "Что проверить до включения скрипта в автоматизированный workflow?",
+      "answer": "I would test valid and invalid input, missing dependencies, permission errors, timeouts, and partial success. I would run it without interactive prompts and with the same environment as the workflow. I would check exit codes, logs, and repeat execution. For changes, I would also test how to verify the result and recover from an interrupted run.",
+      "translation": "Я проверил бы корректный и ошибочный ввод, отсутствие зависимостей, ошибки доступа, timeout и частичный успех. Запустил бы без интерактивных вопросов и в окружении workflow. Проверил бы exit codes, логи и повтор. Для изменяющих операций — также подтверждение результата и восстановление после прерванного запуска.",
+      "logic": "The check reflects how the script is used. A speech sample is not the reader’s biography. Use past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What would you log?",
+          "Что записывать в лог?"
+        ],
+        [
+          "Can two runs interfere?",
+          "Могут ли запуски мешать друг другу?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "handle",
+        "ru": "обрабатывать; справляться",
+        "example": "The service must handle duplicate messages."
+      },
+      {
+        "en": "failure",
+        "ru": "сбой, отказ",
+        "example": "A dependency failure can affect several services."
+      },
+      {
+        "en": "available",
+        "ru": "доступный",
+        "example": "The backup is available in another account."
+      },
+      {
+        "en": "support",
+        "ru": "поддерживать",
+        "example": "This controller must support the selected API."
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "The test covers this input; we still need to check a failure case. Specify exactly what has and has not been checked.",
+    "sources": [
+      "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+      "https://git-scm.com/docs/git-revert",
+      "https://git-scm.com/docs/git-rebase",
+      "https://docs.python.org/3/library/subprocess.html",
+      "https://git-scm.com/docs/git-bisect",
+      "https://git-scm.com/book/en/v2",
+      "https://docs.python.org/3/tutorial/",
+      "https://www.gnu.org/software/bash/manual/bash.html"
+    ]
+  }
+]

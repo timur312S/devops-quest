@@ -1,3 +1,5 @@
+import { libraryFor } from './locales/library-data';
+import { useLibraryCopy } from './locales/library-copy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   allIds,
@@ -56,10 +58,28 @@ function readInitial() {
     return blankProgress();
   }
 }
-function countWord(n: number, forms: string[]) {
+function countWord(n: number, forms: string[], locale: 'ru' | 'en') {
+  if (locale === 'en') return `${n} ${n === 1 ? forms[0] : forms[2]}`;
   return `${n} ${forms[n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2]}`;
 }
 export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) {
+  const { tr, locale } = useLibraryCopy();
+  const {
+    questions,
+    chapters,
+    byId,
+    vocabulary,
+    phrases,
+    cases,
+    mocks,
+    practices,
+    sources,
+    lessons,
+    chapterFor,
+    itemTitle,
+    itemType,
+  } = libraryFor(locale);
+
   const [progress, setProgress] = useState<Progress>(readInitial),
     [view, setView] = useState<View>(initialQuestionId ? 'practice' : 'today'),
     [session, setSession] = useState<string[] | null>(
@@ -92,7 +112,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
     } catch {
-      setNotice('Браузер не смог сохранить прогресс. Сделай экспорт в разделе «Прогресс».');
+      setNotice(tr('Браузер не смог сохранить прогресс. Сделай экспорт в разделе «Прогресс».'));
     }
   }, [progress]);
   useEffect(() => {
@@ -107,6 +127,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
     window.scrollTo({ top: 0, behavior: 'instant' });
     headingRef.current?.focus();
   }, [view]);
+  useEffect(() => setFilter('all'), [locale]);
   function draft(id: string, text: string) {
     setProgress((p) => ({ ...p, drafts: { ...p.drafts, [id]: text.slice(-12000) } }));
   }
@@ -115,7 +136,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
   }
   function start(ids: string[]) {
     if (ids.length) setSession(ids);
-    else setNotice('На сегодня повторений нет. Выбери новую тему в маршруте.');
+    else setNotice(tr('На сегодня повторений нет. Выбери новую тему в маршруте.'));
   }
   function open(id: string) {
     if (id.startsWith('L')) {
@@ -145,7 +166,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
-      setNotice('Не удалось прочитать резервную запись.');
+      setNotice(tr('Не удалось прочитать резервную запись.'));
     }
   }
   function exportProgress() {
@@ -157,21 +178,21 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
     a.download = `devops-quest-progress-${today}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setNotice('Экспорт содержит прогресс и текстовые заметки. Аудиозаписей в нём нет.');
+    setNotice(tr('Экспорт содержит прогресс и текстовые заметки. Аудиозаписей в нём нет.'));
   }
   async function importProgress(file?: File) {
     if (!file) return;
     try {
-      if (file.size > 2_000_000) throw new Error('Максимальный размер файла — 2 МБ.');
+      if (file.size > 2_000_000) throw new Error(tr('Максимальный размер файла — 2 МБ.'));
       const next = parseProgress(await file.text());
-      if (!window.confirm('Импорт заменит текущий прогресс на этом устройстве. Продолжить?'))
+      if (!window.confirm(tr('Импорт заменит текущий прогресс на этом устройстве. Продолжить?')))
         return;
       setProgress(replaceProgress(localStorage, progress, next));
       setCanUndoImport(true);
-      setNotice('Прогресс восстановлен. Предыдущую запись можно вернуть в разделе «Прогресс».');
+      setNotice(tr('Прогресс восстановлен. Предыдущую запись можно вернуть в разделе «Прогресс».'));
     } catch (e) {
       if (e instanceof ProgressImportError) setImportBlocked(e.message);
-      setNotice(e instanceof Error ? e.message : 'Не удалось прочитать файл.');
+      setNotice(e instanceof Error ? tr(e.message) : tr('Не удалось прочитать файл.'));
     } finally {
       if (importRef.current) importRef.current.value = '';
     }
@@ -180,11 +201,13 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
     try {
       setProgress(undoProgressImport(localStorage));
       setCanUndoImport(false);
-      setNotice('Запись до импорта восстановлена.');
+      setNotice(tr('Запись до импорта восстановлена.'));
     } catch (error) {
       if (error instanceof ProgressImportError) setImportBlocked(error.message);
       setNotice(
-        error instanceof Error ? error.message : 'Не удалось восстановить резервную запись.',
+        error instanceof Error
+          ? tr(error.message)
+          : tr('Не удалось восстановить резервную запись.'),
       );
     }
   }
@@ -203,12 +226,12 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
     hasRecovery = !!localStorage.getItem(RECOVERY_KEY);
   } catch {}
   const saved = progress.bookmarks.length;
-  const dateLabel = new Date().toLocaleDateString('ru-RU', {
+  const dateLabel = new Date().toLocaleDateString(locale === 'en' ? 'en-US' : 'ru-RU', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   });
-  const viewLabel = nav.find((x) => x.id === view)!.label;
+  const viewLabel = tr(nav.find((x) => x.id === view)!.label);
   const filteredQuestions = useMemo(
     () =>
       questions.filter(
@@ -220,36 +243,38 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
             String(q.chapter) === filter) &&
           `${q.title} ${q.en} ${q.ru} ${q.mechanism}`.toLowerCase().includes(query.toLowerCase()),
       ),
-    [filter, query, progress.bookmarks],
+    [filter, query, progress.bookmarks, questions],
   );
   const filteredWords = vocabulary.filter(
     (w) =>
       (filter === 'all' || filter === w.category) &&
-      `${w.term} ${w.ru}`.toLowerCase().includes(query.toLowerCase()),
+      `${w.term} ${locale === 'en' ? w.definition : w.ru}`
+        .toLowerCase()
+        .includes(query.toLowerCase()),
   );
   if (importBlocked)
     return (
       <main className="workspace-load-error" role="alert">
-        <h1>Не удалось безопасно восстановить данные</h1>
-        <p>{importBlocked}</p>
+        <h1>{tr('Не удалось безопасно восстановить данные')}</h1>
+        <p>{tr(importBlocked)}</p>
         <button className="button" onClick={exportProgress}>
-          Скачать прежний прогресс из памяти
+          {tr(' Скачать прежний прогресс из памяти ')}
         </button>
         <button className="button secondary" onClick={() => window.location.reload()}>
-          Перезагрузить приложение
+          {tr(' Перезагрузить приложение ')}
         </button>
       </main>
     );
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main">
-        К содержимому
+        {tr(' К содержимому ')}
       </a>
       <aside className={menu ? 'sidebar open' : 'sidebar'}>
         <button
           className="brand"
           onClick={() => setView('today')}
-          aria-label="DevOps Practice — Сегодня"
+          aria-label={tr('DevOps Practice — Сегодня')}
         >
           <img src="/icon.svg" alt="" />
           <span>
@@ -258,27 +283,27 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
             Practice
           </span>
         </button>
-        <div className="sidebar-caption">ПРАКТИКА, КОТОРАЯ ОСТАЁТСЯ</div>
-        <nav aria-label="Основная навигация">
+        <div className="sidebar-caption">{tr('ПРАКТИКА, КОТОРАЯ ОСТАЁТСЯ')}</div>
+        <nav aria-label={tr('Основная навигация')}>
           {nav.map((n) => (
             <button
               key={n.id}
               className={view === n.id ? 'nav-item active' : 'nav-item'}
-              aria-label={n.label}
+              aria-label={tr(n.label)}
               aria-current={view === n.id ? 'page' : undefined}
               onClick={() => setView(n.id)}
             >
               <Icon name={n.icon} />
-              <span className="nav-desktop-label">{n.label}</span>
+              <span className="nav-desktop-label">{tr(n.label)}</span>
               <span className="nav-mobile-label">
                 {
                   {
-                    today: 'Сегодня',
-                    route: 'Путь',
-                    practice: 'Задачи',
+                    today: tr('Сегодня'),
+                    route: tr('Путь'),
+                    practice: tr('Задачи'),
                     english: 'English',
-                    interview: 'Раунды',
-                    progress: 'Прогресс',
+                    interview: tr('Раунды'),
+                    progress: tr('Прогресс'),
                   }[n.id]
                 }
               </span>
@@ -289,11 +314,11 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <span className="small-badge">ОСНОВЫ → MIDDLE</span>
+          <span className="small-badge">{tr('ОСНОВЫ → MIDDLE')}</span>
           <p>
-            Понимай систему.
+            {tr(' Понимай систему. ')}
             <br />
-            Объясняй своими словами.
+            {tr(' Объясняй своими словами. ')}
           </p>
           <button
             className="text-button"
@@ -302,7 +327,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
               setPracticeTab('about');
             }}
           >
-            Об этом проекте
+            {tr(' Об этом проекте ')}
           </button>
         </div>
       </aside>
@@ -312,7 +337,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
             className="icon-button menu-button"
             onClick={() => setMenu(!menu)}
             aria-expanded={menu}
-            aria-label="Меню"
+            aria-label={tr('Меню')}
           >
             <Icon name="menu" />
           </button>
@@ -322,11 +347,11 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
           <div className="topbar-right">
             <span className="streak">
               <Icon name="flame" size={19} />
-              {countWord(streak(progress), ['день', 'дня', 'дней'])}
+              {countWord(streak(progress), [tr('день'), tr('дня'), tr('дней')], locale)}
             </span>
             <button
               className="avatar"
-              aria-label="Настройки и прогресс"
+              aria-label={tr('Настройки и прогресс')}
               onClick={() => setView('progress')}
             >
               DP
@@ -339,77 +364,87 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
               <div>
                 <p className="eyebrow">{dateLabel}</p>
                 <h1 tabIndex={-1} ref={headingRef}>
-                  Маленький шаг.
+                  {tr(' Маленький шаг. ')}
                   <br />
-                  Сильный ответ.
+                  {tr(' Сильный ответ. ')}
                 </h1>
-                <p>От понимания основ — к уверенному разговору на интервью.</p>
+                <p>{tr('От понимания основ — к уверенному разговору на интервью.')}</p>
               </div>
               <span className="edition-badge">
                 <Icon name="spark" />
-                Учимся объяснять
+                {tr(' Учимся объяснять ')}
               </span>
             </div>
             <div className="dashboard-grid">
               <section className="hero">
                 <div className="hero-content">
-                  <Pill tone="purple">КУРС · 30 МОДУЛЕЙ · СВОЙ ТЕМП</Pill>
+                  <Pill tone="purple">{tr('КУРС · 30 МОДУЛЕЙ · СВОЙ ТЕМП')}</Pill>
                   <h2>
                     {studied === 0 ? (
                       <>
-                        Сначала понимание.
+                        {tr(' Сначала понимание. ')}
                         <br />
-                        Потом сильный ответ.
+                        {tr(' Потом сильный ответ. ')}
                       </>
                     ) : (
                       <>
-                        Продолжай с того,
+                        {tr(' Продолжай с того, ')}
                         <br />
-                        что важно сегодня.
+                        {tr(' что важно сегодня. ')}
                       </>
                     )}
                   </h2>
-                  <p>{nextLesson.title}. Четыре части: объяснение, разбор, практика и English.</p>
+                  <p>
+                    {nextLesson.title}
+                    {tr('. Четыре части: объяснение, разбор, практика и English.')}
+                  </p>
                   <div className="hero-steps">
                     <span>
-                      <i>1</i>Вспомнить
+                      <i>1</i>
+                      {tr('Вспомнить ')}
                     </span>
                     <span>
-                      <i>2</i>Объяснить
+                      <i>2</i>
+                      {tr('Объяснить ')}
                     </span>
                     <span>
-                      <i>3</i>Проверить
+                      <i>3</i>
+                      {tr('Проверить ')}
                     </span>
                   </div>
                   <button className="button hero-button" onClick={() => setLessonId(nextLesson.id)}>
-                    {courseDone ? 'Продолжить курс' : 'Начать курс'}
+                    {courseDone ? tr('Продолжить курс') : tr('Начать курс')}
                     <Icon name="play" size={17} />
                   </button>
                   <button
                     className="text-button quick-session-button"
                     onClick={() => start(nextIds)}
                   >
-                    Короткая практика · {progress.goal * 5} минут
+                    {tr(' Короткая практика · ')}
+                    {progress.goal * 5}
+                    {tr(' минут ')}
                   </button>
                 </div>
                 <img
                   className="mascot editorial-library-photo"
                   src="/photography/vertical-rhythm.webp"
-                  alt="Чёрно-белая архитектурная фотография бетонного фасада. Jonathan Lim / Unsplash."
+                  alt={tr(
+                    'Чёрно-белая архитектурная фотография бетонного фасада. Jonathan Lim / Unsplash.',
+                  )}
                   fetchPriority="high"
                 />
                 <div className="hero-orbit" />
               </section>
               <aside className="daily-panel">
                 <div className="section-line">
-                  <h3>Твой ритм</h3>
+                  <h3>{tr('Твой ритм')}</h3>
                   <Icon name="target" />
                 </div>
                 <div className="daily-number">
                   {Math.min(todayCount, progress.goal)}
                   <span> / {progress.goal}</span>
                 </div>
-                <p>задания на сегодня</p>
+                <p>{tr('задания на сегодня')}</p>
                 <div className="progress-track">
                   <span
                     style={{ width: `${Math.min(100, (todayCount / progress.goal) * 100)}%` }}
@@ -439,30 +474,30 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                 </div>
                 <p className="daily-note">
                   {todayCount >= progress.goal
-                    ? 'Цель на сегодня выполнена. Возвращайся к повторению в другой день.'
-                    : 'Даже короткое занятие считается. Ошибаться здесь полезно.'}
+                    ? tr('Цель на сегодня выполнена. Возвращайся к повторению в другой день.')
+                    : tr('Даже короткое занятие считается. Ошибаться здесь полезно.')}
                 </p>
                 <button className="text-button" onClick={() => setView('progress')}>
-                  Настроить темп
+                  {tr(' Настроить темп ')}
                 </button>
               </aside>
             </div>
             <section className="journey-preview">
               <div className="section-line">
                 <div>
-                  <p className="eyebrow">ТВОЙ МАРШРУТ</p>
-                  <h2>Понимать, как всё связано</h2>
+                  <p className="eyebrow">{tr('ТВОЙ МАРШРУТ')}</p>
+                  <h2>{tr('Понимать, как всё связано')}</h2>
                 </div>
                 <button className="text-button" onClick={() => setView('route')}>
-                  Все темы
+                  {tr(' Все темы ')}
                 </button>
               </div>
               <div className="checkpoint-row">
                 {[
-                  { n: 101, title: 'Linux', icon: 'terminal', caption: 'Процессы и система' },
-                  { n: 102, title: 'Сети', icon: 'network', caption: 'Путь запроса' },
-                  { n: 104, title: 'AWS', icon: 'cloud', caption: 'Ресурсы и доступ' },
-                  { n: 8, title: 'Kubernetes', icon: 'box', caption: 'Состояние и трафик' },
+                  { n: 101, title: 'Linux', icon: 'terminal', caption: tr('Процессы и система') },
+                  { n: 102, title: tr('Сети'), icon: 'network', caption: tr('Путь запроса') },
+                  { n: 104, title: 'AWS', icon: 'cloud', caption: tr('Ресурсы и доступ') },
+                  { n: 8, title: 'Kubernetes', icon: 'box', caption: tr('Состояние и трафик') },
                 ].map((x, i) => {
                   const ch = chapters.find((c) => c.number === x.n)!;
                   const active = ch.questionIds.some((id) => progress.reviews[id]);
@@ -488,11 +523,11 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                   <Icon name="repeat" />
                 </span>
                 <span>
-                  <strong>Повторить сегодня</strong>
+                  <strong>{tr('Повторить сегодня')}</strong>
                   <small>
                     {due.length
-                      ? countWord(due.length, ['вопрос', 'вопроса', 'вопросов'])
-                      : 'Пока нет повторений'}
+                      ? countWord(due.length, [tr('вопрос'), tr('вопроса'), tr('вопросов')], locale)
+                      : tr('Пока нет повторений')}
                   </small>
                 </span>
               </button>
@@ -505,10 +540,10 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                   <Icon name="target" />
                 </span>
                 <span>
-                  <strong>Мои пробелы</strong>
+                  <strong>{tr('Мои пробелы')}</strong>
                   <small>
-                    {Object.values(progress.reviews).filter((r) => r.grade === 'again').length} тем
-                    для возвращения
+                    {Object.values(progress.reviews).filter((r) => r.grade === 'again').length}
+                    {tr(' тем для возвращения ')}
                   </small>
                 </span>
               </button>
@@ -521,26 +556,35 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                   <Icon name="language" />
                 </span>
                 <span>
-                  <strong>Английский каждый день</strong>
+                  <strong>{tr('Английский каждый день')}</strong>
                   <small>
-                    {vocabulary.length} слов · {phrases.length} фраз
+                    {vocabulary.length}
+                    {tr(' слов · ')}
+                    {phrases.length}
+                    {tr(' фраз ')}
                   </small>
                 </span>
               </button>
             </div>
             <div className="bottom-note">
               <Icon name="book" size={18} />
-              {questions.length} вопросов · {cases.length} кейсов · {mocks.length} интервью. Не
-              просто читать — пробовать.
+              {questions.length}
+              {tr(' вопросов · ')}
+              {cases.length}
+              {tr(' кейсов · ')}
+              {mocks.length}
+              {tr(' интервью. Не просто читать — пробовать. ')}
             </div>
           </>
         )}
         {view === 'route' && (
           <>
             <PageTitle
-              eyebrow="ПОЛНЫЙ МАРШРУТ · С НУЛЯ ДО ЗАДАЧ MIDDLE"
-              title="Твой курс"
-              subtitle="30 модулей с объяснениями, практикой, английским и проверкой понимания. Проходи по порядку или проверяй знакомые темы без подсказок."
+              eyebrow={tr('ПОЛНЫЙ МАРШРУТ · С НУЛЯ ДО ЗАДАЧ MIDDLE')}
+              title={tr('Твой курс')}
+              subtitle={tr(
+                '30 модулей с объяснениями, практикой, английским и проверкой понимания. Проходи по порядку или проверяй знакомые темы без подсказок.',
+              )}
             />
             <CourseRoute progress={progress} onOpen={setLessonId} />
           </>
@@ -548,16 +592,17 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
         {view === 'practice' && (
           <>
             <PageTitle
-              eyebrow="ПОНИМАНИЕ ПРОВЕРЯЕТСЯ ДЕЙСТВИЕМ"
-              title="Практика"
-              subtitle="Вопросы, сценарии неполадок и разбор конфигурации."
+              eyebrow={tr('ПОНИМАНИЕ ПРОВЕРЯЕТСЯ ДЕЙСТВИЕМ')}
+              title={tr('Практика')}
+              subtitle={tr('Вопросы, сценарии неполадок и разбор конфигурации.')}
             />
             <div className="bank-update">
               <div>
-                <strong>Knowledge interview: шесть новых разборов</strong>
+                <strong>{tr('Knowledge interview: шесть новых разборов')}</strong>
                 <p>
-                  Linux, Terraform, AWS и Kubernetes. Перевод, уточняющие вопросы и проверенные
-                  источники.
+                  {tr(
+                    ' Linux, Terraform, AWS и Kubernetes. Перевод, уточняющие вопросы и проверенные источники. ',
+                  )}
                 </p>
               </div>
               <button
@@ -568,34 +613,35 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                   setQuery('');
                 }}
               >
-                Открыть разборы
+                {tr(' Открыть разборы ')}
               </button>
             </div>
             <Tabs
               tabs={[
-                ['questions', 'Вопросы'],
-                ['cases', 'Кейсы'],
-                ['code', 'Конфигурация'],
-                ['about', 'Источники'],
+                ['questions', tr('Вопросы')],
+                ['cases', tr('Кейсы')],
+                ['code', tr('Конфигурация')],
+                ['about', tr('Источники')],
               ]}
               value={practiceTab}
               onChange={setPracticeTab}
             />
             {practiceTab === 'questions' && (
               <>
-                <Search value={query} onChange={setQuery} label="Поиск по вопросам" />
+                <Search value={query} onChange={setQuery} label={tr('Поиск по вопросам')} />
                 <div className="filter-row">
                   <button
                     className={filter === 'all' ? 'chip active' : 'chip'}
                     onClick={() => setFilter('all')}
                   >
-                    Все {questions.length}
+                    {tr(' Все ')}
+                    {questions.length}
                   </button>
                   <button
                     className={filter === 'foundation' ? 'chip active' : 'chip'}
                     onClick={() => setFilter('foundation')}
                   >
-                    С основ
+                    {tr(' С основ ')}
                   </button>
                   <button
                     className={filter === 'middle' ? 'chip active' : 'chip'}
@@ -607,16 +653,17 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                     className={filter === 'saved' ? 'chip active' : 'chip'}
                     onClick={() => setFilter('saved')}
                   >
-                    Закладки {saved}
+                    {tr(' Закладки ')}
+                    {saved}
                   </button>
                   <select
-                    aria-label="Выбрать тему"
+                    aria-label={tr('Выбрать тему')}
                     value={
                       ['all', 'foundation', 'middle', 'saved'].includes(filter) ? 'all' : filter
                     }
                     onChange={(e) => setFilter(e.target.value)}
                   >
-                    <option value="all">Выбрать тему</option>
+                    <option value="all">{tr('Выбрать тему')}</option>
                     {chapters.map((c) => (
                       <option value={c.number} key={c.number}>
                         {c.title}
@@ -624,14 +671,17 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                     ))}
                   </select>
                 </div>
-                <p className="result-count">Найдено: {filteredQuestions.length}</p>
+                <p className="result-count">
+                  {tr('Найдено: ')}
+                  {filteredQuestions.length}
+                </p>
                 <div className="question-list">
                   {filteredQuestions.map((q) => (
                     <article key={q.id}>
                       <button className="question-open" onClick={() => start([q.id])}>
                         <div>
                           <Pill tone={q.level === 'foundation' ? 'lime' : 'purple'}>
-                            {q.level === 'foundation' ? 'Основа' : q.level || 'Middle'}
+                            {q.level === 'foundation' ? tr('Основа') : q.level || 'Middle'}
                           </Pill>
                           <span className="item-id">{q.id}</span>
                         </div>
@@ -646,8 +696,8 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                         }
                         aria-label={
                           progress.bookmarks.includes(q.id)
-                            ? 'Убрать закладку'
-                            : 'Добавить закладку'
+                            ? tr('Убрать закладку')
+                            : tr('Добавить закладку')
                         }
                         aria-pressed={progress.bookmarks.includes(q.id)}
                         onClick={() => bookmark(q.id)}
@@ -659,8 +709,8 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                 </div>
                 {!filteredQuestions.length && (
                   <Empty
-                    title="Пока ничего не найдено"
-                    text="Попробуй другое слово или убери фильтр."
+                    title={tr('Пока ничего не найдено')}
+                    text={tr('Попробуй другое слово или убери фильтр.')}
                   />
                 )}
               </>
@@ -673,12 +723,15 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                       <span className="card-icon">
                         <Icon name={i % 2 ? 'network' : 'terminal'} size={24} />
                       </span>
-                      <Pill>{c.id} · учебный кейс</Pill>
+                      <Pill>
+                        {c.id}
+                        {tr(' · учебный кейс')}
+                      </Pill>
                     </div>
                     <h3>{c.title}</h3>
                     <p>{c.context}</p>
                     <button className="button secondary" onClick={() => setCaseId(c.id)}>
-                      Разобрать ситуацию
+                      {tr(' Разобрать ситуацию ')}
                     </button>
                   </article>
                 ))}
@@ -694,7 +747,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                     <h3>{p.title}</h3>
                     <p>{p.intro}</p>
                     <button className="button secondary" onClick={() => setCode(i)}>
-                      Открыть конфигурацию
+                      {tr(' Открыть конфигурацию ')}
                     </button>
                   </article>
                 ))}
@@ -703,11 +756,11 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
             {practiceTab === 'about' && (
               <>
                 <section className="content-card">
-                  <h3>Дополнительные банки вопросов</h3>
+                  <h3>{tr('Дополнительные банки вопросов')}</h3>
                   <p>
-                    Оригинальные PDF хранятся отдельно от проверенных учебных карточек. Каталог
-                    первого банка содержит 529 вопросов; это не 529 проверенных ответов нашего
-                    курса.
+                    {tr(
+                      ' Оригинальные PDF хранятся отдельно от проверенных учебных карточек. Каталог первого банка содержит 529 вопросов; это не 529 проверенных ответов нашего курса. ',
+                    )}
                   </p>
                   <ul>
                     <li>
@@ -716,7 +769,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Priyanka Gupta — полный PDF, CC BY 4.0
+                        {tr(' Priyanka Gupta — полный PDF, CC BY 4.0 ')}
                       </a>
                     </li>
                     <li>
@@ -725,7 +778,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Отдельные PDF по темам
+                        {tr(' Отдельные PDF по темам ')}
                       </a>
                     </li>
                     <li>
@@ -734,8 +787,9 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Коллекция NotHarshhaa — дополнительные материалы; лицензии отдельных файлов
-                        не подтверждены
+                        {tr(
+                          ' Коллекция NotHarshhaa — дополнительные материалы; лицензии отдельных файлов не подтверждены ',
+                        )}
                       </a>
                     </li>
                   </ul>
@@ -748,43 +802,45 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
         {view === 'english' && (
           <>
             <PageTitle
-              eyebrow="ENGLISH ДЛЯ РЕАЛЬНОГО РАЗГОВОРА"
-              title="Слова становятся ответами"
-              subtitle="Сначала вспомни значение, затем составь своё предложение. Простые фразы звучат естественно."
+              eyebrow={tr('ENGLISH ДЛЯ РЕАЛЬНОГО РАЗГОВОРА')}
+              title={tr('Слова становятся ответами')}
+              subtitle={tr(
+                'Сначала вспомни значение, затем составь своё предложение. Простые фразы звучат естественно.',
+              )}
             />
             <section className="english-banner">
               <div>
-                <Pill tone="purple">ТВОЯ КОРОТКАЯ ПРАКТИКА</Pill>
+                <Pill tone="purple">{tr('ТВОЯ КОРОТКАЯ ПРАКТИКА')}</Pill>
                 <h2>
-                  Пять карточек.
+                  {tr(' Пять карточек. ')}
                   <br />
-                  Пять своих предложений.
+                  {tr(' Пять своих предложений. ')}
                 </h2>
                 <p>
                   {englishDue.length
-                    ? `${englishDue.length} карточек пора повторить.`
-                    : 'Начни со слов, которые нужны каждый день.'}
+                    ? ['', String(englishDue.length), tr(' карточек пора повторить.')].join('')
+                    : tr('Начни со слов, которые нужны каждый день.')}
                 </p>
                 <button
                   className="button"
                   onClick={() => start(selectSession(englishIds, progress, 5))}
                 >
-                  Тренировать английский
+                  {tr(' Тренировать английский ')}
                 </button>
               </div>
               <div className="speech-bubble" lang="en">
                 “Let me walk
                 <br />
-                you through it.”<span>Покажу по шагам.</span>
+                you through it.”<span>{tr('Покажу по шагам.')}</span>
                 <Speak text="Let me walk you through it." />
               </div>
             </section>
             <Tabs
               tabs={[
-                ['words', `Слова · ${vocabulary.length}`],
-                ['phrases', `Фразы · ${phrases.length}`],
-                ['grammar', 'Построение ответа'],
-                ['strategy', 'Как тренироваться'],
+                ['words', [tr('Слова · '), String(vocabulary.length), ''].join('')],
+                ['phrases', [tr('Фразы · '), String(phrases.length), ''].join('')],
+                ['grammar', tr('Построение ответа')],
+                ['strategy', tr('Как тренироваться')],
               ]}
               value={englishTab}
               onChange={(v) => {
@@ -795,7 +851,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
             />
             {englishTab === 'words' && (
               <>
-                <Search label="Найти слово или перевод" value={query} onChange={setQuery} />
+                <Search label={tr('Найти слово или перевод')} value={query} onChange={setQuery} />
                 <div className="filter-row">
                   {['all', ...new Set(vocabulary.map((w) => w.category))].map((cat) => (
                     <button
@@ -803,7 +859,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                       key={cat}
                       onClick={() => setFilter(cat)}
                     >
-                      {cat === 'all' ? 'Все слова' : cat}
+                      {cat === 'all' ? tr('Все слова') : cat}
                     </button>
                   ))}
                 </div>
@@ -814,18 +870,21 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                         <button onClick={() => start([w.id])} className="word-link" lang="en">
                           {w.term}
                         </button>
-                        <Speak text={w.term} label="Слушать" />
+                        <Speak text={w.term} label={tr('Слушать')} />
                       </div>
-                      <p>{w.ru}</p>
+                      <p>{locale === 'en' ? w.definition : w.ru}</p>
                       <small>{w.category}</small>
                       <button className="text-button" onClick={() => start([w.id])}>
-                        Вспомнить и применить
+                        {tr(' Вспомнить и применить ')}
                       </button>
                     </article>
                   ))}
                 </div>
                 {!filteredWords.length && (
-                  <Empty title="Слово не найдено" text="Попробуй поиск на другом языке." />
+                  <Empty
+                    title={tr('Слово не найдено')}
+                    text={tr('Попробуй поиск на другом языке.')}
+                  />
                 )}
               </>
             )}
@@ -839,7 +898,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                       <small>{p.when}</small>
                     </div>
                     <button className="button secondary small" onClick={() => start([p.id])}>
-                      Практиковать
+                      {tr(' Практиковать ')}
                     </button>
                   </article>
                 ))}
@@ -848,43 +907,47 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
             {englishTab === 'grammar' && <Grammar />}
             {englishTab === 'strategy' && (
               <div className="prose">
-                <h2>Смысл → короткое предложение → уточнение</h2>
+                <h2>{tr('Смысл → короткое предложение → уточнение')}</h2>
                 <p>
-                  Объясни механизм по-русски. Затем выбери одну главную мысль и скажи её на
-                  английском. Не нужно сначала переводить длинный русский абзац целиком.
+                  {tr(
+                    ' Объясни механизм по-русски. Затем выбери одну главную мысль и скажи её на английском. Не нужно сначала переводить длинный русский абзац целиком. ',
+                  )}
                 </p>
                 <ol>
                   <li>
-                    Прямой ответ:{' '}
+                    {tr(' Прямой ответ:')}{' '}
                     <span lang="en">The image is built, but it is not deployed yet.</span>
                   </li>
                   <li>
-                    Причина: <span lang="en">The environment still selects the old version.</span>
+                    {tr(' Причина: ')}
+                    <span lang="en">The environment still selects the old version.</span>
                   </li>
                   <li>
-                    Проверка:{' '}
+                    {tr(' Проверка:')}{' '}
                     <span lang="en">I would compare the configured and running digests.</span>
                   </li>
                 </ol>
-                <h3>Уровень B1 — достаточная отправная точка</h3>
+                <h3>{tr('Уровень B1 — достаточная отправная точка')}</h3>
                 <p>
-                  Используй короткие предложения, уточняй вопрос и называй факты. Ошибку в
-                  грамматике и ошибку в технической логике разбирай отдельно.
+                  {tr(
+                    ' Используй короткие предложения, уточняй вопрос и называй факты. Ошибку в грамматике и ошибку в технической логике разбирай отдельно. ',
+                  )}
                 </p>
-                <h3>Говори о своём опыте точно</h3>
+                <h3>{tr('Говори о своём опыте точно')}</h3>
                 <p lang="en">
                   “In my training project, I…” · “I practiced…” · “I haven’t done this in production
                   yet, but…”
                 </p>
                 <p>
-                  Примеры в книге и приложении не становятся твоим опытом. Подставляй только
-                  подтверждённые действия.
+                  {tr(
+                    ' Примеры в книге и приложении не становятся твоим опытом. Подставляй только подтверждённые действия. ',
+                  )}
                 </p>
-                <h3>Как работают звук и запись</h3>
+                <h3>{tr('Как работают звук и запись')}</h3>
                 <p>
-                  Слова читает голос браузера. Запись своего ответа можно прослушать внутри
-                  упражнения; она хранится в памяти вкладки. Автоматической проверки произношения и
-                  распознавания речи в этой версии нет.
+                  {tr(
+                    ' Слова читает голос браузера. Запись своего ответа можно прослушать внутри упражнения; она хранится в памяти вкладки. Автоматической проверки произношения и распознавания речи в этой версии нет. ',
+                  )}
                 </p>
               </div>
             )}
@@ -893,17 +956,20 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
         {view === 'interview' && (
           <>
             <PageTitle
-              eyebrow="ПОДГОТОВЬСЯ К СЛЕДУЮЩЕМУ УТОЧНЕНИЮ"
-              title="Комната интервью"
-              subtitle="От короткого знакомства до диагностики и архитектуры. Отвечай по-английски в своём темпе."
+              eyebrow={tr('ПОДГОТОВЬСЯ К СЛЕДУЮЩЕМУ УТОЧНЕНИЮ')}
+              title={tr('Комната интервью')}
+              subtitle={tr(
+                'От короткого знакомства до диагностики и архитектуры. Отвечай по-английски в своём темпе.',
+              )}
             />
             <div className="interview-intro">
               <Icon name="mic" size={32} />
               <div>
-                <h3>Сначала твой ответ. Разбор — после.</h3>
+                <h3>{tr('Сначала твой ответ. Разбор — после.')}</h3>
                 <p>
-                  Сценарии подготовлены заранее. Таймер помогает почувствовать длительность ответа;
-                  он не ограничивает доступ и не ставит оценку.
+                  {tr(
+                    ' Сценарии подготовлены заранее. Таймер помогает почувствовать длительность ответа; он не ограничивает доступ и не ставит оценку. ',
+                  )}
                 </p>
               </div>
             </div>
@@ -911,16 +977,22 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
               {mocks.map((m, i) => (
                 <article className="content-card interview-card" key={m.id}>
                   <div className="section-line">
-                    <Pill tone="purple">Раунд {i + 1}</Pill>
+                    <Pill tone="purple">
+                      {tr('Раунд ')}
+                      {i + 1}
+                    </Pill>
                     <span className="muted">{m.duration}</span>
                   </div>
                   <h3>{m.title}</h3>
                   <p>{m.goal}</p>
                   <small>
-                    {m.questions.length} вопросов + {m.followups.length} уточнения
+                    {m.questions.length}
+                    {tr(' вопросов + ')}
+                    {m.followups.length}
+                    {tr(' уточнения ')}
                   </small>
                   <button className="button" onClick={() => setMockId(m.id)}>
-                    Начать интервью
+                    {tr(' Начать интервью ')}
                   </button>
                 </article>
               ))}
@@ -930,28 +1002,32 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
         {view === 'progress' && (
           <>
             <PageTitle
-              eyebrow="ЧЕСТНАЯ КАРТА ПРАКТИКИ"
-              title="Твой прогресс"
-              subtitle="Здесь видны попытки, повторения и твоя самооценка. Это не прогноз трудоустройства."
+              eyebrow={tr('ЧЕСТНАЯ КАРТА ПРАКТИКИ')}
+              title={tr('Твой прогресс')}
+              subtitle={tr(
+                'Здесь видны попытки, повторения и твоя самооценка. Это не прогноз трудоустройства.',
+              )}
             />
             <div className="stat-grid">
-              <Stat value={`${courseDone}/30`} label="Модулей отмечено" icon="book" />
+              <Stat value={`${courseDone}/30`} label={tr('Модулей отмечено')} icon="book" />
               <Stat
                 value={`${studied}/${questions.length}`}
-                label="Вопросов попробовано"
+                label={tr('Вопросов попробовано')}
                 icon="check"
               />
               <Stat
                 value={String(englishIds.filter((id) => progress.reviews[id]).length)}
-                label="Слов и фраз в работе"
+                label={tr('Слов и фраз в работе')}
                 icon="language"
               />
-              <Stat value={String(streak(progress))} label="Дней подряд" icon="flame" />
+              <Stat value={String(streak(progress))} label={tr('Дней подряд')} icon="flame" />
             </div>
             <div className="progress-columns">
               <section className="panel">
-                <h2>Что вернуть в практику</h2>
-                <p className="muted">Карточки, в которых было трудно, и наступившие повторения.</p>
+                <h2>{tr('Что вернуть в практику')}</h2>
+                <p className="muted">
+                  {tr('Карточки, в которых было трудно, и наступившие повторения.')}
+                </p>
                 {allIds
                   .filter(
                     (id) =>
@@ -966,7 +1042,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                         <strong>{itemTitle(id)}</strong>
                       </span>
                       <Pill>
-                        {progress.reviews[id].grade === 'again' ? 'Разобрать' : 'Повторить'}
+                        {progress.reviews[id].grade === 'again' ? tr('Разобрать') : tr('Повторить')}
                       </Pill>
                     </button>
                   ))}
@@ -976,60 +1052,68 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
                     (progress.reviews[id].grade === 'again' || progress.reviews[id].due <= today),
                 ) && (
                   <Empty
-                    title="Список пока пуст"
-                    text="Он появится после первых попыток и при наступлении срока повторения."
+                    title={tr('Список пока пуст')}
+                    text={tr(
+                      'Он появится после первых попыток и при наступлении срока повторения.',
+                    )}
                   />
                 )}
               </section>
               <section className="panel">
-                <h2>Техника и английский</h2>
-                <p className="muted">Закреплено по самооценке: {established} вопросов.</p>
+                <h2>{tr('Техника и английский')}</h2>
+                <p className="muted">
+                  {tr('Закреплено по самооценке: ')}
+                  {established}
+                  {tr(' вопросов.')}
+                </p>
                 <RatingSummary progress={progress} />
                 <p className="muted">
-                  Оценки выставляешь ты. «Закреплено» появляется после трёх самостоятельных ответов
-                  в разные дни. Позже проверяй навык на новом кейсе.
+                  {tr(
+                    ' Оценки выставляешь ты. «Закреплено» появляется после трёх самостоятельных ответов в разные дни. Позже проверяй навык на новом кейсе. ',
+                  )}
                 </p>
-                <h3>Ритм занятий</h3>
+                <h3>{tr('Ритм занятий')}</h3>
                 <label className="field-label" htmlFor="goal">
-                  Заданий в коротком занятии
+                  {tr(' Заданий в коротком занятии ')}
                 </label>
                 <select
                   id="goal"
                   value={progress.goal}
                   onChange={(e) => setProgress((p) => ({ ...p, goal: Number(e.target.value) }))}
                 >
-                  <option value={3}>3 задания · около 15 минут</option>
-                  <option value={5}>5 заданий · около 25 минут</option>
-                  <option value={8}>8 заданий · около 40 минут</option>
+                  <option value={3}>{tr('3 задания · около 15 минут')}</option>
+                  <option value={5}>{tr('5 заданий · около 25 минут')}</option>
+                  <option value={8}>{tr('8 заданий · около 40 минут')}</option>
                 </select>
               </section>
             </div>
             <section className="panel backup-panel">
               <div>
-                <h2>Прогресс остаётся с тобой</h2>
+                <h2>{tr('Прогресс остаётся с тобой')}</h2>
                 <p>
-                  Хранится в этом браузере, отдельно на каждом устройстве. Для переноса и резервной
-                  копии скачай JSON. Очистка данных сайта удалит локальные записи.
+                  {tr(
+                    ' Хранится в этом браузере, отдельно на каждом устройстве. Для переноса и резервной копии скачай JSON. Очистка данных сайта удалит локальные записи. ',
+                  )}
                 </p>
               </div>
               <div className="backup-actions">
                 {canUndoImport && (
                   <button className="button secondary" onClick={undoImport}>
-                    Отменить последний импорт
+                    {tr(' Отменить последний импорт ')}
                   </button>
                 )}
                 {hasRecovery && (
                   <button className="button secondary" onClick={downloadRecovery}>
-                    Исходная запись
+                    {tr(' Исходная запись ')}
                   </button>
                 )}
                 <button className="button secondary" onClick={exportProgress}>
                   <Icon name="download" size={18} />
-                  Экспорт
+                  {tr(' Экспорт ')}
                 </button>
                 <button className="button secondary" onClick={() => importRef.current?.click()}>
                   <Icon name="upload" size={18} />
-                  Импорт
+                  {tr(' Импорт ')}
                 </button>
                 <input
                   ref={importRef}
@@ -1041,19 +1125,18 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
               </div>
             </section>
             <details className="prose">
-              <summary>Как устроено повторение</summary>
+              <summary>{tr('Как устроено повторение')}</summary>
               <p>
-                Самостоятельные ответы в разные дни продвигают карточку по интервалам 1, 3, 7, 14 и
-                30 дней. Ответ с опорой возвращается завтра, ошибка — сегодня. Это простой
-                прозрачный алгоритм, не обученная модель памяти. Повторные нажатия в один день не
-                увеличивают число закреплённых тем.
+                {tr(
+                  ' Самостоятельные ответы в разные дни продвигают карточку по интервалам 1, 3, 7, 14 и 30 дней. Ответ с опорой возвращается завтра, ошибка — сегодня. Это простой прозрачный алгоритм, не обученная модель памяти. Повторные нажатия в один день не увеличивают число закреплённых тем. ',
+                )}
               </p>
             </details>
           </>
         )}
         <footer className="footer">
-          <span>DevOps Practice · библиотека практики</span>
-          <span>Основы → Middle · русский + English B1–B2</span>
+          <span>{tr('DevOps Practice · библиотека практики')}</span>
+          <span>{tr('Основы → Middle · русский + English B1–B2')}</span>
         </footer>
       </main>
       {notice && (
@@ -1062,7 +1145,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
           <span>{notice}</span>
           <button
             className="icon-button"
-            aria-label="Закрыть сообщение"
+            aria-label={tr('Закрыть сообщение')}
             onClick={() => setNotice('')}
           >
             <Icon name="close" size={16} />
@@ -1070,7 +1153,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
         </div>
       )}
       {lessonId && (
-        <Modal title="Курс · от понимания к действию" onClose={() => setLessonId(null)} wide>
+        <Modal title={tr('Курс · от понимания к действию')} onClose={() => setLessonId(null)} wide>
           <CourseLesson
             id={lessonId}
             progress={progress}
@@ -1087,7 +1170,9 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
             onRate={(grade) => {
               saveRate(lessonId, grade);
               setLessonId(null);
-              setNotice('Отметка модуля сохранена. Проверь навык на отдельном вопросе или кейсе.');
+              setNotice(
+                tr('Отметка модуля сохранена. Проверь навык на отдельном вопросе или кейсе.'),
+              );
             }}
             onQuestions={start}
             onWord={(id) => start([id])}
@@ -1095,7 +1180,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
         </Modal>
       )}
       {session && (
-        <Modal title="Практика · отвечай своими словами" onClose={() => setSession(null)}>
+        <Modal title={tr('Практика · отвечай своими словами')} onClose={() => setSession(null)}>
           <Session
             ids={session}
             progress={progress}
@@ -1108,7 +1193,7 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
         </Modal>
       )}
       {caseId && (
-        <Modal title="Диагностика по наблюдениям" onClose={() => setCaseId(null)}>
+        <Modal title={tr('Диагностика по наблюдениям')} onClose={() => setCaseId(null)}>
           <CaseExercise
             id={caseId}
             draft={progress.drafts[caseId] ?? ''}
@@ -1116,25 +1201,25 @@ export function App({ initialQuestionId }: { initialQuestionId?: string } = {}) 
             onRate={(grade) => {
               saveRate(caseId, grade);
               setCaseId(null);
-              setNotice('Кейс сохранён в истории практики.');
+              setNotice(tr('Кейс сохранён в истории практики.'));
             }}
           />
         </Modal>
       )}
       {code !== null && (
-        <Modal title="Чтение кода и конфигурации" onClose={() => setCode(null)} wide>
+        <Modal title={tr('Чтение кода и конфигурации')} onClose={() => setCode(null)} wide>
           <CodeExercise index={code} />
         </Modal>
       )}
       {mockId && (
-        <Modal title="Тренировочное интервью" onClose={() => setMockId(null)}>
+        <Modal title={tr('Тренировочное интервью')} onClose={() => setMockId(null)}>
           <MockInterview
             id={mockId}
             onDraft={(text) => draft(mockId, text)}
             onRate={(grade, scores) => {
               saveRate(mockId, grade, scores);
               setMockId(null);
-              setNotice('Самооценка интервью сохранена.');
+              setNotice(tr('Самооценка интервью сохранена.'));
             }}
           />
         </Modal>
@@ -1151,12 +1236,14 @@ function PageTitle({
   title: string;
   subtitle: string;
 }) {
+  const { tr, locale } = useLibraryCopy();
+
   return (
     <div className="page-heading">
       <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h1>{title}</h1>
-        <p>{subtitle}</p>
+        <p className="eyebrow">{tr(eyebrow)}</p>
+        <h1>{tr(title)}</h1>
+        <p>{tr(subtitle)}</p>
       </div>
     </div>
   );
@@ -1170,8 +1257,10 @@ function Tabs({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { tr, locale } = useLibraryCopy();
+
   return (
-    <div className="tabs" aria-label="Разделы">
+    <div className="tabs" aria-label={tr('Разделы')}>
       {tabs.map(([id, label]) => (
         <button
           key={id}
@@ -1179,7 +1268,7 @@ function Tabs({
           aria-pressed={value === id}
           onClick={() => onChange(id)}
         >
-          {label}
+          {tr(label)}
         </button>
       ))}
     </div>
@@ -1194,13 +1283,15 @@ function Search({
   onChange: (text: string) => void;
   label: string;
 }) {
+  const { tr, locale } = useLibraryCopy();
+
   return (
     <label className="search">
       <Icon name="search" size={21} />
       <input
         type="search"
-        aria-label={label}
-        placeholder={label}
+        aria-label={tr(label)}
+        placeholder={tr(label)}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -1208,17 +1299,22 @@ function Search({
   );
 }
 function Stat({ value, label, icon }: { value: string; label: string; icon: string }) {
+  const { tr, locale } = useLibraryCopy();
+
   return (
     <div className="stat">
       <span className="card-icon">
         <Icon name={icon} />
       </span>
       <strong>{value}</strong>
-      <span>{label}</span>
+      <span>{tr(label)}</span>
     </div>
   );
 }
 function RatingSummary({ progress }: { progress: Progress }) {
+  const { tr, locale } = useLibraryCopy();
+  const { byId } = libraryFor(locale);
+
   const last = Object.values(
     Object.fromEntries(
       progress.attempts.filter((a) => byId[a.id] || a.id.startsWith('M')).map((a) => [a.id, a]),
@@ -1227,8 +1323,8 @@ function RatingSummary({ progress }: { progress: Progress }) {
   return (
     <>
       {[
-        ['technical', 'Техническое понимание'],
-        ['english', 'Ответ на английском'],
+        ['technical', tr('Техническое понимание')],
+        ['english', tr('Ответ на английском')],
       ].map(([key, label]) => {
         const values = last
           .map((a) => (key === 'technical' ? a.technical : a.english))
@@ -1237,8 +1333,8 @@ function RatingSummary({ progress }: { progress: Progress }) {
         return (
           <div className="rating-summary" key={key}>
             <div className="section-line">
-              <span>{label}</span>
-              <strong>{values.length ? `${average.toFixed(1)} / 2` : 'Пока нет оценок'}</strong>
+              <span>{tr(label)}</span>
+              <strong>{values.length ? `${average.toFixed(1)} / 2` : tr('Пока нет оценок')}</strong>
             </div>
             <div className="progress-track">
               <span style={{ width: `${(average / 2) * 100}%` }} />
@@ -1250,23 +1346,27 @@ function RatingSummary({ progress }: { progress: Progress }) {
   );
 }
 function About() {
+  const { tr, locale } = useLibraryCopy();
+  const { sources } = libraryFor(locale);
+
   return (
     <div className="prose">
-      <h2>Инструмент для осмысленной практики</h2>
+      <h2>{tr('Инструмент для осмысленной практики')}</h2>
       <p>
-        DevOps Practice соединяет основу, вопросы Middle, английский и диагностику. Материалы
-        происходят из редакции 3.0 книги «Как пройти DevOps-интервью»; базовые карточки и словарь
-        добавлены для постепенного обучения.
+        {tr(
+          ' DevOps Practice соединяет основу, вопросы Middle, английский и диагностику. Материалы происходят из редакции 3.0 книги «Как пройти DevOps-интервью»; базовые карточки и словарь добавлены для постепенного обучения. ',
+        )}
       </p>
       <p>
-        Нет автоматической оценки свободного ответа, cloud terminal и синхронизации аккаунтов.
-        Запись работает средствами браузера; текстовые черновики и результаты сохраняются локально.
-        Показатели навыков основаны на самооценке.
+        {tr(
+          ' Нет автоматической оценки свободного ответа, cloud terminal и синхронизации аккаунтов. Запись работает средствами браузера; текстовые черновики и результаты сохраняются локально. Показатели навыков основаны на самооценке. ',
+        )}
       </p>
-      <h3>Методика</h3>
+      <h3>{tr('Методика')}</h3>
       <p>
-        Сначала попытка вспомнить, затем объяснение и обратная связь. Повторение распределено во
-        времени. Новое условие в кейсе помогает проверить применение понятия.
+        {tr(
+          ' Сначала попытка вспомнить, затем объяснение и обратная связь. Повторение распределено во времени. Новое условие в кейсе помогает проверить применение понятия. ',
+        )}
       </p>
       <ul>
         <li>
@@ -1289,11 +1389,11 @@ function About() {
           </a>
         </li>
       </ul>
-      <h3>Технические источники</h3>
+      <h3>{tr('Технические источники')}</h3>
       <p>
-        Документация меняется. Перед выполнением команд сверяй версии, аккаунт и context. Сценарии
-        учебные; они не описывают опыт читателя. Для коммерческой публикации остаются независимая
-        рецензия и проверка происхождения материалов.
+        {tr(
+          ' Документация меняется. Перед выполнением команд сверяй версии, аккаунт и context. Сценарии учебные; они не описывают опыт читателя. Для коммерческой публикации остаются независимая рецензия и проверка происхождения материалов. ',
+        )}
       </p>
       <div className="source-list">
         {Object.entries(sources).map(([id, s]) => (

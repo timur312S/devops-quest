@@ -17,6 +17,7 @@ function Workspace() {
   const { t } = useLocale();
   const [library, setLibrary] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
+  const backupTrigger = useRef<HTMLButtonElement>(null);
   const [questionId, setQuestionId] = useState<string | undefined>();
   useEffect(() => {
     const changed = (event: StorageEvent) => {
@@ -45,11 +46,18 @@ function Workspace() {
         <ErrorBoundary>
           {backupOpen ? (
             <Suspense fallback={<span role="status">{t('shell.loading')}</span>}>
-              <BackupPanel initialOpen onClose={() => setBackupOpen(false)} />
+              <BackupPanel
+                initialOpen
+                onClose={() => {
+                  setBackupOpen(false);
+                  requestAnimationFrame(() => backupTrigger.current?.focus());
+                }}
+              />
             </Suspense>
           ) : (
             <button
               className="backup-open"
+              ref={backupTrigger}
               aria-haspopup="dialog"
               onClick={() => setBackupOpen(true)}
             >

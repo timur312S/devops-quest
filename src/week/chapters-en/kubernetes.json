@@ -1,0 +1,2269 @@
+[
+  {
+    "day": 73,
+    "title": "Kubernetes: components and reconciliation",
+    "lead": "Distinguish desired state, controller, scheduler and node. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Distinguish desired state, controller, scheduler and node",
+    "prerequisite": "The preceding course days, especially day 72. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "reconciliation",
+        "body": [
+          "Reconciliation is a controller's repeated process of bringing observed state into line with desired state.",
+          "The API stores the description, a controller watches its objects, the scheduler chooses a location for an unassigned Pod, and the kubelet manages the runtime on a node. These roles cannot be replaced with “Kubernetes starts everything.” Changing an API object is asynchronous; a successful apply does not mean Ready."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "API validation and admission happen before an accepted object is stored. The Deployment controller manages ReplicaSets; their controller maintains Pods. The scheduler selects a node for a Pod that has not been assigned yet; the kubelet and runtime start containers with the required network and volumes.",
+          "A Deployment manages ReplicaSets, which maintain Pods. A Service defines a stable access point and backend selection; EndpointSlices contain endpoint information. These are two relationships to the same Pods: managing instances and directing traffic. A Service does not create Pods."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Acceptance of desired state is the start of observation, not the final application check.",
+          "The API/controller/scheduler/kubelet/runtime chain with actual states. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "reconciliation",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 73 diagram: diagnostic logic, not physical topology. Acceptance of desired state is the start of observation, not the final application check. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"apiAccepted\": true, \"podScheduled\": false, \"podReady\": false, \"claim\": \"application_ready\"}. Acceptance of desired state is the start of observation, not the final application check. Check in the real system: The API/controller/scheduler/kubelet/runtime chain with actual states.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 73",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 73 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 73 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The API/controller/scheduler/kubelet/runtime chain with actual states. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 73 scenario in the editor below or create it with the CLI command. Goal: Distinguish desired state, controller, scheduler and node. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The scheduler assigned the Pod, but the image cannot be downloaded. Which stage should you check?",
+    "solution": "Required changes in the local model: {\"claim\": \"desired_state_recorded_wait_for_reconciliation\"}. Acceptance of desired state is the start of observation, not the final application check. New condition: Events/runtime pull identity, network and registry; placement and container startup are different transitions.",
+    "errors": [
+      "“kubectl started the container on the server.” kubectl sends an API request; other components perform the startup.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without analysis.",
+          "Acceptance of desired state is the start of observation, not the final application check.",
+          "A successful status from the previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "The API stores the description, a controller watches its objects, the scheduler chooses a location for an unassigned Pod, and the kubelet manages the runtime on a node. These roles cannot be replaced with “Kubernetes starts everything.” Changing an API object is asynchronous; a successful apply does not mean Ready."
+      },
+      {
+        "prompt": "Which value of the claim field matches the condition in this scenario?",
+        "options": [
+          "\"application_ready\"",
+          "\"leave without checking\"",
+          "\"desired_state_recorded_wait_for_reconciliation\""
+        ],
+        "answer": 2,
+        "why": "Acceptance of desired state is the start of observation, not the final application check."
+      },
+      {
+        "prompt": "The scheduler assigned the Pod, but the image cannot be downloaded. Which stage should you check?",
+        "options": [
+          "Events/runtime pull identity, network and registry; placement and container startup are different transitions.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "Events/runtime pull identity, network and registry; placement and container startup are different transitions."
+      },
+      {
+        "prompt": "Foundation review. Does a timeout definitely prove a firewall problem?",
+        "options": [
+          "Yes",
+          "No: check the stage and path",
+          "It proves the password is wrong"
+        ],
+        "answer": 1,
+        "why": "A timeout is an observation, not a single cause."
+      },
+      {
+        "prompt": "Foundation review. Does a successful TCP connection prove HTTP 200?",
+        "options": [
+          "Always",
+          "No, these are different layers",
+          "Only over Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "A connection does not determine the application response."
+      }
+    ],
+    "english": {
+      "en": "What happens after a Deployment is submitted?",
+      "ru": "Что происходит после отправки Deployment?",
+      "answer": "The API server validates and admits the object before storing it. Controllers work toward the desired replicas by managing ReplicaSets and Pods. The scheduler chooses a suitable node for each unscheduled Pod. The kubelet and runtime then prepare and start its containers. I would verify readiness and application behavior afterward, because accepting the Deployment is only the beginning of that process.",
+      "translation": "API server проверяет объект и admission перед сохранением. Controllers поддерживают желаемые replicas через ReplicaSets и Pods. Scheduler выбирает подходящий node для неназначенного Pod. Kubelet и runtime подготавливают и запускают containers. Затем нужно проверить readiness и работу приложения: принятие Deployment — только начало процесса.",
+      "logic": "The executors and separate stages of the result are named. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Does the scheduler pull images?",
+          "Скачивает ли scheduler images?"
+        ],
+        [
+          "What if a Pod is deleted?",
+          "Что если Pod удалён?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "resource",
+        "ru": "ресурс",
+        "example": "Each resource needs a clear owner."
+      },
+      {
+        "en": "container",
+        "ru": "контейнер",
+        "example": "The container starts a process from the image."
+      },
+      {
+        "en": "capacity",
+        "ru": "доступная вычислительная ёмкость",
+        "example": "The nodes need enough capacity for the new Pods."
+      },
+      {
+        "en": "identity",
+        "ru": "кто выполняет действие",
+        "example": "First, identify the caller identity."
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Which controller is responsible for bringing this resource back to the desired state? — Which controller is responsible for bringing this resource to the desired state? Name the observed object and the responsible mechanism.",
+    "sources": [
+      "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
+      "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/",
+      "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+      "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
+      "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+      "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+      "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://kubernetes.io/docs/concepts/services-networking/gateway/",
+      "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/init-containers/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+      "https://kubernetes.io/docs/concepts/",
+      "https://helm.sh/docs/topics/charts/",
+      "https://argo-cd.readthedocs.io/en/stable/"
+    ]
+  },
+  {
+    "day": 74,
+    "title": "Pod, Deployment and ReplicaSet",
+    "lead": "Explain the owner of a Pod and the consequences of recreating it. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Explain the owner of a Pod and the consequences of recreating it",
+    "prerequisite": "The preceding course days, especially day 73. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "Deployment owner",
+        "body": [
+          "A Deployment manages ReplicaSets, which manage a set of Pods.",
+          "A Pod is replaceable; editing one managed Pod is not a lasting change to its template. Changing the Pod template creates a new rollout version according to the strategy. Available capacity, readiness and confirmation of the required image are needed, rather than only the desired replica count."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "API validation and admission happen before an accepted object is stored. The Deployment controller manages ReplicaSets; their controller maintains Pods. The scheduler selects a node for a Pod that has not been assigned yet; the kubelet and runtime start containers with the required network and volumes.",
+          "A Horizontal Pod Autoscaler (HPA) changes the target replica count based on metrics. A node autoscaler changes computing capacity according to its implementation and limits. Creating new Pods does not guarantee room to place them, and new nodes do not guarantee dependency availability."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Change the owner's source of desired state, or the controller may restore the previous state.",
+          "The owner chain, rollout status and actual image of the relevant Pods. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "Deployment owner",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 74 diagram: diagnostic logic, not physical topology. Change the owner's source of desired state, or the controller may restore the previous state. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"managedBy\": \"Deployment\", \"editedObject\": \"individual_pod\", \"templateImage\": \"old\"}. Change the owner's source of desired state, or the controller may restore the previous state. Check in the real system: The owner chain, rollout status and actual image of the relevant Pods.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 74",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 74 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 74 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The owner chain, rollout status and actual image of the relevant Pods. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 74 scenario in the editor below or create it with the CLI command. Goal: Explain the owner of a Pod and the consequences of recreating it. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "One managed Pod was deleted. Why did it appear again?",
+    "solution": "Required changes in the local model: {\"editedObject\": \"deployment_template\", \"templateImage\": \"training-v2\"}. Change the owner's source of desired state, or the controller may restore the previous state. New condition: The controller sees fewer replicas than desired and creates a replacement; deletion does not change the template/desired count.",
+    "errors": [
+      "“kubectl started the container on the server.” kubectl sends an API request; other components perform the startup.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis.",
+          "Change the owner's source of desired state, or the controller may restore the previous state."
+        ],
+        "answer": 2,
+        "why": "A Pod is replaceable; editing one managed Pod is not a lasting change to its template. Changing the Pod template creates a new rollout version according to the strategy. Available capacity, readiness and confirmation of the required image are needed, rather than only the desired replica count."
+      },
+      {
+        "prompt": "Which value of the editedObject field matches the condition in this scenario?",
+        "options": [
+          "\"deployment_template\"",
+          "\"individual_pod\"",
+          "\"leave without checking\""
+        ],
+        "answer": 0,
+        "why": "Change the owner's source of desired state, or the controller may restore the previous state."
+      },
+      {
+        "prompt": "One managed Pod was deleted. Why did it appear again?",
+        "options": [
+          "Always repeat the previous change without checking the changed conditions.",
+          "The controller sees fewer replicas than desired and creates a replacement; deletion does not change the template/desired count.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "The controller sees fewer replicas than desired and creates a replacement; deletion does not change the template/desired count."
+      },
+      {
+        "prompt": "Foundation review. What distinguishes TCP endpoints on one IP?",
+        "options": [
+          "Port",
+          "Git branch name",
+          "File size"
+        ],
+        "answer": 0,
+        "why": "A port belongs to a transport endpoint."
+      },
+      {
+        "prompt": "Foundation review. What does binding to 127.0.0.1 mean?",
+        "options": [
+          "All computers in the world",
+          "All AWS accounts",
+          "Loopback of this network environment"
+        ],
+        "answer": 2,
+        "why": "Loopback is local to the current network namespace/host."
+      }
+    ],
+    "english": {
+      "en": "What happens after a Deployment is submitted?",
+      "ru": "Что происходит после отправки Deployment?",
+      "answer": "The API server validates and admits the object before storing it. Controllers work toward the desired replicas by managing ReplicaSets and Pods. The scheduler chooses a suitable node for each unscheduled Pod. The kubelet and runtime then prepare and start its containers. I would verify readiness and application behavior afterward, because accepting the Deployment is only the beginning of that process.",
+      "translation": "API server проверяет объект и admission перед сохранением. Controllers поддерживают желаемые replicas через ReplicaSets и Pods. Scheduler выбирает подходящий node для неназначенного Pod. Kubelet и runtime подготавливают и запускают containers. Затем нужно проверить readiness и работу приложения: принятие Deployment — только начало процесса.",
+      "logic": "The executors and separate stages of the result are named. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Does the scheduler pull images?",
+          "Скачивает ли scheduler images?"
+        ],
+        [
+          "What if a Pod is deleted?",
+          "Что если Pod удалён?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "resource",
+        "ru": "ресурс",
+        "example": "Each resource needs a clear owner."
+      },
+      {
+        "en": "container",
+        "ru": "контейнер",
+        "example": "The container starts a process from the image."
+      },
+      {
+        "en": "capacity",
+        "ru": "доступная вычислительная ёмкость",
+        "example": "The nodes need enough capacity for the new Pods."
+      },
+      {
+        "en": "identity",
+        "ru": "кто выполняет действие",
+        "example": "First, identify the caller identity."
+      },
+      {
+        "en": "verify",
+        "ru": "подтвердить проверкой",
+        "example": "Verify the running version through the real route."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I would inspect the owning Deployment instead of editing a managed Pod directly. — I would inspect the owning Deployment instead of changing a managed Pod directly. Explain what the controller can recreate.",
+    "sources": [
+      "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
+      "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/",
+      "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+      "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
+      "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+      "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+      "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://kubernetes.io/docs/concepts/services-networking/gateway/",
+      "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/init-containers/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+      "https://kubernetes.io/docs/concepts/",
+      "https://helm.sh/docs/topics/charts/",
+      "https://argo-cd.readthedocs.io/en/stable/"
+    ]
+  },
+  {
+    "day": 75,
+    "title": "Service, DNS and EndpointSlices",
+    "lead": "Connect a service address to suitable backend endpoints. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Connect a service address to suitable backend endpoints",
+    "prerequisite": "The preceding course days, especially day 74. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "EndpointSlice",
+        "body": [
+          "An EndpointSlice describes endpoint addresses and conditions associated with a service.",
+          "A Service selector chooses matching Pods by labels, and a controller forms endpoints based on their state. targetPort leads to the application port; the Service port is the client interface. A Service DNS name does not prove that ready backend endpoints exist. Different network implementations may handle the path differently."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "For a selector-based Service, a controller matches Pod labels and maintains EndpointSlices. Check the namespace, selector, targetPort and ready conditions. The physical data path depends on the service implementation and load-balancer target mode.",
+          "The Kubernetes API stores desired objects. Controllers observe state and perform reconciliation: bringing actual state into line with desired state. The scheduler assigns a Pod to a suitable node; the kubelet on the node organizes startup through the container runtime. API acceptance of an object does not yet mean the container is serving requests."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "A label mismatch excludes the required endpoints even if the process and port are healthy.",
+          "The Service selector, Pod labels, readiness and EndpointSlices compared together. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "EndpointSlice",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 75 diagram: diagnostic logic, not physical topology. A label mismatch excludes the required endpoints even if the process and port are healthy. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"selector\": {\"app\": \"api\"}, \"podLabels\": {\"app\": \"worker\"}, \"ready\": true, \"targetPort\": 5000, \"processPort\": 5000}. A label mismatch excludes the required endpoints even if the process and port are healthy. Check in the real system: The Service selector, Pod labels, readiness and EndpointSlices compared together.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 75",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 75 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 75 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The Service selector, Pod labels, readiness and EndpointSlices compared together. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 75 scenario in the editor below or create it with the CLI command. Goal: Connect a service address to suitable backend endpoints. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "Labels match, but Ready=false. Why might the Service still not send ordinary traffic?",
+    "solution": "Required changes in the local model: {\"selector.app\": \"worker\"}. A label mismatch excludes the required endpoints even if the process and port are healthy. New condition: Check readiness and endpoint conditions; DNS/selector are not the only conditions on the path.",
+    "errors": [
+      "Assuming matching Service and Deployment names define selection. Selector/labels and namespace matter.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A label mismatch excludes the required endpoints even if the process and port are healthy.",
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis."
+        ],
+        "answer": 0,
+        "why": "A Service selector chooses matching Pods by labels, and a controller forms endpoints based on their state. targetPort leads to the application port; the Service port is the client interface. A Service DNS name does not prove that ready backend endpoints exist. Different network implementations may handle the path differently."
+      },
+      {
+        "prompt": "Which value of the selector.app field matches the condition in this scenario?",
+        "options": [
+          "\"leave without checking\"",
+          "\"worker\"",
+          "\"api\""
+        ],
+        "answer": 1,
+        "why": "A label mismatch excludes the required endpoints even if the process and port are healthy."
+      },
+      {
+        "prompt": "Labels match, but Ready=false. Why might the Service still not send ordinary traffic?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions.",
+          "Check readiness and endpoint conditions; DNS/selector are not the only conditions on the path."
+        ],
+        "answer": 2,
+        "why": "Check readiness and endpoint conditions; DNS/selector are not the only conditions on the path."
+      },
+      {
+        "prompt": "Foundation review. Does a successful TCP connection prove HTTP 200?",
+        "options": [
+          "Always",
+          "No, these are different layers",
+          "Only over Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "A connection does not determine the application response."
+      },
+      {
+        "prompt": "Foundation review. Does UDP itself guarantee delivery and ordering?",
+        "options": [
+          "No",
+          "Yes",
+          "Only for port 53"
+        ],
+        "answer": 0,
+        "why": "Higher-level protocols may add these guarantees."
+      }
+    ],
+    "english": {
+      "en": "How does a Service find the right Pods?",
+      "ru": "Как Service находит нужные Pods?",
+      "answer": "For a selector-based Service, Kubernetes matches Pod labels and maintains EndpointSlices for the backends. I would check the namespace, selector, target port, and endpoint readiness. A running Pod may still be excluded from normal traffic. I would also identify the actual network implementation, because the Service abstraction does not require every external packet to pass through a separate proxy process.",
+      "translation": "Для Service с selector Kubernetes сопоставляет labels Pods и поддерживает EndpointSlices backend. Я проверил бы namespace, selector, targetPort и готовность endpoints. Running Pod может быть исключён из обычного трафика. Также определил бы реализацию сети: Service abstraction не требует, чтобы каждый внешний пакет проходил через отдельный proxy-процесс.",
+      "logic": "A logical relationship is explained, with a qualification about the physical path. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What if EndpointSlices are empty?",
+          "Что если EndpointSlices пусты?"
+        ],
+        [
+          "Can targetPort be wrong?",
+          "Может targetPort быть неверным?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "traffic",
+        "ru": "сетевой трафик",
+        "example": "Send only a small share of traffic to the new version."
+      },
+      {
+        "en": "endpoint",
+        "ru": "конечная точка",
+        "example": "This endpoint reports the application version."
+      },
+      {
+        "en": "route",
+        "ru": "маршрут",
+        "example": "The route sends traffic to the backend."
+      },
+      {
+        "en": "response",
+        "ru": "ответ системы",
+        "example": "Check the response status and body."
+      },
+      {
+        "en": "narrow down",
+        "ru": "сузить круг причин",
+        "example": "That check will narrow down the possible causes."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Do the Service selector and Pod labels match? — Do the Service selector and Pod labels match? Compare the actual values, then check endpoints.",
+    "sources": [
+      "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
+      "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/",
+      "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+      "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
+      "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+      "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+      "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://kubernetes.io/docs/concepts/services-networking/gateway/",
+      "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/init-containers/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+      "https://kubernetes.io/docs/concepts/",
+      "https://helm.sh/docs/topics/charts/",
+      "https://argo-cd.readthedocs.io/en/stable/"
+    ]
+  },
+  {
+    "day": 76,
+    "title": "Readiness, liveness and startup",
+    "lead": "Choose a check according to its purpose. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Choose a check according to its purpose",
+    "prerequisite": "The preceding course days, especially day 75. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "probe purpose",
+        "body": [
+          "Startup, readiness and liveness answer different questions about the container lifecycle.",
+          "Startup gives a slow start its own budget; readiness shows whether the container can accept traffic; liveness can cause a container restart when it fails. Including a shared database in liveness can restart many healthy processes when that database fails and make the incident worse. Probes need a real handler contract and budget."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Startup allows subsequent probes after startup succeeds. Readiness affects whether a Pod receives ordinary traffic. After a failure threshold, liveness causes container termination followed by restart according to policy. The conditions should reflect whether this particular action can fix the problem.",
+          "A Deployment manages ReplicaSets, which maintain Pods. A Service defines a stable access point and backend selection; EndpointSlices contain endpoint information. These are two relationships to the same Pods: managing instances and directing traffic. A Service does not create Pods."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Do not turn an external database failure into endless restarts; assess function readiness separately.",
+          "Separate expected startup/readiness/liveness behavior under different failures. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "probe purpose",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 76 diagram: diagnostic logic, not physical topology. Do not turn an external database failure into endless restarts; assess function readiness separately. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"databaseDown\": true, \"livenessDependsOnDB\": true, \"readinessDependsOnRequiredDB\": false}. Do not turn an external database failure into endless restarts; assess function readiness separately. Check in the real system: Separate expected startup/readiness/liveness behavior under different failures.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 76",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 76 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 76 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Separate expected startup/readiness/liveness behavior under different failures. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 76 scenario in the editor below or create it with the CLI command. Goal: Choose a check according to its purpose. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The application takes 120 seconds to start, but liveness restarts it earlier. What should you check?",
+    "solution": "Required changes in the local model: {\"livenessDependsOnDB\": false, \"readinessDependsOnRequiredDB\": true}. Do not turn an external database failure into endless restarts; assess function readiness separately. New condition: The startup probe/budget and actual readiness time, instead of increasing every timeout without control.",
+    "errors": [
+      "Using one expensive database check for all probes without analysis. A shared database failure can cause cascading restarts.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without analysis.",
+          "Do not turn an external database failure into endless restarts; assess function readiness separately.",
+          "A successful status from the previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "Startup gives a slow start its own budget; readiness shows whether the container can accept traffic; liveness can cause a container restart when it fails. Including a shared database in liveness can restart many healthy processes when that database fails and make the incident worse. Probes need a real handler contract and budget."
+      },
+      {
+        "prompt": "Which value of the livenessDependsOnDB field matches the condition in this scenario?",
+        "options": [
+          "true",
+          "\"leave without checking\"",
+          "false"
+        ],
+        "answer": 2,
+        "why": "Do not turn an external database failure into endless restarts; assess function readiness separately."
+      },
+      {
+        "prompt": "The application takes 120 seconds to start, but liveness restarts it earlier. What should you check?",
+        "options": [
+          "The startup probe/budget and actual readiness time, instead of increasing every timeout without control.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "The startup probe/budget and actual readiness time, instead of increasing every timeout without control."
+      },
+      {
+        "prompt": "Foundation review. What does binding to 127.0.0.1 mean?",
+        "options": [
+          "All computers in the world",
+          "All AWS accounts",
+          "Loopback of this network environment"
+        ],
+        "answer": 2,
+        "why": "Loopback is local to the current network namespace/host."
+      },
+      {
+        "prompt": "Foundation review. Does a timeout definitely prove a firewall problem?",
+        "options": [
+          "Yes",
+          "No: check the stage and path",
+          "It proves the password is wrong"
+        ],
+        "answer": 1,
+        "why": "A timeout is an observation, not a single cause."
+      }
+    ],
+    "english": {
+      "en": "How do startup, readiness, and liveness probes differ?",
+      "ru": "Чем различаются startup, readiness и liveness probes?",
+      "answer": "Startup checks whether initialization has completed before the other probes begin. Readiness controls whether the Pod should receive normal traffic. Liveness detects a failure that a container restart may resolve. I would avoid making liveness fail just because a shared dependency is temporarily unavailable, since restarting every instance can make the incident worse.",
+      "translation": "Startup проверяет завершение инициализации до начала остальных probes. Readiness управляет допуском Pod к обычному трафику. Liveness обнаруживает отказ, который может исправить restart container. Я избегал бы падения liveness только из-за временной недоступности общей зависимости: перезапуск всех экземпляров может усугубить инцидент.",
+      "logic": "The question asked by the check is matched to the effect of its failure. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Does readiness failure restart the container?",
+          "Перезапускает ли readiness failure container?"
+        ],
+        [
+          "What happens when startup fails repeatedly?",
+          "Что при повторяющемся отказе startup?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "threshold",
+        "ru": "порог",
+        "example": "Set the threshold using measured behavior."
+      },
+      {
+        "en": "failure",
+        "ru": "сбой, отказ",
+        "example": "A dependency failure can affect several services."
+      },
+      {
+        "en": "reliable",
+        "ru": "надёжный",
+        "example": "A reliable system needs tested recovery."
+      },
+      {
+        "en": "rollout",
+        "ru": "процесс выпуска версии",
+        "example": "Watch errors during the rollout."
+      },
+      {
+        "en": "impact",
+        "ru": "влияние, последствия",
+        "example": "What is the user impact?"
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Should this failure stop traffic, restart the container, or allow more startup time? — Should this failure stop traffic, restart the container, or allow more startup time? Separate the roles of readiness, liveness and startup.",
+    "sources": [
+      "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
+      "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/",
+      "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+      "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
+      "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+      "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+      "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://kubernetes.io/docs/concepts/services-networking/gateway/",
+      "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/init-containers/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+      "https://kubernetes.io/docs/concepts/",
+      "https://helm.sh/docs/topics/charts/",
+      "https://argo-cd.readthedocs.io/en/stable/"
+    ]
+  },
+  {
+    "day": 77,
+    "title": "Configuration, secrets, RBAC and workload identity",
+    "lead": "Distinguish configuration, Kubernetes authorization and AWS permissions. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Distinguish configuration, Kubernetes authorization and AWS permissions",
+    "prerequisite": "The preceding course days, especially day 76. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "authorization layers",
+        "body": [
+          "Kubernetes RBAC and AWS IAM limit different API actions.",
+          "A ConfigMap stores configuration; a Secret encodes data, but base64 does not encrypt it. RBAC controls Kubernetes API verbs/resources; workload identity gives an application a supported path to AWS permissions. NetworkPolicy affects network flows when enforced by a plugin. You cannot fix IAM AccessDenied with the cluster-admin role."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "An AWS identity may identify the user, but the Kubernetes API requires authorization for the action. EKS access entries/policies and RBAC are used according to the configuration. Network connectivity errors, authentication errors and Forbidden are different symptoms. API verbs do not control ordinary packets between applications.",
+          "A secret is a sensitive value that grants access or protects data. Storage, delivery, use, logging and rotation form one lifecycle. Base64 is an encoding method, not encryption. Encryption at rest does not prevent an authorized identity from reading the data."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Choose the correct identity layer and do not present base64 as storage protection.",
+          "An API/action/principal/resource matrix without granting broad privileges. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "authorization layers",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 77 diagram: diagnostic logic, not physical topology. Choose the correct identity layer and do not present base64 as storage protection. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"symptom\": \"s3_AccessDenied\", \"fix\": \"cluster_admin\", \"secretIsEncryptedBecauseBase64\": true}. Choose the correct identity layer and do not present base64 as storage protection. Check in the real system: An API/action/principal/resource matrix without granting broad privileges.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 77",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 77 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 77 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "An API/action/principal/resource matrix without granting broad privileges. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 77 scenario in the editor below or create it with the CLI command. Goal: Distinguish configuration, Kubernetes authorization and AWS permissions. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The Kubernetes API returned Forbidden for get pods. Is this an S3 IAM policy issue?",
+    "solution": "Required changes in the local model: {\"fix\": \"inspect_workload_aws_identity_policy\", \"secretIsEncryptedBecauseBase64\": false}. Choose the correct identity layer and do not present base64 as storage protection. New condition: This is a separate Kubernetes authorization task after establishing the required identity/connectivity.",
+    "errors": [
+      "Granting cluster-admin for any Forbidden response. First establish the required resource, verb and namespace.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis.",
+          "Choose the correct identity layer and do not present base64 as storage protection."
+        ],
+        "answer": 2,
+        "why": "A ConfigMap stores configuration; a Secret encodes data, but base64 does not encrypt it. RBAC controls Kubernetes API verbs/resources; workload identity gives an application a supported path to AWS permissions. NetworkPolicy affects network flows when enforced by a plugin. You cannot fix IAM AccessDenied with the cluster-admin role."
+      },
+      {
+        "prompt": "Which value of the fix field matches the condition in this scenario?",
+        "options": [
+          "\"inspect_workload_aws_identity_policy\"",
+          "\"cluster_admin\"",
+          "\"leave without checking\""
+        ],
+        "answer": 0,
+        "why": "Choose the correct identity layer and do not present base64 as storage protection."
+      },
+      {
+        "prompt": "The Kubernetes API returned Forbidden for get pods. Is this an S3 IAM policy issue?",
+        "options": [
+          "Always repeat the previous change without checking the changed conditions.",
+          "This is a separate Kubernetes authorization task after establishing the required identity/connectivity.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "This is a separate Kubernetes authorization task after establishing the required identity/connectivity."
+      },
+      {
+        "prompt": "Foundation review. How can you describe this experience honestly?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not give you someone else's experience or production results."
+      },
+      {
+        "prompt": "Foundation review. A new invalid interval error appeared after chmod. What does this mean?",
+        "options": [
+          "The first change could not have made sense",
+          "The next failure condition has been discovered",
+          "Set 777 immediately"
+        ],
+        "answer": 1,
+        "why": "Removing conditions one by one can reveal the next failure."
+      }
+    ],
+    "english": {
+      "en": "What is the difference between authenticating to EKS and being authorized by Kubernetes?",
+      "ru": "Чем отличается authentication в EKS от authorization Kubernetes?",
+      "answer": "Authentication establishes the caller identity; authorization decides whether that caller can perform the requested API action. In EKS, I would check the configured access mechanism and relevant Kubernetes permissions. I would distinguish network failure, authentication failure, and Forbidden. Having kubeconfig or AWS permissions does not automatically mean the user may read secrets or modify workloads in every namespace.",
+      "translation": "Authentication устанавливает identity, authorization разрешает конкретное API-действие. В EKS я проверил бы настроенный access mechanism и Kubernetes permissions. Различил бы network failure, authentication failure и Forbidden. Наличие kubeconfig или AWS permissions не означает автоматического права читать secrets и менять workloads во всех namespaces.",
+      "logic": "Checks match the stages of access. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What does a RoleBinding connect?",
+          "Что связывает RoleBinding?"
+        ],
+        [
+          "Does a namespace isolate all network traffic?",
+          "Изолирует ли namespace весь трафик?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "identity",
+        "ru": "кто выполняет действие",
+        "example": "First, identify the caller identity."
+      },
+      {
+        "en": "permission",
+        "ru": "разрешение, право",
+        "example": "The role needs permission to read the object."
+      },
+      {
+        "en": "secret",
+        "ru": "секрет",
+        "example": "Do not print the secret in the log."
+      },
+      {
+        "en": "token",
+        "ru": "токен",
+        "example": "The token has a limited lifetime."
+      },
+      {
+        "en": "prevent",
+        "ru": "предотвратить",
+        "example": "A check can prevent this specific mistake."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Which identity needs access: the runner, the node, or the application? — Which identity needs access: the runner, the node, or the application itself? Link the permission to the requester.",
+    "sources": [
+      "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+      "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html",
+      "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html",
+      "https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html",
+      "https://kubernetes.io/docs/concepts/configuration/secret/",
+      "https://docs.aws.amazon.com/eks/latest/userguide/access-policy-permissions.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/create-node-role.html",
+      "https://kubernetes.io/docs/concepts/",
+      "https://helm.sh/docs/topics/charts/",
+      "https://argo-cd.readthedocs.io/en/stable/"
+    ]
+  },
+  {
+    "day": 78,
+    "title": "Requests, limits, Pending and OOM",
+    "lead": "Distinguish Pod placement, resource shortage and process termination. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Distinguish Pod placement, resource shortage and process termination",
+    "prerequisite": "The preceding course days, especially day 77. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "resource request",
+        "body": [
+          "A request participates in scheduling; a limit restricts usage according to resource/runtime rules.",
+          "Pending is not one specific explanation: inspect events, requests, affinity, taints and volumes. A CPU limit can cause throttling; a memory limit can cause an OOM kill under the relevant conditions. Free node memory does not remove a cgroup limit. Desired replicas do not automatically create node capacity."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Pending includes time waiting for assignment and container preparation. Check PodScheduled, nodeName, Events and container/init states. FailedScheduling points to requests, constraints and capacity; after assignment, causes may involve image pulls, volumes or an init container.",
+          "The Kubernetes API stores desired objects. Controllers observe state and perform reconciliation: bringing actual state into line with desired state. The scheduler assigns a Pod to a suitable node; the kubelet on the node organizes startup through the container runtime. API acceptance of an object does not yet mean the container is serving requests."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "A request that does not fit is a placement issue, not liveness of a container that has not started yet.",
+          "Scheduler events separate from the container termination reason and metrics. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "resource request",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 78 diagram: diagnostic logic, not physical topology. A request that does not fit is a placement issue, not liveness of a container that has not started yet. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"nodeAllocatableMi\": 1024, \"podRequestMi\": 2048, \"state\": \"Pending\", \"fix\": \"increase_liveness_timeout\"}. A request that does not fit is a placement issue, not liveness of a container that has not started yet. Check in the real system: Scheduler events separate from the container termination reason and metrics.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 78",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 78 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 78 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Scheduler events separate from the container termination reason and metrics. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 78 scenario in the editor below or create it with the CLI command. Goal: Distinguish Pod placement, resource shortage and process termination. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The Pod was running and became OOMKilled. Is this the same Pending case?",
+    "solution": "Required changes in the local model: {\"fix\": \"adjust_request_or_available_capacity\"}. A request that does not fit is a placement issue, not liveness of a container that has not started yet. New condition: No: distinguish assignment/placement from process termination; investigate actual usage and the memory limit.",
+    "errors": [
+      "Looking for application logs from a container that has not started, or reducing a request without checking the cause.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A request that does not fit is a placement issue, not liveness of a container that has not started yet.",
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis."
+        ],
+        "answer": 0,
+        "why": "Pending is not one specific explanation: inspect events, requests, affinity, taints and volumes. A CPU limit can cause throttling; a memory limit can cause an OOM kill under the relevant conditions. Free node memory does not remove a cgroup limit. Desired replicas do not automatically create node capacity."
+      },
+      {
+        "prompt": "Which value of the fix field matches the condition in this scenario?",
+        "options": [
+          "\"leave without checking\"",
+          "\"adjust_request_or_available_capacity\"",
+          "\"increase_liveness_timeout\""
+        ],
+        "answer": 1,
+        "why": "A request that does not fit is a placement issue, not liveness of a container that has not started yet."
+      },
+      {
+        "prompt": "The Pod was running and became OOMKilled. Is this the same Pending case?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions.",
+          "No: distinguish assignment/placement from process termination; investigate actual usage and the memory limit."
+        ],
+        "answer": 2,
+        "why": "No: distinguish assignment/placement from process termination; investigate actual usage and the memory limit."
+      },
+      {
+        "prompt": "Foundation review. Does a timeout definitely prove a firewall problem?",
+        "options": [
+          "Yes",
+          "No: check the stage and path",
+          "It proves the password is wrong"
+        ],
+        "answer": 1,
+        "why": "A timeout is an observation, not a single cause."
+      },
+      {
+        "prompt": "Foundation review. Does a successful TCP connection prove HTTP 200?",
+        "options": [
+          "Always",
+          "No, these are different layers",
+          "Only over Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "A connection does not determine the application response."
+      }
+    ],
+    "english": {
+      "en": "How would you investigate a Pending Pod?",
+      "ru": "Как исследовать Pod в фазе Pending?",
+      "answer": "I would first check whether the Pod has been assigned to a node. If it has not, I would inspect scheduling events, requests, taints, affinity, and available capacity. If it has, I would inspect image pull, volume, and init-container events. Pending is a phase covering several stages, so I would let the observed state determine the next check.",
+      "translation": "Сначала я проверил бы, назначен ли Pod на node. Если нет, изучил бы scheduling events, requests, taints, affinity и capacity. Если назначен, проверил бы image pull, volumes и init-container events. Pending включает несколько этапов, поэтому следующую проверку должно определять наблюдаемое состояние.",
+      "logic": "Diagnosis starts with an observation that separates possible causes. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Could a toleration guarantee scheduling?",
+          "Гарантирует ли toleration размещение?"
+        ],
+        [
+          "Can total free CPU mislead you?",
+          "Может суммарная свободная CPU вводить в заблуждение?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "scale",
+        "ru": "масштабировать",
+        "example": "Scale the application after checking the bottleneck."
+      },
+      {
+        "en": "capacity",
+        "ru": "доступная вычислительная ёмкость",
+        "example": "The nodes need enough capacity for the new Pods."
+      },
+      {
+        "en": "bottleneck",
+        "ru": "узкое место",
+        "example": "More Pods will not remove a database bottleneck."
+      },
+      {
+        "en": "throughput",
+        "ru": "объём работы за единицу времени",
+        "example": "Throughput may fall while requests queue up."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I would read the Pod events before deciding that we need another node. — Before deciding that another node is needed, I would read the Pod events. Name the cause of Pending, as well as the status.",
+    "sources": [
+      "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
+      "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/",
+      "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+      "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
+      "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+      "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+      "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://kubernetes.io/docs/concepts/services-networking/gateway/",
+      "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/init-containers/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+      "https://kubernetes.io/docs/concepts/",
+      "https://helm.sh/docs/topics/charts/",
+      "https://argo-cd.readthedocs.io/en/stable/"
+    ]
+  },
+  {
+    "day": 79,
+    "title": "PVC, PV and stateful workloads",
+    "lead": "Separate the process lifecycle from data. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Separate the process lifecycle from data",
+    "prerequisite": "The preceding course days, especially day 78. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "PVC lifecycle",
+        "body": [
+          "A PVC requests persistent storage; a PV describes the provided resource and its lifecycle.",
+          "StorageClass, access mode, topology and reclaim policy affect binding and deletion. A StatefulSet provides ordered identity/claims, but does not implement database backup or replication. After recreation, check reference data and the application; a Bound PVC alone is insufficient."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "A StatefulSet defines stable identities and specific management of Pods/storage claims. It is not a database replication or backup engine. A PersistentVolumeClaim (PVC) requests storage; a PersistentVolume (PV) describes the provided resource. Reclaim policy and storage topology affect the lifecycle.",
+          "A Deployment manages ReplicaSets, which maintain Pods. A Service defines a stable access point and backend selection; EndpointSlices contain endpoint information. These are two relationships to the same Pods: managing instances and directing traffic. A Service does not create Pods."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Check actual values after a lifecycle action; the result is not a universal backup.",
+          "The Pod/PVC/PV/topology relationship and restored reference data. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "PVC lifecycle",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 79 diagram: diagnostic logic, not physical topology. Check actual values after a lifecycle action; the result is not a universal backup. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"podRecreated\": true, \"pvcBound\": true, \"controlRowsVerified\": false, \"claim\": \"data_safe\"}. Check actual values after a lifecycle action; the result is not a universal backup. Check in the real system: The Pod/PVC/PV/topology relationship and restored reference data.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 79",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 79 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 79 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The Pod/PVC/PV/topology relationship and restored reference data. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 79 scenario in the editor below or create it with the CLI command. Goal: Separate the process lifecycle from data. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The PVC was deleted with reclaim policy Delete. Should you expect the PV to be preserved automatically?",
+    "solution": "Required changes in the local model: {\"controlRowsVerified\": true, \"claim\": \"specific_data_check_passed\"}. Check actual values after a lifecycle action; the result is not a universal backup. New condition: This is not guaranteed: understand the policy/provider and have a separate backup before such an action.",
+    "errors": [
+      "“Set replicas: 3 and we get a replicated database.” The application must support correct replication.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without analysis.",
+          "Check actual values after a lifecycle action; the result is not a universal backup.",
+          "A successful status from the previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "StorageClass, access mode, topology and reclaim policy affect binding and deletion. A StatefulSet provides ordered identity/claims, but does not implement database backup or replication. After recreation, check reference data and the application; a Bound PVC alone is insufficient."
+      },
+      {
+        "prompt": "Which value of the controlRowsVerified field matches the condition in this scenario?",
+        "options": [
+          "false",
+          "\"leave without checking\"",
+          "true"
+        ],
+        "answer": 2,
+        "why": "Check actual values after a lifecycle action; the result is not a universal backup."
+      },
+      {
+        "prompt": "The PVC was deleted with reclaim policy Delete. Should you expect the PV to be preserved automatically?",
+        "options": [
+          "This is not guaranteed: understand the policy/provider and have a separate backup before such an action.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "This is not guaranteed: understand the policy/provider and have a separate backup before such an action."
+      },
+      {
+        "prompt": "Foundation review. A new invalid interval error appeared after chmod. What does this mean?",
+        "options": [
+          "The first change could not have made sense",
+          "The next failure condition has been discovered",
+          "Set 777 immediately"
+        ],
+        "answer": 1,
+        "why": "Removing conditions one by one can reveal the next failure."
+      },
+      {
+        "prompt": "Foundation review. What verifies the worker's function?",
+        "options": [
+          "Only a saved config",
+          "Only a successful chmod",
+          "A new expected action linked to the run"
+        ],
+        "answer": 2,
+        "why": "Changing a setting is not the same as performing a function."
+      }
+    ],
+    "english": {
+      "en": "Does a StatefulSet protect application data?",
+      "ru": "Защищает ли StatefulSet данные приложения?",
+      "answer": "A StatefulSet helps manage stable Pod identities and storage associations, but it does not provide database backups or correctness by itself. I would check PVCs, storage class, topology, access modes, and reclaim behavior. I would also examine the application’s replication and recovery process. Stable names and retained volumes are useful, but they do not prove that lost or corrupted data can be recovered.",
+      "translation": "StatefulSet помогает поддерживать стабильные идентичности Pods и связь со storage, но сам не обеспечивает database backups или корректность данных. Я проверил бы PVC, storage class, topology, access modes и reclaim behavior. Затем replication и recovery приложения. Стабильные имена и сохранённые volumes полезны, но не доказывают восстановление потерянных или повреждённых данных.",
+      "logic": "Instance management and content protection are distinguished. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Could a volume bind to one zone?",
+          "Может volume быть привязан к одной зоне?"
+        ],
+        [
+          "What happens when a PVC is deleted?",
+          "Что при удалении PVC?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "storage",
+        "ru": "хранилище",
+        "example": "Application data needs persistent storage."
+      },
+      {
+        "en": "dependency",
+        "ru": "зависимость",
+        "example": "The database is a shared dependency."
+      },
+      {
+        "en": "restore",
+        "ru": "восстановить из копии",
+        "example": "Restore the data in an isolated environment."
+      },
+      {
+        "en": "availability",
+        "ru": "доступность",
+        "example": "Availability depends on the whole request path."
+      },
+      {
+        "en": "ownership",
+        "ru": "зона ответственности",
+        "example": "Define ownership before the handoff."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Which volume contains the data, and what happens if the Pod is replaced? — Which volume contains the data, and what happens if the Pod is replaced? Separate the workload lifecycle from the storage lifecycle.",
+    "sources": [
+      "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
+      "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/",
+      "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+      "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
+      "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+      "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+      "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://kubernetes.io/docs/concepts/services-networking/gateway/",
+      "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/init-containers/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+      "https://kubernetes.io/docs/concepts/",
+      "https://helm.sh/docs/topics/charts/",
+      "https://argo-cd.readthedocs.io/en/stable/"
+    ]
+  },
+  {
+    "day": 80,
+    "title": "Ingress and HTTP 503",
+    "lead": "Diagnose the request path one verifiable step at a time. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Diagnose the request path one verifiable step at a time",
+    "prerequisite": "The preceding course days, especially day 79. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "Ingress path",
+        "body": [
+          "Ingress describes HTTP routing; a suitable controller implements it.",
+          "The client path may include an external LB, Ingress controller, Service, EndpointSlice and Pod port. Link a 503 code to the component that produced it and the specific upstream. Healthy Pods do not prove the Service selector, readiness or targetPort is correct. Do not try to fix the entire path with one arbitrary restart."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "502 relates to an invalid upstream response at the gateway; 503 to service unavailability; 504 to an upstream wait that did not finish in time. Implementations have their own conditions for generating codes. First find out who returned the response.",
+          "During diagnosis, preserve the hostname, path, method and client context. A request by IP can bypass DNS but also change Host or Server Name Indication (SNI), the name in the TLS handshake. A test with a different name does not always check the same system."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Zero endpoints narrow the issue to the Service/backend segment under the given observations.",
+          "The source of the 503 and sequential observations at each transition. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "Ingress path",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 80 diagram: diagnostic logic, not physical topology. Zero endpoints narrow the issue to the Service/backend segment under the given observations. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"podsReady\": true, \"serviceEndpoints\": 0, \"ingressStatus\": 503, \"fix\": \"restart_all_nodes\"}. Zero endpoints narrow the issue to the Service/backend segment under the given observations. Check in the real system: The source of the 503 and sequential observations at each transition.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 80",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 80 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 80 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "The source of the 503 and sequential observations at each transition. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 80 scenario in the editor below or create it with the CLI command. Goal: Diagnose the request path one verifiable step at a time. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "Endpoints exist, but the controller points to another Service port. What should you check?",
+    "solution": "Required changes in the local model: {\"fix\": \"inspect_service_selector_and_endpoints\"}. Zero endpoints narrow the issue to the Service/backend segment under the given observations. New condition: The routing reference and port mapping at the Ingress/Service boundary, followed by a new client request.",
+    "errors": [
+      "“503 means a Pod crashed.” A load balancer, proxy or the application itself may return the code.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis.",
+          "Zero endpoints narrow the issue to the Service/backend segment under the given observations."
+        ],
+        "answer": 2,
+        "why": "The client path may include an external LB, Ingress controller, Service, EndpointSlice and Pod port. Link a 503 code to the component that produced it and the specific upstream. Healthy Pods do not prove the Service selector, readiness or targetPort is correct. Do not try to fix the entire path with one arbitrary restart."
+      },
+      {
+        "prompt": "Which value of the fix field matches the condition in this scenario?",
+        "options": [
+          "\"inspect_service_selector_and_endpoints\"",
+          "\"restart_all_nodes\"",
+          "\"leave without checking\""
+        ],
+        "answer": 0,
+        "why": "Zero endpoints narrow the issue to the Service/backend segment under the given observations."
+      },
+      {
+        "prompt": "Endpoints exist, but the controller points to another Service port. What should you check?",
+        "options": [
+          "Always repeat the previous change without checking the changed conditions.",
+          "The routing reference and port mapping at the Ingress/Service boundary, followed by a new client request.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "The routing reference and port mapping at the Ingress/Service boundary, followed by a new client request."
+      },
+      {
+        "prompt": "Foundation review. Does a successful TCP connection prove HTTP 200?",
+        "options": [
+          "Always",
+          "No, these are different layers",
+          "Only over Wi-Fi"
+        ],
+        "answer": 1,
+        "why": "A connection does not determine the application response."
+      },
+      {
+        "prompt": "Foundation review. Does UDP itself guarantee delivery and ordering?",
+        "options": [
+          "No",
+          "Yes",
+          "Only for port 53"
+        ],
+        "answer": 0,
+        "why": "Higher-level protocols may add these guarantees."
+      }
+    ],
+    "english": {
+      "en": "How would you distinguish 502, 503, and 504?",
+      "ru": "Как различить HTTP 502, 503 и 504?",
+      "answer": "I would first identify which component generated the status code. A 502 generally points to an invalid upstream response, a 503 to service unavailability, and a 504 to an upstream timeout. I would use the proxy logs and backend health to narrow it down. The code alone does not tell me whether the application, routing, or capacity caused the failure.",
+      "translation": "Сначала я выяснил бы, какой компонент сгенерировал код. 502 обычно указывает на некорректный upstream-ответ, 503 — недоступность сервиса, 504 — timeout upstream. Для сужения причины использовал бы логи proxy и состояние backend. Один код не определяет, виноваты приложение, маршрутизация или capacity.",
+      "logic": "The standard meaning is given, with a qualification about the response source. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What headers or logs help?",
+          "Какие заголовки и логи помогут?"
+        ],
+        [
+          "Could all Pods be running?",
+          "Могут ли все Pods быть Running?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "traffic",
+        "ru": "сетевой трафик",
+        "example": "Send only a small share of traffic to the new version."
+      },
+      {
+        "en": "endpoint",
+        "ru": "конечная точка",
+        "example": "This endpoint reports the application version."
+      },
+      {
+        "en": "route",
+        "ru": "маршрут",
+        "example": "The route sends traffic to the backend."
+      },
+      {
+        "en": "response",
+        "ru": "ответ системы",
+        "example": "Check the response status and body."
+      },
+      {
+        "en": "narrow down",
+        "ru": "сузить круг причин",
+        "example": "That check will narrow down the possible causes."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "At which hop do we first observe the 503 response? — At which hop do we first observe the 503 response? Do not assign a cause based only on the status code.",
+    "sources": [
+      "https://man7.org/linux/man-pages/man8/ss.8.html",
+      "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "https://www.rfc-editor.org/rfc/rfc8446.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+      "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "https://kubernetes.io/docs/concepts/",
+      "https://helm.sh/docs/topics/charts/",
+      "https://argo-cd.readthedocs.io/en/stable/"
+    ]
+  },
+  {
+    "day": 81,
+    "title": "Scaling Pods and nodes",
+    "lead": "Distinguish HPA, node capacity and dependency limits. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Distinguish HPA, node capacity and dependency limits",
+    "prerequisite": "The preceding course days, especially day 80. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "HPA and node capacity",
+        "body": [
+          "HPA changes desired replicas based on metrics; node capacity limits placement.",
+          "For CPU-utilization HPA, requests and availability of the metrics pipeline usually matter. Increasing replicas can leave new Pods Pending. Node autoscaling is a different mechanism with its own constraints and quotas. A shared database/lock/downstream may limit throughput even after capacity is added."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "A request is used in scheduling and may be the basis for HPA CPU utilization. A CPU limit restricts CPU time through throttling; a memory limit may lead to OOM. HPA does not add nodes; a node autoscaler does not fix arbitrary network or policy restrictions.",
+          "The Kubernetes API stores desired objects. Controllers observe state and perform reconciliation: bringing actual state into line with desired state. The scheduler assigns a Pod to a suitable node; the kubelet on the node organizes startup through the container runtime. API acceptance of an object does not yet mean the container is serving requests."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "More desired replicas do not solve the inability to place Pods on nodes.",
+          "Separate HPA metrics, scheduling capacity and the application result. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "HPA and node capacity",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 81 diagram: diagnostic logic, not physical topology. More desired replicas do not solve the inability to place Pods on nodes. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"hpaDesired\": 8, \"nodePodCapacity\": 4, \"scheduled\": 4, \"fix\": \"increase_hpa_max_only\"}. More desired replicas do not solve the inability to place Pods on nodes. Check in the real system: Separate HPA metrics, scheduling capacity and the application result.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 81",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 81 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 81 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Separate HPA metrics, scheduling capacity and the application result. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 81 scenario in the editor below or create it with the CLI command. Goal: Distinguish HPA, node capacity and dependency limits. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "All 8 Pods are Ready, but throughput has not increased. What next?",
+    "solution": "Required changes in the local model: {\"fix\": \"investigate_node_capacity_and_constraints\"}. More desired replicas do not solve the inability to place Pods on nodes. New condition: Check the shared bottleneck, database connections and useful latency/throughput, rather than scaling endlessly.",
+    "errors": [
+      "Taking free host CPU as proof that a container is not throttled. It may have its own limit.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "More desired replicas do not solve the inability to place Pods on nodes.",
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis."
+        ],
+        "answer": 0,
+        "why": "For CPU-utilization HPA, requests and availability of the metrics pipeline usually matter. Increasing replicas can leave new Pods Pending. Node autoscaling is a different mechanism with its own constraints and quotas. A shared database/lock/downstream may limit throughput even after capacity is added."
+      },
+      {
+        "prompt": "Which value of the fix field matches the condition in this scenario?",
+        "options": [
+          "\"leave without checking\"",
+          "\"investigate_node_capacity_and_constraints\"",
+          "\"increase_hpa_max_only\""
+        ],
+        "answer": 1,
+        "why": "More desired replicas do not solve the inability to place Pods on nodes."
+      },
+      {
+        "prompt": "All 8 Pods are Ready, but throughput has not increased. What next?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions.",
+          "Check the shared bottleneck, database connections and useful latency/throughput, rather than scaling endlessly."
+        ],
+        "answer": 2,
+        "why": "Check the shared bottleneck, database connections and useful latency/throughput, rather than scaling endlessly."
+      },
+      {
+        "prompt": "Foundation review. What does binding to 127.0.0.1 mean?",
+        "options": [
+          "All computers in the world",
+          "All AWS accounts",
+          "Loopback of this network environment"
+        ],
+        "answer": 2,
+        "why": "Loopback is local to the current network namespace/host."
+      },
+      {
+        "prompt": "Foundation review. Does a timeout definitely prove a firewall problem?",
+        "options": [
+          "Yes",
+          "No: check the stage and path",
+          "It proves the password is wrong"
+        ],
+        "answer": 1,
+        "why": "A timeout is an observation, not a single cause."
+      }
+    ],
+    "english": {
+      "en": "How do requests and limits affect scaling?",
+      "ru": "Как requests и limits влияют на масштабирование?",
+      "answer": "Requests help scheduling and can be the baseline for CPU-based HPA utilization. Limits constrain runtime resources, with different effects for CPU and memory. HPA changes the desired replica count, while node autoscaling supplies suitable capacity. I would inspect metrics, requests, limits, and pending events together. More replicas will not help if none can be scheduled or a shared database is the bottleneck.",
+      "translation": "Requests участвуют в scheduling и могут служить базой CPU utilization HPA. Limits ограничивают runtime-ресурсы с разным эффектом для CPU и памяти. HPA меняет replicas, node autoscaling добавляет подходящую capacity. Я проверил бы metrics, requests, limits и Pending events вместе. Новые replicas не помогут, если не размещаются или ограничение находится в общей базе.",
+      "logic": "The relationship between a metric, an action and the next constraint is shown. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What if the HPA has no metrics?",
+          "Что если у HPA нет метрик?"
+        ],
+        [
+          "Would more nodes fix a taint mismatch?",
+          "Исправят ли новые nodes несовместимую taint?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "scale",
+        "ru": "масштабировать",
+        "example": "Scale the application after checking the bottleneck."
+      },
+      {
+        "en": "capacity",
+        "ru": "доступная вычислительная ёмкость",
+        "example": "The nodes need enough capacity for the new Pods."
+      },
+      {
+        "en": "bottleneck",
+        "ru": "узкое место",
+        "example": "More Pods will not remove a database bottleneck."
+      },
+      {
+        "en": "throughput",
+        "ru": "объём работы за единицу времени",
+        "example": "Throughput may fall while requests queue up."
+      },
+      {
+        "en": "constraint",
+        "ru": "ограничение",
+        "example": "The budget is an important constraint."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Do we need more Pods, more node capacity, or a change in the application? — Do we need more Pods, more node capacity, or an application change? Link scaling to a measured constraint.",
+    "sources": [
+      "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
+      "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/",
+      "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+      "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
+      "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+      "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+      "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+      "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "https://kubernetes.io/docs/concepts/services-networking/gateway/",
+      "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/",
+      "https://kubernetes.io/docs/concepts/workloads/pods/init-containers/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+      "https://kubernetes.io/docs/concepts/",
+      "https://helm.sh/docs/topics/charts/",
+      "https://argo-cd.readthedocs.io/en/stable/"
+    ]
+  },
+  {
+    "day": 82,
+    "title": "Helm and configuration changes",
+    "lead": "Explain chart, values, render and release. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Explain chart, values, render and release",
+    "prerequisite": "The preceding course days, especially day 81. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "Helm render",
+        "body": [
+          "Helm rendering produces manifests from a chart and values; these are not running objects yet.",
+          "A chart has templates and values; a release connects a selected release to an environment. Read rendered manifests before applying them: namespace, image, ports, probes and secrets. Successful helm template does not prove admission, scheduling or readiness. CLI details depend on the Helm version; record the training version."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "Argo CD gets source from the configured repository/revision/path, renders or reads manifests and compares them with cluster API objects. Self-healing for live drift and pruning for deletion are separate settings. It is not a container runtime.",
+          "A runner is the environment that executes a workflow job. A registry accepts an image, a configuration repository selects the desired version, Argo CD synchronizes resource descriptions with the cluster, and the runtime downloads and starts the image. These are separate identities and stages."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Values must produce the required namespace/artifact; check template output independently of intent.",
+          "Review of the render diff and separate API/rollout results. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "Helm render",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 82 diagram: diagnostic logic, not physical topology. Values must produce the required namespace/artifact; check template output independently of intent. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"renderedNamespace\": \"default\", \"requestedNamespace\": \"training\", \"renderedImage\": \"latest\", \"testedImage\": \"training-v2\"}. Values must produce the required namespace/artifact; check template output independently of intent. Check in the real system: Review of the render diff and separate API/rollout results.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 82",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 82 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 82 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Review of the render diff and separate API/rollout results. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 82 scenario in the editor below or create it with the CLI command. Goal: Explain chart, values, render and release. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The rendered YAML is valid, but an API policy rejected the object. What has been confirmed?",
+    "solution": "Required changes in the local model: {\"renderedNamespace\": \"training\", \"renderedImage\": \"training-v2\"}. Values must produce the required namespace/artifact; check template output independently of intent. New condition: Only rendering/the syntax covered by the check, not acceptance by cluster policy or the runtime.",
+    "errors": [
+      "“Argo will download the image and restart the cluster.” Specify the API change and the component that starts it.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "Immediately expand all permissions and retry without analysis.",
+          "Values must produce the required namespace/artifact; check template output independently of intent.",
+          "A successful status from the previous stage is enough without a new check."
+        ],
+        "answer": 1,
+        "why": "A chart has templates and values; a release connects a selected release to an environment. Read rendered manifests before applying them: namespace, image, ports, probes and secrets. Successful helm template does not prove admission, scheduling or readiness. CLI details depend on the Helm version; record the training version."
+      },
+      {
+        "prompt": "Which value of the renderedNamespace field matches the condition in this scenario?",
+        "options": [
+          "\"default\"",
+          "\"leave without checking\"",
+          "\"training\""
+        ],
+        "answer": 2,
+        "why": "Values must produce the required namespace/artifact; check template output independently of intent."
+      },
+      {
+        "prompt": "The rendered YAML is valid, but an API policy rejected the object. What has been confirmed?",
+        "options": [
+          "Only rendering/the syntax covered by the check, not acceptance by cluster policy or the runtime.",
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions."
+        ],
+        "answer": 0,
+        "why": "Only rendering/the syntax covered by the check, not acceptance by cluster policy or the runtime."
+      },
+      {
+        "prompt": "Foundation review. How can you describe this experience honestly?",
+        "options": [
+          "I managed production incidents for three years",
+          "In my local training lab, I investigated…",
+          "I guaranteed a production SLA"
+        ],
+        "answer": 1,
+        "why": "A training lab does not give you someone else's experience or production results."
+      },
+      {
+        "prompt": "Foundation review. A new invalid interval error appeared after chmod. What does this mean?",
+        "options": [
+          "The first change could not have made sense",
+          "The next failure condition has been discovered",
+          "Set 777 immediately"
+        ],
+        "answer": 1,
+        "why": "Removing conditions one by one can reveal the next failure."
+      }
+    ],
+    "english": {
+      "en": "What does Argo CD actually synchronize?",
+      "ru": "Что именно синхронизирует Argo CD?",
+      "answer": "Argo CD compares the desired Kubernetes manifests from its configured source with the live resources and applies changes through the API. It does not build or run the application image. Automatic sync, self-healing, and pruning depend on configuration. I would verify the source revision, rendered manifests, permissions, and sync result before inspecting runtime image pull and application readiness.",
+      "translation": "Argo CD сравнивает желаемые manifests из настроенного source с live resources и применяет изменения через API. Он не собирает и не запускает application image. Auto-sync, self-healing и pruning зависят от configuration. Я проверил бы source revision, rendered manifests, permissions и sync result, затем runtime image pull и readiness.",
+      "logic": "The specific synchronization object and responsibility boundary are named. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Will every manual change be reverted?",
+          "Всегда ли отменится ручное изменение?"
+        ],
+        [
+          "Can pruning delete a resource?",
+          "Может pruning удалить ресурс?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "configuration",
+        "ru": "конфигурация, настройки",
+        "example": "The configuration selects the image version."
+      },
+      {
+        "en": "deploy",
+        "ru": "развернуть",
+        "example": "Deploy the reviewed version to the test environment."
+      },
+      {
+        "en": "rollout",
+        "ru": "процесс выпуска версии",
+        "example": "Watch errors during the rollout."
+      },
+      {
+        "en": "rollback",
+        "ru": "возврат к предыдущей версии",
+        "example": "Check data compatibility before a rollback."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I would inspect the rendered manifest before applying the chart change. — Before applying the chart change, I would inspect the resulting manifest. Separate the template, values and final configuration.",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://kubernetes.io/docs/concepts/",
+      "https://helm.sh/docs/topics/charts/",
+      "https://argo-cd.readthedocs.io/en/stable/"
+    ]
+  },
+  {
+    "day": 83,
+    "title": "Argo CD and GitOps",
+    "lead": "Distinguish image building, version selection in Git and reconciliation. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Distinguish image building, version selection in Git and reconciliation",
+    "prerequisite": "The preceding course days, especially day 82. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "GitOps reconciliation",
+        "body": [
+          "A GitOps controller compares the desired description from its source with observed objects.",
+          "CI builds/publishes an image; Git selects the version/digest; Argo CD synchronizes manifests. Synced means agreement within its comparison; Healthy is a separate resource assessment; user functionality needs another check. With a manual live-object change, auto-sync may restore the description from Git."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "A chart contains templates and metadata. Values provide rendering inputs with a defined precedence order. A rendered manifest is the actual YAML the next step will see. Successful local rendering does not prove validity for all APIs/CRDs of the target cluster.",
+          "A Helm chart is a set of Kubernetes templates and related metadata; values are its input configuration. A rendered manifest is the result of substituting these values. With GitOps, the source of desired state is in Git, but automatic synchronization, self-healing and resource deletion depend on settings and permissions."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "Publishing a new image does not automatically change the artifact selected in Git.",
+          "Commit → registry digest → Git selection → Argo source/sync → runtime image → request. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "GitOps reconciliation",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 83 diagram: diagnostic logic, not physical topology. Publishing a new image does not automatically change the artifact selected in Git. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"registryDigest\": \"new\", \"gitSelectedDigest\": \"old\", \"argoSync\": \"Synced\", \"fix\": \"restart_runner\"}. Publishing a new image does not automatically change the artifact selected in Git. Check in the real system: Commit → registry digest → Git selection → Argo source/sync → runtime image → request.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 83",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 83 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 83 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "Commit → registry digest → Git selection → Argo source/sync → runtime image → request. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 83 scenario in the editor below or create it with the CLI command. Goal: Distinguish image building, version selection in Git and reconciliation. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "Git selected the new digest and Argo synced, but the user sees the old version. What should you confirm?",
+    "solution": "Required changes in the local model: {\"gitSelectedDigest\": \"new\", \"fix\": \"review_git_selection_then_sync\"}. Publishing a new image does not automatically change the artifact selected in Git. New condition: The actual rollout/image IDs and routing/cache after checking the desired source; Synced does not cover the entire user function.",
+    "errors": [
+      "Editing a values file that the actual release/source does not use. First trace the rendering input.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis.",
+          "Publishing a new image does not automatically change the artifact selected in Git."
+        ],
+        "answer": 2,
+        "why": "CI builds/publishes an image; Git selects the version/digest; Argo CD synchronizes manifests. Synced means agreement within its comparison; Healthy is a separate resource assessment; user functionality needs another check. With a manual live-object change, auto-sync may restore the description from Git."
+      },
+      {
+        "prompt": "Which value of the gitSelectedDigest field matches the condition in this scenario?",
+        "options": [
+          "\"new\"",
+          "\"old\"",
+          "\"leave without checking\""
+        ],
+        "answer": 0,
+        "why": "Publishing a new image does not automatically change the artifact selected in Git."
+      },
+      {
+        "prompt": "Git selected the new digest and Argo synced, but the user sees the old version. What should you confirm?",
+        "options": [
+          "Always repeat the previous change without checking the changed conditions.",
+          "The actual rollout/image IDs and routing/cache after checking the desired source; Synced does not cover the entire user function.",
+          "Yes: the initial positive observation automatically confirms the new condition too."
+        ],
+        "answer": 1,
+        "why": "The actual rollout/image IDs and routing/cache after checking the desired source; Synced does not cover the entire user function."
+      },
+      {
+        "prompt": "Foundation review. A nonempty heartbeat from yesterday already exists. Did the new attempt succeed?",
+        "options": [
+          "This is not proven yet: a fresh check is needed",
+          "Yes, always",
+          "Yes, if the file is green"
+        ],
+        "answer": 0,
+        "why": "An artifact's existence differs from observing the current attempt."
+      },
+      {
+        "prompt": "Foundation review. Which permission matches “rw for the owner only”?",
+        "options": [
+          "600",
+          "777",
+          "444"
+        ],
+        "answer": 0,
+        "why": "600 limits ordinary mode bits to rw for the owner."
+      }
+    ],
+    "english": {
+      "en": "What is the difference between a chart, values, and rendered manifests?",
+      "ru": "Чем отличаются chart, values и rendered manifests?",
+      "answer": "The chart defines templates, values provide configuration inputs, and rendering produces Kubernetes manifests. I would inspect the final rendered output when a setting does not take effect. I would also check value precedence and the exact chart version. A successful local template command does not prove that the target cluster accepts the resources or that the application works.",
+      "translation": "Chart определяет шаблоны, values передают configuration inputs, rendering создаёт Kubernetes manifests. Если настройка не действует, я изучил бы финальный output. Также precedence values и точную chart version. Успешный локальный template не доказывает, что cluster примет resources или приложение заработает.",
+      "logic": "There is a verifiable intermediate result. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "Which value wins?",
+          "Какое значение побеждает?"
+        ],
+        [
+          "Could a value be unused?",
+          "Может value не использоваться?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "configuration",
+        "ru": "конфигурация, настройки",
+        "example": "The configuration selects the image version."
+      },
+      {
+        "en": "deploy",
+        "ru": "развернуть",
+        "example": "Deploy the reviewed version to the test environment."
+      },
+      {
+        "en": "rollout",
+        "ru": "процесс выпуска версии",
+        "example": "Watch errors during the rollout."
+      },
+      {
+        "en": "rollback",
+        "ru": "возврат к предыдущей версии",
+        "example": "Check data compatibility before a rollback."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "Is Git the source of this change, or was it made directly in the cluster? — Is Git the source of this change, or was it made directly in the cluster? Clarify the reconciliation direction and the cause of drift.",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://kubernetes.io/docs/concepts/",
+      "https://helm.sh/docs/topics/charts/",
+      "https://argo-cd.readthedocs.io/en/stable/"
+    ]
+  },
+  {
+    "day": 84,
+    "title": "Kubernetes and GitOps practicum",
+    "lead": "Confirm a release and diagnose a problem across the whole system. We will examine the mechanism, a specific condition and how to verify it.",
+    "goal": "Confirm a release and diagnose a problem across the whole system",
+    "prerequisite": "The preceding course days, especially day 83. Node.js or a browser is enough for the model.",
+    "minutes": "60–90 minutes including practice and English",
+    "sections": [
+      {
+        "title": "release diagnosis",
+        "body": [
+          "Release diagnosis tracks the selected version through independent systems.",
+          "The Kubernetes/GitOps result requires combining artifact identity, configuration, reconciliation, endpoints and an incoming request. First prove the last successful transition, then choose a minimal hypothesis. Do not roll back without checking data/compatibility. A handoff should let another engineer repeat the observation."
+        ]
+      },
+      {
+        "title": "The mechanism and its place in the system",
+        "body": [
+          "First confirm the expected artifact. Then check configuration selection, CD source/sync, rollout and the actual image ID in order. Client caching or routing are possible causes, but only after confirming that the new version is actually running.",
+          "Continuous Integration (CI) checks whether changes work together through automated builds and tests. Continuous Delivery means a verified change is ready to be delivered, with a planned release decision; Continuous Deployment means automatic promotion to production according to the process. Practice names do not replace a description of the actual gates."
+        ]
+      },
+      {
+        "title": "Review observations and evidence",
+        "body": [
+          "An endpoint can be Ready with an old version: checking version and availability are different tasks.",
+          "A new unfamiliar case analyzed by transitions, with explicit limits on the result. This is the target external evidence for a real system. The local scenario checks only the consistency of the given model. If the required runtime is unavailable, the status remains “not performed,” rather than PASS."
+        ]
+      }
+    ],
+    "diagram": {
+      "nodes": [
+        "Initial observation",
+        "release diagnosis",
+        "Limited change",
+        "Verifiable result"
+      ],
+      "labels": [
+        "form a hypothesis",
+        "choose an action",
+        "repeat the check"
+      ],
+      "caption": "Day 84 diagram: diagnostic logic, not physical topology. An endpoint can be Ready with an old version: checking version and availability are different tasks. The boundaries of the local model and the real runtime differ."
+    },
+    "example": "Training scenario: {\"buildDigest\": \"new\", \"gitDigest\": \"new\", \"runtimeDigest\": \"old\", \"endpointsReady\": true, \"investigation\": \"dns_only\"}. An endpoint can be Ready with an old version: checking version and availability are different tasks. Check in the real system: A new unfamiliar case analyzed by transitions, with explicit limits on the result.",
+    "commands": [
+      {
+        "code": "node practice/cases/cli.mjs create 84",
+        "purpose": "Create a separate training JSON file. Use Mac Terminal in the project root; Node.js 24–26.",
+        "flags": "create 84 selects the scenario; the file is created in a new temporary folder and existing projects are not overwritten.",
+        "expect": "The path to input.json with the initial data is printed. This is a local model, not a cloud call.",
+        "verify": "Open the specified file in an editor, compare the fields with the conditions and save your change."
+      },
+      {
+        "code": "node practice/cases/cli.mjs check 84 INPUT_FILE",
+        "purpose": "Check the modified configuration model. Replace INPUT_FILE with the exact path from create.",
+        "flags": "check verifies the specified fields and that the other observations remain unchanged. It executes nothing from JSON and makes no provider API calls.",
+        "expect": "PASS/FAIL for each condition. Exit 0 only when all conditions pass; otherwise 1.",
+        "verify": "A new unfamiliar case analyzed by transitions, with explicit limits on the result. This checker does not verify the external environment."
+      }
+    ],
+    "task": "Explore the day 84 scenario in the editor below or create it with the CLI command. Goal: Confirm a release and diagnose a problem across the whole system. Initial values are shown as observations. Change only the necessary fields, check the result and explain why the change is justified. Record: hypothesis → change → confirmation → limits of verification. Do not present model success as actions completed in AWS/a cluster.",
+    "variant": "The runtime version is correct, but only some clients get the old one. How should the hypothesis change?",
+    "solution": "Required changes in the local model: {\"investigation\": \"rollout_and_runtime_selection\"}. An endpoint can be Ready with an old version: checking version and availability are different tasks. New condition: Investigate routing/caches/client path while preserving version evidence; do not rebuild without a reason.",
+    "errors": [
+      "Refreshing the browser and blaming the cache without comparing the runtime image.",
+      "Confusing a configuration exercise result with the real runtime: name the observation source and the checks that remain."
+    ],
+    "questions": [
+      {
+        "prompt": "Which decision is supported by the initial observations?",
+        "options": [
+          "An endpoint can be Ready with an old version: checking version and availability are different tasks.",
+          "A successful status from the previous stage is enough without a new check.",
+          "Immediately expand all permissions and retry without analysis."
+        ],
+        "answer": 0,
+        "why": "The Kubernetes/GitOps result requires combining artifact identity, configuration, reconciliation, endpoints and an incoming request. First prove the last successful transition, then choose a minimal hypothesis. Do not roll back without checking data/compatibility. A handoff should let another engineer repeat the observation."
+      },
+      {
+        "prompt": "Which value of the investigation field matches the condition in this scenario?",
+        "options": [
+          "\"leave without checking\"",
+          "\"rollout_and_runtime_selection\"",
+          "\"dns_only\""
+        ],
+        "answer": 1,
+        "why": "An endpoint can be Ready with an old version: checking version and availability are different tasks."
+      },
+      {
+        "prompt": "The runtime version is correct, but only some clients get the old one. How should the hypothesis change?",
+        "options": [
+          "Yes: the initial positive observation automatically confirms the new condition too.",
+          "Always repeat the previous change without checking the changed conditions.",
+          "Investigate routing/caches/client path while preserving version evidence; do not rebuild without a reason."
+        ],
+        "answer": 2,
+        "why": "Investigate routing/caches/client path while preserving version evidence; do not rebuild without a reason."
+      },
+      {
+        "prompt": "Foundation review. A new invalid interval error appeared after chmod. What does this mean?",
+        "options": [
+          "The first change could not have made sense",
+          "The next failure condition has been discovered",
+          "Set 777 immediately"
+        ],
+        "answer": 1,
+        "why": "Removing conditions one by one can reveal the next failure."
+      },
+      {
+        "prompt": "Foundation review. What verifies the worker's function?",
+        "options": [
+          "Only a saved config",
+          "Only a successful chmod",
+          "A new expected action linked to the run"
+        ],
+        "answer": 2,
+        "why": "Changing a setting is not the same as performing a function."
+      }
+    ],
+    "english": {
+      "en": "The build passed, but users still see the old version. What next?",
+      "ru": "Build успешен, но пользователи видят старую версию. Что дальше?",
+      "answer": "I would identify the artifact the build published and compare it with the version selected for the environment. If the configuration is correct, I would check the CD source and sync result, then rollout status and the running image. Once the new version is confirmed there, I would inspect routing and caching. I would not assume that a successful build included deployment.",
+      "translation": "Я определил бы artifact сборки и сравнил с версией, выбранной для среды. Если configuration верна, проверил бы CD source/sync, rollout и running image. Когда запуск новой версии подтверждён, изучил бы routing и caching. Не предполагал бы, что успешный build включал deployment.",
+      "logic": "Checks follow the causal path and do not start with an arbitrary restart. The sample answer is not the reader's biography. Use the past tense only after actually completing the work.",
+      "follow": [
+        [
+          "What if Git already has the right digest?",
+          "Что если в Git правильный digest?"
+        ],
+        [
+          "What if only some users see it?",
+          "Что если различие только у части пользователей?"
+        ]
+      ]
+    },
+    "words": [
+      {
+        "en": "artifact",
+        "ru": "результат сборки",
+        "example": "Promote the same artifact to staging."
+      },
+      {
+        "en": "configuration",
+        "ru": "конфигурация, настройки",
+        "example": "The configuration selects the image version."
+      },
+      {
+        "en": "deploy",
+        "ru": "развернуть",
+        "example": "Deploy the reviewed version to the test environment."
+      },
+      {
+        "en": "rollout",
+        "ru": "процесс выпуска версии",
+        "example": "Watch errors during the rollout."
+      },
+      {
+        "en": "rollback",
+        "ru": "возврат к предыдущей версии",
+        "example": "Check data compatibility before a rollback."
+      },
+      {
+        "en": "evidence",
+        "ru": "подтверждающие данные",
+        "example": "The evidence points to an authorization problem."
+      }
+    ],
+    "phrase": "I can explain this model; I have not verified the same behavior in a real cluster yet. — I can explain this model; I have not yet verified the same behavior in a real cluster. State the boundary of your experience honestly and suggest the next check.",
+    "sources": [
+      "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/",
+      "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/",
+      "https://helm.sh/docs/helm/helm_template/",
+      "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "https://argoproj.github.io/argo-rollouts/features/bluegreen/",
+      "https://argoproj.github.io/argo-rollouts/features/canary/",
+      "https://kubernetes.io/docs/concepts/",
+      "https://helm.sh/docs/topics/charts/",
+      "https://argo-cd.readthedocs.io/en/stable/"
+    ]
+  }
+]
